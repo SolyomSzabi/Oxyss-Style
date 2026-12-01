@@ -24,6 +24,15 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
         [("active", ASCENDING), ("sort_order", ASCENDING), ("name", ASCENDING)],
         name="barbers_listing",
     )
+    await db.services.create_index(
+        [("active", ASCENDING), ("sort_order", ASCENDING)], name="services_listing"
+    )
+    # One offer per barber and service; also serves "services of this barber" lookups.
+    await db.barber_services.create_index(
+        [("barber_id", ASCENDING), ("service_id", ASCENDING)],
+        unique=True,
+        name="uniq_barber_service",
+    )
 
 
 def get_db(request: Request) -> AsyncDatabase:

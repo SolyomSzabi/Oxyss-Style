@@ -1,0 +1,95 @@
+from enum import StrEnum
+from typing import Annotated, Any, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.models.common import Money, Slug, SortOrder, from_minor
+
+
+class ServiceCategory(StrEnum):
+    MEN = "men"
+    WOMEN = "women"
+    CHILDREN = "children"
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class LocalizedName(_Strict):
+    ro: Annotated[str, Field(min_length=1, max_length=80)]
+    hu: Annotated[str, Field(min_length=1, max_length=80)]
+    en: Annotated[str, Field(min_length=1, max_length=80)]
+
+
+class LocalizedDescription(_Strict):
+    ro: Annotated[str, Field(min_length=1, max_length=500)]
+    hu: Annotated[str, Field(min_length=1, max_length=500)]
+    en: Annotated[str, Field(min_length=1, max_length=500)]
+
+
+# Slots are planned on a 5-minute grid; no service is longer than a working day.
+DurationMinutes = Annotated[int, Field(ge=5, le=480, multiple_of=5)]
+
+
+class ServiceCreate(_Strict):
+    id: Slug
+    name: LocalizedName
+    description: LocalizedDescription | None = None
+    category: ServiceCategory
+    duration_minutes: DurationMinutes
+    base_price: Money
+    # Set only for services that may be booked after closing time, at this price.
+    after_hours_price: Money | None = None
+    sort_order: SortOrder = 0
+
+
+class ServiceUpdate(_Strict):
+    name: LocalizedName | None = None
+    description: LocalizedDescription | None = None
+    category: ServiceCategory | None = None
+    duration_minutes: DurationMinutes | None = None
+    base_price: Money | None = None
+    after_hours_price: Money | None = None
+    sort_order: SortOrder | None = None
+    active: bool | None = None
+
+    @model_validator(mode="after")
+    def check_fields(self) -> Self:
+        if not self.model_fields_set:
+            raise ValueError("at least one field must be provided")
+        # Only the optional fields may be cleared with an explicit null.
+        clearable = {"description", "after_hours_price"}
+        for field in self.model_fields_set - clearable:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
+
+
+class OfferSet(_Strict):
+    """Assign a service to a barber, optionally with the barber's own price."""
+
+    barber_id: Slug
+    service_id: Slug
+    price: Money | None = None  # None: use the service's base price
+
+
+class ServicePublic(BaseModel):
+    id: str
+    name: dict[str, str]
+    description: dict[str, str] | None
+    category: ServiceCategory
+    duration_minutes: int
+    price: float
+
+    @classmethod
+    def from_doc(cls, doc: dict[str, Any], *, price_minor: int | None = None) -> Self:
+        """Build from a service document; price_minor overrides the base price."""
+        return cls(
+            id=doc["_id"],
+            name=doc["name"],
+            description=doc.get("description"),
+            category=doc["category"],
+            duration_minutes=doc["duration_minutes"],
+            price=from_minor(doc["base_price_minor"] if price_minor is None else price_minor),
+        )

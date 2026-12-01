@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.db import create_client, ensure_indexes
-from app.routers import barbers, health
+from app.routers import barbers, health, services
 
 
 def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> FastAPI:
@@ -38,4 +38,5 @@ def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> 
 
     app.include_router(health.router, prefix="/api")
     app.include_router(barbers.router, prefix="/api")
+    app.include_router(services.router, prefix="/api")
     return app

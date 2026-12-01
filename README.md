@@ -77,9 +77,10 @@ export MONGO_TEST_URL=mongodb://localhost:27017   # PowerShell: $env:MONGO_TEST_
 
 Each test uses a throwaway `oxyss_test_<uuid>` database that is dropped afterwards.
 
-### Managing barbers
+### Managing barbers, services and offers
 
-There are no public write endpoints. Use the CLI (reads the same env/`.env` settings):
+There are no public write endpoints. Use the CLI (reads the same env/`.env` settings).
+Prices are in RON; `--help` on any command lists all options.
 
 ```bash
 cd backend
@@ -87,6 +88,17 @@ python -m app.cli barbers create <slug> --name "Name" [--image-url https://...] 
 python -m app.cli barbers update <slug> [--name ...] [--image-url ...] [--sort-order N] [--active|--no-active]
 python -m app.cli barbers deactivate <slug>
 python -m app.cli barbers list
+
+python -m app.cli services create <slug> --name-ro ... --name-hu ... --name-en ... \
+    --category men|women|children --duration 30 --price 60 [--after-hours-price 120]
+python -m app.cli services update <slug> [--price ...] [--duration ...] [--active|--no-active] ...
+python -m app.cli services deactivate <slug>
+python -m app.cli services list
+
+# which barber offers which service; --price overrides the service's base price
+python -m app.cli offers set <barber> <service> [--price 70]
+python -m app.cli offers remove <barber> <service>
+python -m app.cli offers list <barber>
 ```
 
 ## Security notes
