@@ -14,6 +14,7 @@ kill_timeout = "5s"
 [env]
   DB_NAME = "oxys_barbershop"
   BEHIND_FLY_PROXY = "true"
+  SHOP_PHONE = "+40 74 116 1016"
 
 [http_service]
   internal_port = 8001
