@@ -1,0 +1,312 @@
+{
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "gallery": "Gallery",
+    "about": "About",
+    "contact": "Contact",
+    "bookAppointment": "Book Appointment"
+  },
+  "home": {
+    "hero": {
+      "title": "Master Hair Studio",
+      "subtitle": "Where traditional craftsmanship meets modern style",
+      "bookNow": "Book Now",
+      "viewServices": "View Services",
+      "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
+      "hours": "Open 9AM - 7PM",
+      "rating": "5/5 Rating"
+    },
+    "services": {
+      "title": "Our Services",
+      "subtitle": "From classic cuts to modern styles, we offer comprehensive grooming services tailored to your needs.",
+      "viewAll": "View All Services",
+      "preview": {
+        "mensHaircut": {
+          "name": "Men's Haircut",
+          "description": "Washing • Cutting • Styling"
+        },
+        "mensBronze": {
+          "name": "Men's BRONZE",
+          "description": "Haircut • Beard Trim"
+        },
+        "mensGold": {
+          "name": "Men's OXY'SS GOLD",
+          "description": "Hair wash with head massage • Haircut • Beard • Styling • Eyebrows • Ears • Nose"
+        }
+      }
+    },
+    "whyChoose": {
+      "title": "Why Choose Oxy's?",
+      "subtitle": "Experience the difference that quality, expertise, and attention to detail make.",
+      "experience": {
+        "title": "Expert Barbers",
+        "desc": "Our skilled team brings years of experience"
+      },
+      "quality": {
+        "title": "Premium Products",
+        "desc": "We use only the finest grooming products"
+      },
+      "atmosphere": {
+        "title": "Modern Atmosphere",
+        "desc": "Relax in our contemporary, welcoming space"
+      }
+    },
+    "gallery": {
+      "title": "Our Work Speaks",
+      "subtitle": "See the transformation and craftsmanship that sets us apart.",
+      "viewFull": "View Full Gallery"
+    },
+    "cta": {
+      "title": "Ready for a Fresh Look?",
+      "subtitle": "Book your appointment today and experience the Oxy'ss difference. Walk in ordinary, walk out extraordinary.",
+      "button": "Book Your Appointment Now"
+    }
+  },
+  "services": {
+    "title": "Our Services",
+    "subtitle": "Discover our comprehensive range of premium grooming services, each crafted with precision and care to give you the perfect look.",
+    "bookAppointment": "Book Appointment",
+    "bookThisService": "Book This Service",
+    "priceFrom": "From {{price}} {{currency}}",
+    "tryAgain": "Try Again",
+    "error": "Failed to load services",
+    "categories": {
+      "men": "Men's Services",
+      "women": "Women's Services",
+      "children": "Children's Services"
+    },
+    "whatMakesSpecial": {
+      "title": "What Makes Our Services Special?",
+      "precision": {
+        "title": "Precision Cuts",
+        "description": "Every cut is executed with meticulous attention to detail and years of expertise."
+      },
+      "products": {
+        "title": "Premium Products",
+        "description": "We use only the finest grooming products and professional-grade tools."
+      },
+      "consultation": {
+        "title": "Personal Consultation",
+        "description": "Each service begins with a consultation to understand your style and preferences."
+      }
+    },
+    "pricing": {
+      "title": "Personalized Pricing",
+      "subtitle": "Our experienced hairdressers offer services at different pricing levels based on their expertise and specializations. Choose your preferred hairdresser during booking to see exact pricing.",
+      "noteTitle": "*Pricing Note",
+      "noteDescription": "Prices shown are starting rates. Each hairdresser has their own pricing based on experience and specializations. Final pricing will be confirmed when you select your preferred hairdresser during the booking process.",
+      "bookButton": "Book Your Service Today"
+    },
+    "duration": "Duration",
+    "startingFrom": "Starting from",
+    "bookNow": "Book Now"
+  },
+  "about": {
+    "title": "About Oxy's Barbershop",
+    "subtitle": "Your destination for premium grooming",
+    "story": {
+      "title": "Our Story",
+      "text": "Founded with a passion for classic barbering and modern style, Oxy's Barbershop has become a cornerstone of the community. We blend traditional techniques with contemporary trends to deliver exceptional grooming experiences."
+    },
+    "team": {
+      "title": "Meet Our Team",
+      "subtitle": "Expert barbers dedicated to your style"
+    },
+    "values": {
+      "title": "Our Values",
+      "quality": {
+        "title": "Quality First",
+        "desc": "We never compromise on the quality of our services"
+      },
+      "customer": {
+        "title": "Customer Focus",
+        "desc": "Your satisfaction is our top priority"
+      },
+      "innovation": {
+        "title": "Innovation",
+        "desc": "We stay updated with the latest trends and techniques"
+      }
+    }
+  },
+  "gallery": {
+    "title": "Our Gallery",
+    "subtitle": "Explore our portfolio showcasing the artistry and craftsmanship that defines Oxy'ss Hair Studio. Every cut tells a story of precision and style.",
+    "filters": {
+      "all": "All Work",
+      "haircuts": "Haircuts",
+      "beard": "Beard Work",
+      "styling": "Styling",
+      "shop": "Our Shop"
+    },
+    "noResults": "No images found in this category.",
+    "cta": {
+      "title": "Ready to Look Your Best?",
+      "subtitle": "Join our satisfied customers and experience the Oxy'ss difference. Book your appointment and let us create your next signature look.",
+      "bookButton": "Book Appointment",
+      "servicesButton": "View Services"
+    }
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Get in touch with us for appointments, questions, or just to say hello. We're here to help you look and feel your best.",
+    "getInTouch": {
+      "title": "Get in Touch",
+      "subtitle": "We'd love to hear from you. Whether you're looking to book an appointment, have questions about our services, or want to provide feedback, don't hesitate to reach out."
+    },
+    "info": {
+      "visit": {
+        "title": "Visit Us",
+        "address1": "Str. Ratinului, nr.959",
+        "address2": "Crasna, Sălaj, Romania",
+        "action": "Get Directions"
+      },
+      "call": {
+        "title": "Call Us",
+        "phone": "+40 74 116 1016",
+        "action": "Call Now"
+      },
+      "email": {
+        "title": "Email Us",
+        "address": "oxyssstyle@gmail.com",
+        "action": "Send Email"
+      }
+    },
+    "hours": {
+      "title": "Business Hours",
+      "weekdays": "Monday - Friday",
+      "weekdaysHours": "9:00 AM - 7:00 PM",
+      "saturday": "Saturday",
+      "saturdayHours": "9:00 AM - 1:00 PM",
+      "note": "We're open 6 days a week for your convenience"
+    },
+    "map": {
+      "title": "Find Us"
+    }
+  },
+  "booking": {
+    "title": "Book Your Appointment",
+    "subtitle": "Schedule your visit to Oxy'ss Style in just a few simple steps.",
+    "loading": "Loading booking system...",
+    "steps": {
+      "step1": {
+        "title": "Select Service & Hair Stylist",
+        "chooseBarber": "Choose Your Hair Stylist",
+        "chooseService": "Choose Your Service with",
+        "loadingServices": "Loading services...",
+        "categoryLabel": "'s Services",
+        "summaryTitle": "Selection Summary",
+        "summaryService": "Service",
+        "summaryBarber": "Hair Stylist"
+      },
+      "step2": {
+        "title": "Choose Date & Time",
+        "yourSelection": "Your Selection:",
+        "service": "Service",
+        "barber": "Hair Stylist",
+        "selectDate": "Select Date",
+        "availableSlots": "Available Time Slots",
+        "selectDateFirst": "Please select a date first",
+        "loadingSlots": "Loading available slots...",
+        "noSlots": "No available slots for selected date",
+        "unavailable": "Unavailable",
+        "selected": "Selected"
+      },
+      "step3": {
+        "title": "Contact Information",
+        "summaryTitle": "Appointment Summary:",
+        "service": "Service",
+        "barber": "Hair Stylist",
+        "date": "Date",
+        "time": "Time",
+        "duration": "Duration",
+        "price": "Price",
+        "minutes": "minutes",
+        "fullName": "Full Name",
+        "phone": "Phone Number",
+        "email": "Email Address",
+        "note": "Note",
+        "noteText": "We'll send a confirmation email and may call to confirm your appointment. Please arrive 5 minutes early for your scheduled time."
+      },
+      "step4": {
+        "title": "Booking Confirmed!",
+        "successTitle": "Appointment Booked Successfully!",
+        "successMessage": "Thank you for choosing Oxy'ss Barbershop. We've received your booking request and will contact you shortly to confirm your appointment.",
+        "detailsTitle": "Appointment Details:",
+        "service": "Service",
+        "barber": "Hair Stylist",
+        "date": "Date",
+        "time": "Time",
+        "customer": "Customer",
+        "contact": "Contact",
+        "bookAnother": "Book Another Appointment"
+      }
+    },
+    "navigation": {
+      "previous": "Previous",
+      "nextStep": "Next Step",
+      "bookAppointment": "Book Appointment",
+      "booking": "Booking..."
+    },
+    "afterHours": {
+      "badge": "AFTER HOURS",
+      "noteSelected": "{{window}} – bookable with a surcharge",
+      "slotsHeader": "{{window}} – bookable with a surcharge"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "min": "min",
+    "currency": "RON"
+  },
+  "footer": {
+    "brand": {
+      "name": "Oxy'ss",
+      "tagline": "Premium Hair Studio",
+      "description": "Experience the finest in hairstyling services at Oxy'ss. Our skilled hairdressers combine traditional techniques with modern style to give you the perfect cut."
+    },
+    "quickLinks": {
+      "title": "Quick Links",
+      "home": "Home",
+      "services": "Services",
+      "gallery": "Gallery",
+      "about": "About",
+      "contact": "Contact"
+    },
+    "contactInfo": {
+      "title": "Contact Info",
+      "address": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
+      "phone": "+40 74 116 1016",
+      "email": "oxyssstyle@gmail.com",
+      "hours": {
+        "weekdays": "Mon-Fri: 9AM - 7PM",
+        "saturday": "Sat: 9AM - 1PM"
+      }
+    },
+    "bottom": {
+      "copyright": "© 2026 OXY STYLE S.R.L. — CUI: 51184625 | J28/205/2025. All rights reserved.",
+      "staffLogin": "Staff Login"
+    },
+    "developer": {
+      "madeBy": "Website created by",
+      "websiteDesign": "Custom Website Design & Development"
+    }
+  },
+  "reviews": {
+    "title": "What Our Clients Say",
+    "subtitle": "Real reviews from our valued customers",
+    "ratings": "reviews",
+    "viewAll": "View all reviews on Google",
+    "noText": "Positive review"
+  }
+}

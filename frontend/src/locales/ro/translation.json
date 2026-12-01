@@ -1,0 +1,312 @@
+{
+  "nav": {
+    "home": "Acasă",
+    "services": "Servicii",
+    "gallery": "Galerie",
+    "about": "Despre Noi",
+    "contact": "Contact",
+    "bookAppointment": "Programează-te"
+  },
+  "home": {
+    "hero": {
+      "title": "Studio Profesional de Coafură",
+      "subtitle": "Unde meșteșugul tradițional întâlnește stilul modern",
+      "bookNow": "Programează-te Acum",
+      "viewServices": "Vezi Serviciile",
+      "location": "Str. Ratinului, nr.959, Crasna, Sălaj, România",
+      "hours": "Deschis 9:00 - 19:00",
+      "rating": "Rating 5/5"
+    },
+    "services": {
+      "title": "Serviciile Noastre",
+      "subtitle": "De la tunsorile clasice la stilurile moderne, oferim servicii complete de îngrijire personalizate pentru nevoile tale.",
+      "viewAll": "Vezi Toate Serviciile",
+      "preview": {
+        "mensHaircut": {
+          "name": "Tunsoare Bărbați",
+          "description": "Spălare • Tunsoare • Styling"
+        },
+        "mensBronze": {
+          "name": "Bărbați BRONZE",
+          "description": "Tunsoare • Aranjare Barbă"
+        },
+        "mensGold": {
+          "name": "Bărbați OXY'SS GOLD",
+          "description": "Spălare păr cu masaj de cap • Tunsoare • Barbă • Styling • Sprâncene • Urechi • Nas"
+        }
+      }
+    },
+    "whyChoose": {
+      "title": "De Ce Să Alegi Oxy's?",
+      "subtitle": "Experimentează diferența pe care o face calitatea, expertiza și atenția la detalii.",
+      "experience": {
+        "title": "Frizeri Experți",
+        "desc": "Echipa noastră calificată aduce ani de experiență"
+      },
+      "quality": {
+        "title": "Produse Premium",
+        "desc": "Folosim doar cele mai bune produse de îngrijire"
+      },
+      "atmosphere": {
+        "title": "Atmosferă Modernă",
+        "desc": "Relaxează-te în spațiul nostru contemporan și primitor"
+      }
+    },
+    "gallery": {
+      "title": "Munca Noastră Vorbește",
+      "subtitle": "Vezi transformarea și meșteșugul care ne face unici.",
+      "viewFull": "Vezi Galeria Completă"
+    },
+    "cta": {
+      "title": "Pregătit pentru un Look Nou?",
+      "subtitle": "Programează-te astăzi și experimentează diferența Oxy'ss. Intră obișnuit, ieși extraordinar.",
+      "button": "Programează-te Acum"
+    }
+  },
+  "services": {
+    "title": "Serviciile Noastre",
+    "subtitle": "Descoperă gama noastră cuprinzătoare de servicii premium de îngrijire, fiecare realizat cu precizie și grijă pentru a-ți oferi aspectul perfect.",
+    "bookAppointment": "Programează-te",
+    "bookThisService": "Rezervă Acest Serviciu",
+    "priceFrom": "De la {{price}} {{currency}}",
+    "tryAgain": "Încearcă Din Nou",
+    "error": "Nu s-au putut încărca serviciile",
+    "categories": {
+      "men": "Servicii pentru Bărbați",
+      "women": "Servicii pentru Femei",
+      "children": "Servicii pentru Copii"
+    },
+    "whatMakesSpecial": {
+      "title": "Ce Face Serviciile Noastre Speciale?",
+      "precision": {
+        "title": "Tunsorile Precise",
+        "description": "Fiecare tunsoare este executată cu atenție meticuloasă la detalii și ani de experiență."
+      },
+      "products": {
+        "title": "Produse Premium",
+        "description": "Folosim doar cele mai bune produse de îngrijire și unelte de calitate profesională."
+      },
+      "consultation": {
+        "title": "Consultație Personalizată",
+        "description": "Fiecare serviciu începe cu o consultație pentru a înțelege stilul și preferințele tale."
+      }
+    },
+    "pricing": {
+      "title": "Prețuri Personalizate",
+      "subtitle": "Frizerii noștri experimentați oferă servicii la diferite niveluri de prețuri bazate pe expertiza și specializările lor. Alege frizerul preferat în timpul programării pentru a vedea prețurile exacte.",
+      "noteTitle": "*Notă despre Prețuri",
+      "noteDescription": "Prețurile afișate sunt tarife de pornire. Fiecare frizer are propriile prețuri bazate pe experiență și specializări. Prețul final va fi confirmat când vei selecta frizerul preferat în timpul procesului de programare.",
+      "bookButton": "Rezervă Serviciul Tău Astăzi"
+    },
+    "duration": "Durată",
+    "startingFrom": "Începând de la",
+    "bookNow": "Programează-te Acum"
+  },
+  "about": {
+    "title": "Despre Oxy's Barbershop",
+    "subtitle": "Destinația ta pentru îngrijire premium",
+    "story": {
+      "title": "Povestea Noastră",
+      "text": "Înființat cu pasiune pentru frizeria clasică și stilul modern, Oxy's Barbershop a devenit un pilon al comunității. Combinăm tehnicile tradiționale cu tendințele contemporane pentru a oferi experiențe excepționale de îngrijire."
+    },
+    "team": {
+      "title": "Cunoaște Echipa Noastră",
+      "subtitle": "Frizeri experți dedicați stilului tău"
+    },
+    "values": {
+      "title": "Valorile Noastre",
+      "quality": {
+        "title": "Calitate În Primul Rând",
+        "desc": "Nu compromitem niciodată calitatea serviciilor noastre"
+      },
+      "customer": {
+        "title": "Focus pe Client",
+        "desc": "Satisfacția ta este prioritatea noastră principală"
+      },
+      "innovation": {
+        "title": "Inovație",
+        "desc": "Rămânem la curent cu cele mai noi tendințe și tehnici"
+      }
+    }
+  },
+  "gallery": {
+    "title": "Galeria Noastră",
+    "subtitle": "Explorează portofoliul nostru care prezintă arta și meșteșugul care definește Oxy'ss Hair Studio. Fiecare tunsoare spune o poveste de precizie și stil.",
+    "filters": {
+      "all": "Toate Lucrările",
+      "haircuts": "Tunsorile",
+      "beard": "Lucrări Barbă",
+      "styling": "Styling",
+      "shop": "Salonul Nostru"
+    },
+    "noResults": "Nu s-au găsit imagini în această categorie.",
+    "cta": {
+      "title": "Pregătit să Arăți Excelent?",
+      "subtitle": "Alătură-te clienților noștri mulțumiți și experimentează diferența Oxy'ss. Programează-te și lasă-ne să creăm următorul tău look semnătură.",
+      "bookButton": "Programează-te",
+      "servicesButton": "Vezi Serviciile"
+    }
+  },
+  "contact": {
+    "title": "Contactează-ne",
+    "subtitle": "Ia legătura cu noi pentru programări, întrebări, sau doar pentru a saluta. Suntem aici să te ajutăm să arăți și să te simți cât mai bine.",
+    "getInTouch": {
+      "title": "Ia Legătura",
+      "subtitle": "Ne-ar plăcea să auzim de la tine. Fie că vrei să programezi o întâlnire, ai întrebări despre serviciile noastre, sau vrei să oferi feedback, nu ezita să ne contactezi."
+    },
+    "info": {
+      "visit": {
+        "title": "Vizitează-ne",
+        "address1": "Str. Ratinului, nr.959",
+        "address2": "Crasna, Sălaj, România",
+        "action": "Obține Direcții"
+      },
+      "call": {
+        "title": "Sună-ne",
+        "phone": "+40 74 116 1016",
+        "action": "Sună Acum"
+      },
+      "email": {
+        "title": "Trimite-ne Email",
+        "address": "oxyssstyle@gmail.com",
+        "action": "Trimite Email"
+      }
+    },
+    "hours": {
+      "title": "Program de Lucru",
+      "weekdays": "Luni - Vineri",
+      "weekdaysHours": "9:00 - 19:00",
+      "saturday": "Sâmbătă",
+      "saturdayHours": "9:00 - 13:00",
+      "note": "Suntem deschiși 6 zile pe săptămână pentru confortul tău"
+    },
+    "map": {
+      "title": "Găsește-ne"
+    }
+  },
+  "booking": {
+    "title": "Programează-te",
+    "subtitle": "Programează vizita la Oxy'ss Style în câțiva pași simpli.",
+    "loading": "Se încarcă sistemul de programare...",
+    "steps": {
+      "step1": {
+        "title": "Alege Serviciul și Frizerul",
+        "chooseBarber": "Alege Frizerul",
+        "chooseService": "Alege Serviciul cu",
+        "loadingServices": "Se încarcă serviciile...",
+        "categoryLabel": " - Servicii",
+        "summaryTitle": "Rezumatul Selecției",
+        "summaryService": "Serviciu",
+        "summaryBarber": "Frizer"
+      },
+      "step2": {
+        "title": "Alege Data și Ora",
+        "yourSelection": "Selecția Ta:",
+        "service": "Serviciu",
+        "barber": "Frizer",
+        "selectDate": "Alege Data",
+        "availableSlots": "Ore Disponibile",
+        "selectDateFirst": "Te rugăm să alegi mai întâi o dată",
+        "loadingSlots": "Se încarcă orele disponibile...",
+        "noSlots": "Nu sunt ore disponibile pentru data selectată",
+        "unavailable": "Indisponibil",
+        "selected": "Selectat"
+      },
+      "step3": {
+        "title": "Informații de Contact",
+        "summaryTitle": "Rezumatul Programării:",
+        "service": "Serviciu",
+        "barber": "Frizer",
+        "date": "Data",
+        "time": "Ora",
+        "duration": "Durată",
+        "price": "Preț",
+        "minutes": "minute",
+        "fullName": "Nume Complet",
+        "phone": "Număr de Telefon",
+        "email": "Adresă de Email",
+        "note": "Notă",
+        "noteText": "Vom trimite un email de confirmare și este posibil să te sunăm pentru a confirma programarea. Te rugăm să ajungi cu 5 minute mai devreme."
+      },
+      "step4": {
+        "title": "Programare Confirmată!",
+        "successTitle": "Programare Realizată cu Succes!",
+        "successMessage": "Îți mulțumim că ai ales Oxy'ss Barbershop. Am primit cererea ta de programare și te vom contacta în curând pentru a confirma programarea.",
+        "detailsTitle": "Detaliile Programării:",
+        "service": "Serviciu",
+        "barber": "Frizer",
+        "date": "Data",
+        "time": "Ora",
+        "customer": "Client",
+        "contact": "Contact",
+        "bookAnother": "Programează Altă Întâlnire"
+      }
+    },
+    "navigation": {
+      "previous": "Anterior",
+      "nextStep": "Pasul Următor",
+      "bookAppointment": "Programează",
+      "booking": "Se programează..."
+    },
+    "afterHours": {
+      "badge": "DUPĂ PROGRAM",
+      "noteSelected": "{{window}} – disponibil cu taxă suplimentară",
+      "slotsHeader": "{{window}} – disponibil cu taxă suplimentară"
+    }
+  },
+  "common": {
+    "loading": "Se încarcă...",
+    "error": "Eroare",
+    "cancel": "Anulează",
+    "confirm": "Confirmă",
+    "close": "Închide",
+    "save": "Salvează",
+    "edit": "Editează",
+    "delete": "Șterge",
+    "back": "Înapoi",
+    "next": "Următorul",
+    "previous": "Anterior",
+    "min": "min",
+    "currency": "RON"
+  },
+  "footer": {
+    "brand": {
+      "name": "Oxy'ss",
+      "tagline": "Studio Profesional de Coafură",
+      "description": "Experimentează cele mai bune servicii de coafură la Oxy'ss. Frizerii noștri calificați combină tehnicile tradiționale cu stilul modern pentru a-ți oferi tunsoarea perfectă."
+    },
+    "quickLinks": {
+      "title": "Link-uri Rapide",
+      "home": "Acasă",
+      "services": "Servicii",
+      "gallery": "Galerie",
+      "about": "Despre Noi",
+      "contact": "Contact"
+    },
+    "contactInfo": {
+      "title": "Informații Contact",
+      "address": "Str. Ratinului, nr.959, Crasna, Sălaj, România",
+      "phone": "+40 74 116 1016",
+      "email": "oxyssstyle@gmail.com",
+      "hours": {
+        "weekdays": "Lun-Vin: 9:00 - 19:00",
+        "saturday": "Sâm: 9:00 - 13:00"
+      }
+    },
+    "bottom": {
+      "copyright": "© 2026 OXY STYLE S.R.L. — CUI: 51184625 | J28/205/2025. Toate drepturile rezervate.",
+      "staffLogin": "Login Personal"
+    },
+    "developer": {
+      "madeBy": "Website creat de",
+      "websiteDesign": "Design și Dezvoltare Website Personalizat"
+    }
+  },
+  "reviews": {
+    "title": "Părerile clienților noștri",
+    "subtitle": "Ce spun clienții despre noi",
+    "ratings": "recenzii",
+    "viewAll": "Vezi toate recenziile pe Google",
+    "noText": "Recenzie pozitivă"
+  }
+}
