@@ -117,6 +117,9 @@ python -m app.cli appointments list <barber> [--date 2026-12-14]
 python -m app.cli appointments cancel <id>
 # erase name, phone, email and note of appointments older than CUSTOMER_DATA_RETENTION_DAYS
 python -m app.cli appointments purge [--dry-run]
+# a customer asks for their data to be deleted: anonymize all their appointments and
+# cancel upcoming ones (phone is matched in any format, email case-insensitively)
+python -m app.cli appointments erase --phone "0741 123 456" [--email ...] [--dry-run]
 ```
 
 Run `appointments purge` regularly (for example a daily scheduled job). The retention

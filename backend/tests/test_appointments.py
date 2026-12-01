@@ -614,3 +614,71 @@ def test_rate_limit_key(behind_fly, header, host, key):
     request = fake_request(behind_fly=behind_fly, header=header, host=host)
 
     assert client_ip(request) == key
+
+
+# --- erasure on request (GDPR) ------------------------------------------------------
+
+
+async def test_erase_customer_data_on_request(mongo_db: AsyncDatabase):
+    await seed(mongo_db)
+    past = await make(mongo_db)  # 0741 123 456 / ion@example.com, Monday 10:00
+    upcoming = await make(mongo_db, date="2026-12-21")
+    other = await make(
+        mongo_db, time="12:00", customer_phone="0722 000 000", customer_email="ana@example.com"
+    )
+    now = local(MONDAY, time(12))  # after the first booking, before the second
+
+    dry = await svc.erase_customer_data(mongo_db, now, phone="+40741123456", dry_run=True)
+    assert (dry.anonymized, dry.cancelled) == (2, 1)
+    assert (await mongo_db.appointments.find_one({"_id": past["_id"]}))["customer_phone"]
+
+    result = await svc.erase_customer_data(mongo_db, now, phone="0741-123-456")
+
+    assert (result.anonymized, result.cancelled) == (2, 1)
+    gone = await mongo_db.appointments.find_one({"_id": past["_id"]})
+    assert gone["customer_phone"] is None and gone["customer_email"] is None
+    assert gone["customer_name"] == "" and gone["status"] == "confirmed"  # history kept
+    assert (await mongo_db.appointments.find_one({"_id": upcoming["_id"]}))["status"] == "cancelled"
+    kept = await mongo_db.appointments.find_one({"_id": other["_id"]})
+    assert kept["customer_email"] == "ana@example.com" and "anonymized_at" not in kept
+    again = await svc.erase_customer_data(mongo_db, now, phone="0741123456")
+    assert (again.anonymized, again.cancelled) == (0, 0)
+
+
+async def test_erase_by_email_is_case_insensitive(mongo_db: AsyncDatabase):
+    await seed(mongo_db)
+    await make(mongo_db)
+
+    result = await svc.erase_customer_data(mongo_db, NOW, email="  ION@Example.COM ")
+
+    assert result.anonymized == 1 and result.cancelled == 1
+
+
+@pytest.mark.parametrize("kwargs", [{}, {"phone": "not a phone"}, {"phone": "", "email": ""}])
+async def test_erase_requires_a_valid_identifier(mongo_db: AsyncDatabase, kwargs: dict):
+    with pytest.raises(ValueError):
+        await svc.erase_customer_data(mongo_db, NOW, **kwargs)
+
+
+def test_cli_erase_parser():
+    args = build_parser().parse_args(
+        ["appointments", "erase", "--phone", "0741 123 456", "--dry-run"]
+    )
+
+    assert (args.command, args.phone, args.email, args.dry_run) == (
+        "erase",
+        "0741 123 456",
+        None,
+        True,
+    )
+
+
+async def test_cli_list_shows_anonymized_appointments(mongo_db: AsyncDatabase):
+    await seed(mongo_db)
+    await make(mongo_db)
+    await svc.erase_customer_data(mongo_db, NOW, phone="0741 123 456")
+    args = build_parser().parse_args(["appointments", "list", "amy", "--date", "2026-12-07"])
+
+    out = await _appointments(mongo_db, args)
+
+    assert "(anonymized)" in out and "+40741123456" not in out

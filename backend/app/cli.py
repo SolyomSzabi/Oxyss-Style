@@ -161,6 +161,14 @@ def _add_appointment_commands(group: argparse.ArgumentParser) -> None:
     purge = cmds.add_parser("purge", help="erase customer contact data past the retention period")
     purge.add_argument("--dry-run", action="store_true", help="only print how many would change")
 
+    erase = cmds.add_parser(
+        "erase",
+        help="GDPR request: anonymize all appointments of one customer, cancel upcoming ones",
+    )
+    erase.add_argument("--phone")
+    erase.add_argument("--email")
+    erase.add_argument("--dry-run", action="store_true", help="only print what would change")
+
 
 def _localized(args: argparse.Namespace, field: str) -> dict[str, str] | None:
     """All three languages, none, or a CliError if only some were given."""
@@ -338,6 +346,18 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
             dry_run=args.dry_run,
         )
         return str(count) if args.dry_run else f"anonymized {count}"
+    if args.command == "erase":
+        try:
+            result = await appointments.erase_customer_data(
+                db, now, phone=args.phone, email=args.email, dry_run=args.dry_run
+            )
+        except ValueError as exc:  # no phone/email given, or an invalid phone number
+            raise CliError(str(exc)) from exc
+        verb = "would anonymize" if args.dry_run else "anonymized"
+        return (
+            f"{verb} {result.anonymized} appointment(s); "
+            f"{result.cancelled} upcoming one(s) {'would be ' if args.dry_run else ''}cancelled"
+        )
     start, end = day_bounds(args.date or shop_today(now))
     lines = []
     for a in await appointments.list_appointments(db, args.barber_id, start, end):
@@ -347,8 +367,9 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
             f"{begin:%Y-%m-%d %H:%M}-{finish:%H:%M}",
             a["status"],
             a["service_id"],
-            a["customer_name"],
-            a["customer_phone"],
+            # Anonymized appointments (purge/erase) have no contact details left.
+            a.get("customer_name") or "(anonymized)",
+            a.get("customer_phone") or "-",
         )
         lines.append("\t".join(fields))
     return "\n".join(lines)
