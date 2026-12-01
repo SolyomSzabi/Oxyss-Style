@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Path
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import get_db
-from app.models.barbers import SLUG_PATTERN, BarberPublic
+from app.models.barbers import BarberPublic
+from app.models.common import SLUG_PATTERN
 from app.services import barbers as barber_service
 
 router = APIRouter(prefix="/barbers", tags=["barbers"])

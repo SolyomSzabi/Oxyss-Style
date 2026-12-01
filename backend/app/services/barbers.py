@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from typing import Any
 
 from pymongo import ReturnDocument
@@ -6,12 +5,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
 from app.models.barbers import BarberCreate, BarberUpdate
-
-
-def _now() -> datetime:
-    """UTC now truncated to milliseconds, the precision MongoDB stores."""
-    now = datetime.now(UTC)
-    return now.replace(microsecond=now.microsecond // 1000 * 1000)
+from app.services.clock import utcnow
 
 
 class BarberAlreadyExistsError(Exception):
@@ -33,7 +27,7 @@ async def get_barber(
 
 
 async def create_barber(db: AsyncDatabase, data: BarberCreate) -> dict[str, Any]:
-    now = _now()
+    now = utcnow()
     doc = {
         "_id": data.id,
         "name": data.name,
@@ -54,7 +48,7 @@ async def update_barber(
     db: AsyncDatabase, barber_id: str, data: BarberUpdate
 ) -> dict[str, Any] | None:
     changes = data.model_dump(exclude_unset=True, mode="json")
-    changes["updated_at"] = _now()
+    changes["updated_at"] = utcnow()
     return await db.barbers.find_one_and_update(
         {"_id": barber_id}, {"$set": changes}, return_document=ReturnDocument.AFTER
     )
@@ -62,6 +56,6 @@ async def update_barber(
 
 async def deactivate_barber(db: AsyncDatabase, barber_id: str) -> bool:
     result = await db.barbers.update_one(
-        {"_id": barber_id}, {"$set": {"active": False, "updated_at": _now()}}
+        {"_id": barber_id}, {"$set": {"active": False, "updated_at": utcnow()}}
     )
     return result.matched_count == 1

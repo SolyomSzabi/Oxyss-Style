@@ -3,18 +3,16 @@ from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, UrlConstraints, model_validator
 
-SLUG_PATTERN = r"^[a-z0-9-]{2,32}$"
+from app.models.common import Slug, SortOrder
 
-BarberSlug = Annotated[str, Field(pattern=SLUG_PATTERN)]
 BarberName = Annotated[str, Field(min_length=1, max_length=60)]
-SortOrder = Annotated[int, Field(ge=0, le=1000)]
 HttpsUrl = Annotated[HttpUrl, UrlConstraints(allowed_schemes=["https"], max_length=500)]
 
 
 class BarberCreate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    id: BarberSlug
+    id: Slug
     name: BarberName
     image_url: HttpsUrl | None = None
     sort_order: SortOrder = 0
