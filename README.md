@@ -68,6 +68,27 @@ cd backend && ruff check . && ruff format --check . && pytest
 cd frontend && npm run lint && npm run build
 ```
 
+Tests that need a real database are skipped unless `MONGO_TEST_URL` is set:
+
+```bash
+docker run -d --name oxyss-mongo -p 27017:27017 mongo:8
+export MONGO_TEST_URL=mongodb://localhost:27017   # PowerShell: $env:MONGO_TEST_URL=...
+```
+
+Each test uses a throwaway `oxyss_test_<uuid>` database that is dropped afterwards.
+
+### Managing barbers
+
+There are no public write endpoints. Use the CLI (reads the same env/`.env` settings):
+
+```bash
+cd backend
+python -m app.cli barbers create <slug> --name "Name" [--image-url https://...] [--sort-order N]
+python -m app.cli barbers update <slug> [--name ...] [--image-url ...] [--sort-order N] [--active|--no-active]
+python -m app.cli barbers deactivate <slug>
+python -m app.cli barbers list
+```
+
 ## Security notes
 
 - All secrets come from environment variables (`fly secrets set` in production).

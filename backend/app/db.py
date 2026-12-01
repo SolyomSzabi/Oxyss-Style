@@ -1,3 +1,4 @@
+from fastapi import Request
 from pymongo import ASCENDING, AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -19,3 +20,12 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
         name="uniq_barber_slot",
     )
     await db.barber_accounts.create_index("username", unique=True, name="uniq_username")
+    await db.barbers.create_index(
+        [("active", ASCENDING), ("sort_order", ASCENDING), ("name", ASCENDING)],
+        name="barbers_listing",
+    )
+
+
+def get_db(request: Request) -> AsyncDatabase:
+    """FastAPI dependency returning the app database (tests override it)."""
+    return request.app.state.db
