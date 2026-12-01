@@ -6,7 +6,10 @@ from app.config import Settings
 
 
 def create_client(settings: Settings) -> AsyncMongoClient:
-    return AsyncMongoClient(settings.mongo_url.get_secret_value(), tz_aware=True)
+    # timeoutMS must stay well below the booking lock lease (locks.LOCK_LEASE, 15 s): a
+    # stalled operation has to fail before the lock can expire and be taken by another
+    # request, or two overlapping bookings could both be inserted.
+    return AsyncMongoClient(settings.mongo_url.get_secret_value(), tz_aware=True, timeoutMS=5000)
 
 
 async def ensure_indexes(db: AsyncDatabase) -> None:
@@ -19,6 +22,11 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
         partialFilterExpression={"status": {"$in": ["pending", "confirmed", "completed"]}},
         name="uniq_barber_slot",
     )
+    await db.appointments.create_index(
+        [("barber_id", ASCENDING), ("start", ASCENDING)], name="appointments_by_barber"
+    )
+    # Booking locks are released explicitly; the TTL only cleans up crashed holders.
+    await db.booking_locks.create_index("expires_at", expireAfterSeconds=0, name="locks_ttl")
     await db.barber_accounts.create_index("username", unique=True, name="uniq_username")
     await db.barbers.create_index(
         [("active", ASCENDING), ("sort_order", ASCENDING), ("name", ASCENDING)],

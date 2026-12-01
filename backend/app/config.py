@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     email_username: str | None = None
     email_password: SecretStr | None = None
     email_from: str | None = None
+    # Shown in confirmation emails so customers can call to change a booking.
+    shop_phone: str | None = None
+    # Contact details of finished appointments are erased after this many days (GDPR).
+    customer_data_retention_days: int = Field(default=365, ge=30)
+
+    # True only on Fly.io, where Fly's proxy sets the Fly-Client-IP header itself.
+    behind_fly_proxy: bool = False
 
     google_api_key: SecretStr | None = None
     google_place_id: str | None = None

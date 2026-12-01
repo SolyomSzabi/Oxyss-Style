@@ -111,7 +111,18 @@ python -m app.cli blocks add --from 2026-12-24 --to 2026-12-26 [--barber <id>] \
     [--service <id> | --category men|women|children] [--reason "..."]
 python -m app.cli blocks remove <id>
 python -m app.cli blocks list
+
+# bookings (customers book through POST /api/appointments)
+python -m app.cli appointments list <barber> [--date 2026-12-14]
+python -m app.cli appointments cancel <id>
+# erase name, phone, email and note of appointments older than CUSTOMER_DATA_RETENTION_DAYS
+python -m app.cli appointments purge [--dry-run]
 ```
+
+Run `appointments purge` regularly (for example a daily scheduled job). The retention
+period (`CUSTOMER_DATA_RETENTION_DAYS`, default 365, minimum 30) must match the shop's
+privacy policy. Optional `SHOP_PHONE` is printed in confirmation emails. Public booking
+is rate limited per IP to 10/minute and 50/hour (in memory, per instance).
 
 Opening hours, the after-hours window, the slot step (15 min) and how far ahead
 customers can book (60 days) are defined in `backend/app/services/schedule.py`.

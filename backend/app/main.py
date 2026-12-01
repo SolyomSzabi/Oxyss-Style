@@ -1,15 +1,29 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from app.config import Settings, get_settings
 from app.db import create_client, ensure_indexes
-from app.routers import availability, barbers, health, services
+from app.ratelimit import limiter
+from app.routers import appointments, availability, barbers, health, services
+from app.services.notifications import Mailer, NullMailer, SmtpMailer
 
 
-def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> FastAPI:
+async def _validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """422 without FastAPI's default `input`/`ctx`, which echo submitted personal data."""
+    errors = [{"loc": err["loc"], "msg": err["msg"], "type": err["type"]} for err in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
+
+
+def create_app(
+    settings: Settings | None = None, *, connect_db: bool = True, mailer: Mailer | None = None
+) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
@@ -27,6 +41,10 @@ def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> 
 
     app = FastAPI(title="Oxyss API", lifespan=lifespan)
     app.state.settings = settings
+    app.state.mailer = mailer or (SmtpMailer(settings) if settings.email_enabled else NullMailer())
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+    app.add_exception_handler(RequestValidationError, _validation_error_handler)
 
     app.add_middleware(
         CORSMiddleware,
@@ -40,4 +58,5 @@ def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> 
     app.include_router(barbers.router, prefix="/api")
     app.include_router(services.router, prefix="/api")
     app.include_router(availability.router, prefix="/api")
+    app.include_router(appointments.router, prefix="/api")
     return app

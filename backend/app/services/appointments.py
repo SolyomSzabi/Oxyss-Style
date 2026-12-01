@@ -1,0 +1,208 @@
+"""Creating, listing and updating appointments."""
+
+from datetime import UTC, datetime, time, timedelta
+from typing import Any
+
+from bson import ObjectId
+from bson.errors import InvalidId
+from pymongo import ReturnDocument
+from pymongo.asynchronous.database import AsyncDatabase
+from pymongo.errors import DuplicateKeyError
+
+from app.models.appointments import (
+    AppointmentCreate,
+    AppointmentUpdate,
+    BarberBookingCreate,
+    Source,
+    Status,
+)
+from app.services import availability, barbers
+from app.services.locks import BookingBusyError, barber_day_lock
+from app.services.schedule import local
+
+__all__ = [
+    "BookingBusyError",
+    "NotAllowedError",
+    "create_booking",
+    "list_appointments",
+    "purge_customer_data",
+    "update_appointment",
+]
+
+# Owner decisions, easy to change.
+ONLINE_BOOKING_STATUS = Status.CONFIRMED  # Status.PENDING would require barber approval
+
+_TRANSITIONS: dict[Status, set[Status]] = {
+    Status.PENDING: {Status.CONFIRMED, Status.CANCELLED},
+    Status.CONFIRMED: {Status.COMPLETED, Status.CANCELLED},
+    Status.COMPLETED: set(),
+    Status.CANCELLED: set(),
+}
+
+
+class SlotUnavailableError(Exception):
+    """The requested start time can't be booked (taken, closed, off-grid, past, ...)."""
+
+
+class InvalidTransitionError(Exception):
+    """The requested status or duration change is not allowed."""
+
+
+class NotAllowedError(Exception):
+    """A barber tried to change a colleague's appointment (maps to 403)."""
+
+
+class AppointmentNotFoundError(Exception):
+    pass
+
+
+async def create_booking(
+    db: AsyncDatabase,
+    data: AppointmentCreate | BarberBookingCreate,
+    now: datetime,
+    *,
+    source: Source,
+) -> dict[str, Any]:
+    """Book a slot. Raises OfferNotFoundError, SlotUnavailableError and BookingBusyError."""
+    hour, minute = (int(part) for part in data.time.split(":"))
+    start = local(data.date, time(hour, minute))
+    duration = data.duration_minutes if isinstance(data, BarberBookingCreate) else None
+
+    async with barber_day_lock(db, data.barber_id, data.date):
+        found = await availability.find_free_slot(
+            db, data.barber_id, data.service_id, start, now, duration
+        )
+        if found is None:
+            raise SlotUnavailableError(f"{data.barber_id} {start.isoformat()}")
+        offer, slot = found
+        if duration is not None and duration > offer.duration_minutes:
+            raise ValueError("duration can only be shortened")
+        barber = await barbers.get_barber(db, data.barber_id)
+        if barber is None:  # deactivated between the slot check and now
+            raise availability.OfferNotFoundError(data.barber_id)
+        start_utc = start.astimezone(UTC)
+        doc = {
+            "barber_id": data.barber_id,
+            "service_id": data.service_id,
+            "start": start_utc,
+            "end": start_utc + timedelta(minutes=offer.duration_minutes),
+            "status": (
+                ONLINE_BOOKING_STATUS if source == Source.ONLINE else Status.CONFIRMED
+            ).value,
+            "after_hours": slot.after_hours,
+            "price_minor": availability.slot_price_minor(offer, slot),
+            "duration_minutes": offer.duration_minutes,
+            "service_name": offer.service["name"],
+            "barber_name": barber["name"],
+            "customer_name": data.customer_name,
+            "customer_phone": data.customer_phone,
+            "customer_email": data.customer_email,
+            "note": data.note,
+            "lang": data.lang.value,
+            "source": source.value,
+            "created_at": now,
+            "updated_at": now,
+        }
+        try:
+            result = await db.appointments.insert_one(doc)
+        except DuplicateKeyError as exc:
+            raise SlotUnavailableError(f"{data.barber_id} {start.isoformat()}") from exc
+    return {**doc, "_id": result.inserted_id}
+
+
+async def list_appointments(
+    db: AsyncDatabase,
+    barber_id: str,
+    start: datetime,
+    end: datetime,
+    status: Status | None = None,
+) -> list[dict[str, Any]]:
+    """Appointments of a barber starting in [start, end), oldest first."""
+    query: dict[str, Any] = {"barber_id": barber_id, "start": {"$gte": start, "$lt": end}}
+    if status is not None:
+        query["status"] = status.value
+    return await db.appointments.find(query).sort("start").to_list(length=None)
+
+
+async def update_appointment(
+    db: AsyncDatabase,
+    appointment_id: str,
+    data: AppointmentUpdate,
+    now: datetime,
+    *,
+    acting_barber_id: str | None,
+) -> dict[str, Any]:
+    """Change status or shorten an appointment.
+
+    acting_barber_id is the logged-in barber, who may only change their own
+    appointments (they may see colleagues' ones, but not change them). None means an
+    admin or the CLI. It is required so every caller decides explicitly.
+    """
+    try:
+        oid = ObjectId(appointment_id)
+    except (InvalidId, TypeError) as exc:
+        raise AppointmentNotFoundError(appointment_id) from exc
+    doc = await db.appointments.find_one({"_id": oid})
+    if doc is None:
+        raise AppointmentNotFoundError(appointment_id)
+    if acting_barber_id is not None and doc["barber_id"] != acting_barber_id:
+        raise NotAllowedError(appointment_id)
+
+    current = Status(doc["status"])
+    changes: dict[str, Any] = {"updated_at": now}
+
+    if data.status is not None and data.status != current:
+        if data.status not in _TRANSITIONS[current]:
+            raise InvalidTransitionError(f"{current.value} -> {data.status.value}")
+        if data.status == Status.COMPLETED and doc["start"] > now:
+            raise InvalidTransitionError("appointment has not started yet")
+        changes["status"] = data.status.value
+
+    if data.duration_minutes is not None and data.duration_minutes != doc["duration_minutes"]:
+        if current not in (Status.PENDING, Status.CONFIRMED):
+            raise InvalidTransitionError(f"cannot change a {current.value} appointment")
+        if data.duration_minutes > doc["duration_minutes"]:
+            raise InvalidTransitionError("duration can only be shortened")
+        changes["duration_minutes"] = data.duration_minutes
+        changes["end"] = doc["start"] + timedelta(minutes=data.duration_minutes)
+
+    # Compare-and-set on the state we validated against, so concurrent updates can't
+    # slip through (e.g. un-cancelling).
+    updated = await db.appointments.find_one_and_update(
+        {"_id": oid, "status": doc["status"], "duration_minutes": doc["duration_minutes"]},
+        {"$set": changes},
+        return_document=ReturnDocument.AFTER,
+    )
+    if updated is None:
+        raise InvalidTransitionError("appointment was changed concurrently")
+    return updated
+
+
+async def purge_customer_data(
+    db: AsyncDatabase, now: datetime, retention_days: int, *, dry_run: bool = False
+) -> int:
+    """Erase contact details of appointments that ended more than `retention_days` ago.
+
+    Barber, service, times, status and price stay for statistics. Idempotent: already
+    anonymized appointments are skipped. Returns how many were (or, dry run, would be) changed.
+    """
+    query = {
+        "end": {"$lt": now - timedelta(days=retention_days)},
+        "anonymized_at": {"$exists": False},
+    }
+    if dry_run:
+        return await db.appointments.count_documents(query)
+    result = await db.appointments.update_many(
+        query,
+        {
+            "$set": {
+                "customer_name": "",
+                "customer_phone": None,
+                "customer_email": None,
+                "note": None,
+                "anonymized_at": now,
+                "updated_at": now,
+            }
+        },
+    )
+    return result.modified_count

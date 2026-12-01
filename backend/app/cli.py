@@ -1,4 +1,6 @@
-"""Admin CLI. Usage: python -m app.cli {barbers,services,offers,breaks,blocks} <command> ...
+"""Admin CLI. Usage: python -m app.cli <group> <command> ...
+
+Groups: barbers, services, offers, breaks, blocks, appointments.
 
 There are no public write endpoints yet; this is how the shop's data is managed.
 """
@@ -15,13 +17,14 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import get_settings
 from app.db import create_client, ensure_indexes
+from app.models.appointments import AppointmentUpdate, Status
 from app.models.availability import BlockCreate, BreakCreate
 from app.models.barbers import BarberAdmin, BarberCreate, BarberUpdate
 from app.models.common import from_minor
 from app.models.services import OfferSet, ServiceCategory, ServiceCreate, ServiceUpdate
-from app.services import availability, catalog
+from app.services import appointments, availability, catalog
 from app.services import barbers as barber_service
-from app.services.schedule import SHOP_TZ, shop_today
+from app.services.schedule import SHOP_TZ, day_bounds, shop_today
 
 LANGS = ("ro", "hu", "en")
 
@@ -38,6 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_offer_commands(groups.add_parser("offers", help="which barber offers which service"))
     _add_break_commands(groups.add_parser("breaks", help="a barber's breaks within a day"))
     _add_block_commands(groups.add_parser("blocks", help="close services between two dates"))
+    _add_appointment_commands(groups.add_parser("appointments", help="view and cancel bookings"))
     return parser
 
 
@@ -143,6 +147,19 @@ def _add_block_commands(group: argparse.ArgumentParser) -> None:
 
     cmds.add_parser("remove").add_argument("id")
     cmds.add_parser("list")
+
+
+def _add_appointment_commands(group: argparse.ArgumentParser) -> None:
+    cmds = group.add_subparsers(dest="command", required=True)
+
+    list_ = cmds.add_parser("list", help="a barber's appointments for one day")
+    list_.add_argument("barber_id")
+    list_.add_argument("--date", type=date.fromisoformat, help="YYYY-MM-DD, default today")
+
+    cmds.add_parser("cancel").add_argument("id")
+
+    purge = cmds.add_parser("purge", help="erase customer contact data past the retention period")
+    purge.add_argument("--dry-run", action="store_true", help="only print how many would change")
 
 
 def _localized(args: argparse.Namespace, field: str) -> dict[str, str] | None:
@@ -306,6 +323,37 @@ async def _blocks(db: AsyncDatabase, args: argparse.Namespace) -> str:
     return "\n".join(lines)
 
 
+async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
+    now = datetime.now(UTC)
+    if args.command == "cancel":
+        await appointments.update_appointment(
+            db, args.id, AppointmentUpdate(status=Status.CANCELLED), now, acting_barber_id=None
+        )
+        return f"cancelled {args.id}"
+    if args.command == "purge":
+        count = await appointments.purge_customer_data(
+            db,
+            now,
+            get_settings().customer_data_retention_days,
+            dry_run=args.dry_run,
+        )
+        return str(count) if args.dry_run else f"anonymized {count}"
+    start, end = day_bounds(args.date or shop_today(now))
+    lines = []
+    for a in await appointments.list_appointments(db, args.barber_id, start, end):
+        begin, finish = a["start"].astimezone(SHOP_TZ), a["end"].astimezone(SHOP_TZ)
+        fields = (
+            str(a["_id"]),
+            f"{begin:%Y-%m-%d %H:%M}-{finish:%H:%M}",
+            a["status"],
+            a["service_id"],
+            a["customer_name"],
+            a["customer_phone"],
+        )
+        lines.append("\t".join(fields))
+    return "\n".join(lines)
+
+
 def _state(active: bool) -> str:
     return "active" if active else "inactive"
 
@@ -316,6 +364,7 @@ _HANDLERS = {
     "offers": _offers,
     "breaks": _breaks,
     "blocks": _blocks,
+    "appointments": _appointments,
 }
 
 
@@ -333,6 +382,8 @@ async def run(args: argparse.Namespace) -> int:
         catalog.ServiceAlreadyExistsError,
         catalog.UnknownBarberOrServiceError,
         availability.OfferNotFoundError,
+        appointments.AppointmentNotFoundError,
+        appointments.InvalidTransitionError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

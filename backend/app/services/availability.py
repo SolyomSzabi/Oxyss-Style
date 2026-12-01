@@ -5,6 +5,7 @@ writes as {barber_id, start, end, status} with start/end as UTC datetimes.
 """
 
 import calendar
+import dataclasses
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -17,12 +18,15 @@ from app.services import catalog
 from app.services.catalog import Offer
 from app.services.clock import utcnow
 from app.services.schedule import (
+    BOOKING_HORIZON_DAYS,
     SHOP_TZ,
     Interval,
     Slot,
     compute_slots,
     day_bounds,
+    is_bookable_day,
     local,
+    shop_today,
 )
 
 # Statuses that occupy a slot; must match the uniq_barber_slot index in app/db.py.
@@ -109,9 +113,19 @@ def block_applies(block: dict[str, Any], barber_id: str, service: dict[str, Any]
 
 
 async def get_day_slots(
-    db: AsyncDatabase, barber_id: str, service_id: str, day: date, now: datetime
+    db: AsyncDatabase,
+    barber_id: str,
+    service_id: str,
+    day: date,
+    now: datetime,
+    duration: int | None = None,
 ) -> tuple[Offer, list[Slot]]:
+    """Slots of a day. `duration` (minutes) shortens the offer's duration, never lengthens."""
     offer = await _get_offer(db, barber_id, service_id)
+    if duration is not None and duration < offer.duration_minutes:
+        offer = dataclasses.replace(offer, duration_minutes=duration)
+    if not is_bookable_day(day, now):  # also keeps far dates away from datetime overflow
+        return offer, []
     start, end = day_bounds(day)
     if day in await _blocked_days(db, barber_id, offer.service, day, day):
         return offer, []
@@ -126,6 +140,9 @@ async def get_available_dates(
     offer = await _get_offer(db, barber_id, service_id)
     first = date(year, month, 1)
     last = date(year, month, calendar.monthrange(year, month)[1])
+    today = shop_today(now)
+    if last < today or first > today + timedelta(days=BOOKING_HORIZON_DAYS):
+        return []  # the whole month is outside the booking window
     blocked = await _blocked_days(db, barber_id, offer.service, first, last)
     busy = await _busy(db, barber_id, day_bounds(first)[0], day_bounds(last)[1])
 
@@ -138,11 +155,19 @@ async def get_available_dates(
 
 
 async def find_free_slot(
-    db: AsyncDatabase, barber_id: str, service_id: str, start: datetime, now: datetime
+    db: AsyncDatabase,
+    barber_id: str,
+    service_id: str,
+    start: datetime,
+    now: datetime,
+    duration: int | None = None,
 ) -> tuple[Offer, Slot] | None:
-    """The free slot starting exactly at `start`, or None. Bookings must go through this."""
+    """The free slot starting exactly at `start`, or None. Bookings must go through this.
+
+    The returned offer carries the effective duration (shortened when `duration` is given).
+    """
     day = start.astimezone(SHOP_TZ).date()
-    offer, slots = await get_day_slots(db, barber_id, service_id, day, now)
+    offer, slots = await get_day_slots(db, barber_id, service_id, day, now, duration)
     for slot in slots:
         if slot.available and slot.start == start:
             return offer, slot

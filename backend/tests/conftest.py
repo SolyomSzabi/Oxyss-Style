@@ -52,3 +52,10 @@ async def api_client(settings: Settings, mongo_db: AsyncDatabase) -> AsyncIterat
     app.dependency_overrides[get_db] = lambda: mongo_db
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         yield ac
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limiter() -> None:
+    from app.ratelimit import limiter
+
+    limiter.reset()
