@@ -95,8 +95,8 @@ python -m app.cli services update <slug> [--price ...] [--duration ...] [--activ
 python -m app.cli services deactivate <slug>
 python -m app.cli services list
 
-# which barber offers which service; --price overrides the service's base price
-python -m app.cli offers set <barber> <service> [--price 70]
+# which barber offers which service; --price/--duration override the service defaults
+python -m app.cli offers set <barber> <service> [--price 70] [--duration 45]
 python -m app.cli offers remove <barber> <service>
 python -m app.cli offers list <barber>
 ```

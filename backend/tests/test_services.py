@@ -35,7 +35,7 @@ async def seed(db: AsyncDatabase) -> None:
     await catalog.create_service(db, make("shave", "40", 2))
     await catalog.create_service(db, make("retired", "10", 0))
     await catalog.set_offer(db, OfferSet(barber_id="amy", service_id="haircut", price="50"))
-    await catalog.set_offer(db, OfferSet(barber_id="amy", service_id="beard"))
+    await catalog.set_offer(db, OfferSet(barber_id="amy", service_id="beard", duration_minutes=45))
     await catalog.set_offer(db, OfferSet(barber_id="amy", service_id="retired"))
     await catalog.set_offer(db, OfferSet(barber_id="gone", service_id="beard"))
     await catalog.deactivate_service(db, "retired")
@@ -67,7 +67,10 @@ async def test_barber_services_use_barber_price_or_base(
 
     items = (await api_client.get("/api/barbers/amy/services")).json()
 
-    assert [(s["id"], s["price"]) for s in items] == [("beard", 25.0), ("haircut", 50.0)]
+    assert [(s["id"], s["price"], s["duration_minutes"]) for s in items] == [
+        ("beard", 25.0, 45),  # base price, barber's own duration
+        ("haircut", 50.0, 30),  # barber's own price, default duration
+    ]
 
 
 async def test_barber_services_unknown_or_inactive_barber(
@@ -144,7 +147,12 @@ async def test_get_offer(mongo_db: AsyncDatabase):
 
     offer = await catalog.get_offer(mongo_db, "amy", "haircut")
 
-    assert (offer.service["_id"], offer.price_minor) == ("haircut", 5000)
+    assert (offer.service["_id"], offer.price_minor, offer.duration_minutes) == (
+        "haircut",
+        5000,
+        30,
+    )
+    assert (await catalog.get_offer(mongo_db, "amy", "beard")).duration_minutes == 45
     assert await catalog.get_offer(mongo_db, "amy", "shave") is None  # not offered
     assert await catalog.get_offer(mongo_db, "amy", "retired") is None  # inactive service
 
@@ -200,6 +208,12 @@ def test_update_allows_clearing_optional_fields():
     update = ServiceUpdate(description=None, after_hours_price=None)
 
     assert update.model_fields_set == {"description", "after_hours_price"}
+
+
+@pytest.mark.parametrize("duration", [0, 7, 485])
+def test_offer_duration_validation(duration: int):
+    with pytest.raises(ValidationError):
+        OfferSet(barber_id="amy", service_id="cut", duration_minutes=duration)
 
 
 def test_to_minor():

@@ -25,10 +25,11 @@ class UnknownBarberOrServiceError(Exception):
 
 @dataclass(frozen=True)
 class Offer:
-    """A service as a given barber offers it, with the price the customer pays."""
+    """A service as a given barber offers it: the price paid and the time it takes."""
 
     service: dict[str, Any]
     price_minor: int
+    duration_minutes: int
 
 
 def _money_to_minor(fields: dict[str, Any]) -> dict[str, Any]:
@@ -93,11 +94,14 @@ async def set_offer(db: AsyncDatabase, data: OfferSet) -> None:
     if await db.services.count_documents({"_id": data.service_id}, limit=1) == 0:
         raise UnknownBarberOrServiceError(f"service not found: {data.service_id}")
     now = utcnow()
-    price_minor = None if data.price is None else to_minor(data.price)
+    fields = {
+        "price_minor": None if data.price is None else to_minor(data.price),
+        "duration_minutes": data.duration_minutes,
+    }
     await db.barber_services.update_one(
         {"barber_id": data.barber_id, "service_id": data.service_id},
         {
-            "$set": {"price_minor": price_minor, "updated_at": now},
+            "$set": {**fields, "updated_at": now},
             "$setOnInsert": {"created_at": now},
         },
         upsert=True,
@@ -115,13 +119,13 @@ async def list_barber_offers(db: AsyncDatabase, barber_id: str) -> list[Offer]:
     offers = await db.barber_services.find({"barber_id": barber_id}).to_list(length=None)
     if not offers:
         return []
-    price_by_service = {o["service_id"]: o.get("price_minor") for o in offers}
+    offer_by_service = {o["service_id"]: o for o in offers}
     services = await (
-        db.services.find({"_id": {"$in": list(price_by_service)}, "active": True})
+        db.services.find({"_id": {"$in": list(offer_by_service)}, "active": True})
         .sort(SERVICE_ORDER)
         .to_list(length=None)
     )
-    return [_offer(s, price_by_service[s["_id"]]) for s in services]
+    return [_offer(s, offer_by_service[s["_id"]]) for s in services]
 
 
 async def get_offer(db: AsyncDatabase, barber_id: str, service_id: str) -> Offer | None:
@@ -132,11 +136,14 @@ async def get_offer(db: AsyncDatabase, barber_id: str, service_id: str) -> Offer
     service = await get_service(db, service_id)
     if service is None:
         return None
-    return _offer(service, offer.get("price_minor"))
+    return _offer(service, offer)
 
 
-def _offer(service: dict[str, Any], price_minor: int | None) -> Offer:
+def _offer(service: dict[str, Any], offer: dict[str, Any]) -> Offer:
+    """Apply the barber's overrides; a missing or null override means the service default."""
+    price_minor = offer.get("price_minor")
     return Offer(
         service=service,
         price_minor=service["base_price_minor"] if price_minor is None else price_minor,
+        duration_minutes=offer.get("duration_minutes") or service["duration_minutes"],
     )

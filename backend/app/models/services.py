@@ -67,11 +67,12 @@ class ServiceUpdate(_Strict):
 
 
 class OfferSet(_Strict):
-    """Assign a service to a barber, optionally with the barber's own price."""
+    """Assign a service to a barber, optionally with the barber's own price and duration."""
 
     barber_id: Slug
     service_id: Slug
     price: Money | None = None  # None: use the service's base price
+    duration_minutes: DurationMinutes | None = None  # None: use the service's duration
 
 
 class ServicePublic(BaseModel):
@@ -83,13 +84,19 @@ class ServicePublic(BaseModel):
     price: float
 
     @classmethod
-    def from_doc(cls, doc: dict[str, Any], *, price_minor: int | None = None) -> Self:
-        """Build from a service document; price_minor overrides the base price."""
+    def from_doc(
+        cls,
+        doc: dict[str, Any],
+        *,
+        price_minor: int | None = None,
+        duration_minutes: int | None = None,
+    ) -> Self:
+        """Build from a service document; the keyword args override base price/duration."""
         return cls(
             id=doc["_id"],
             name=doc["name"],
             description=doc.get("description"),
             category=doc["category"],
-            duration_minutes=doc["duration_minutes"],
+            duration_minutes=duration_minutes or doc["duration_minutes"],
             price=from_minor(doc["base_price_minor"] if price_minor is None else price_minor),
         )

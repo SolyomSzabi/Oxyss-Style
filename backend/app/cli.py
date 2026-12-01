@@ -98,6 +98,7 @@ def _add_offer_commands(group: argparse.ArgumentParser) -> None:
     set_.add_argument("barber_id")
     set_.add_argument("service_id")
     set_.add_argument("--price", help="barber's own price in RON; omit to use the base price")
+    set_.add_argument("--duration", type=int, help="barber's own minutes; omit for the default")
 
     remove = cmds.add_parser("remove")
     remove.add_argument("barber_id")
@@ -199,7 +200,12 @@ async def _services(db: AsyncDatabase, args: argparse.Namespace) -> str:
 
 async def _offers(db: AsyncDatabase, args: argparse.Namespace) -> str:
     if args.command == "set":
-        data = OfferSet(barber_id=args.barber_id, service_id=args.service_id, price=args.price)
+        data = OfferSet(
+            barber_id=args.barber_id,
+            service_id=args.service_id,
+            price=args.price,
+            duration_minutes=args.duration,
+        )
         await catalog.set_offer(db, data)
         return f"{args.barber_id} offers {args.service_id}"
     if args.command == "remove":
@@ -207,7 +213,10 @@ async def _offers(db: AsyncDatabase, args: argparse.Namespace) -> str:
             raise CliError(f"no such offer: {args.barber_id} {args.service_id}")
         return f"{args.barber_id} no longer offers {args.service_id}"
     offers = await catalog.list_barber_offers(db, args.barber_id)
-    return "\n".join(f"{o.service['_id']}\t{from_minor(o.price_minor):.2f} RON" for o in offers)
+    return "\n".join(
+        f"{o.service['_id']}\t{from_minor(o.price_minor):.2f} RON\t{o.duration_minutes}min"
+        for o in offers
+    )
 
 
 def _state(active: bool) -> str:
