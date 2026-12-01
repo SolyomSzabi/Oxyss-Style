@@ -99,7 +99,22 @@ python -m app.cli services list
 python -m app.cli offers set <barber> <service> [--price 70] [--duration 45]
 python -m app.cli offers remove <barber> <service>
 python -m app.cli offers list <barber>
+
+# breaks within one day, shop local time
+python -m app.cli breaks add <barber> --date 2026-12-14 --start 12:00 --end 13:00 [--title Lunch]
+python -m app.cli breaks remove <id>
+python -m app.cli breaks list <barber>
+
+# close services between two dates (inclusive). With no --barber/--service/--category
+# the whole shop is closed; each option narrows the block.
+python -m app.cli blocks add --from 2026-12-24 --to 2026-12-26 [--barber <id>] \
+    [--service <id> | --category men|women|children] [--reason "..."]
+python -m app.cli blocks remove <id>
+python -m app.cli blocks list
 ```
+
+Opening hours, the after-hours window, the slot step (15 min) and how far ahead
+customers can book (60 days) are defined in `backend/app/services/schedule.py`.
 
 ## Security notes
 

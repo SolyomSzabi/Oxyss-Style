@@ -1,9 +1,9 @@
 from enum import StrEnum
 from typing import Annotated, Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, Field, model_validator
 
-from app.models.common import Money, Slug, SortOrder, from_minor
+from app.models.common import Money, Slug, SortOrder, StrictModel, from_minor
 
 
 class ServiceCategory(StrEnum):
@@ -12,17 +12,13 @@ class ServiceCategory(StrEnum):
     CHILDREN = "children"
 
 
-class _Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
-class LocalizedName(_Strict):
+class LocalizedName(StrictModel):
     ro: Annotated[str, Field(min_length=1, max_length=80)]
     hu: Annotated[str, Field(min_length=1, max_length=80)]
     en: Annotated[str, Field(min_length=1, max_length=80)]
 
 
-class LocalizedDescription(_Strict):
+class LocalizedDescription(StrictModel):
     ro: Annotated[str, Field(min_length=1, max_length=500)]
     hu: Annotated[str, Field(min_length=1, max_length=500)]
     en: Annotated[str, Field(min_length=1, max_length=500)]
@@ -32,7 +28,7 @@ class LocalizedDescription(_Strict):
 DurationMinutes = Annotated[int, Field(ge=5, le=480, multiple_of=5)]
 
 
-class ServiceCreate(_Strict):
+class ServiceCreate(StrictModel):
     id: Slug
     name: LocalizedName
     description: LocalizedDescription | None = None
@@ -44,7 +40,7 @@ class ServiceCreate(_Strict):
     sort_order: SortOrder = 0
 
 
-class ServiceUpdate(_Strict):
+class ServiceUpdate(StrictModel):
     name: LocalizedName | None = None
     description: LocalizedDescription | None = None
     category: ServiceCategory | None = None
@@ -66,7 +62,7 @@ class ServiceUpdate(_Strict):
         return self
 
 
-class OfferSet(_Strict):
+class OfferSet(StrictModel):
     """Assign a service to a barber, optionally with the barber's own price and duration."""
 
     barber_id: Slug

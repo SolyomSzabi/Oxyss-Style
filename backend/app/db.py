@@ -33,6 +33,10 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
         unique=True,
         name="uniq_barber_service",
     )
+    await db.barber_breaks.create_index(
+        [("barber_id", ASCENDING), ("start", ASCENDING)], name="breaks_by_barber"
+    )
+    await db.service_blocks.create_index("end_date", name="blocks_by_end_date")
 
 
 def get_db(request: Request) -> AsyncDatabase:

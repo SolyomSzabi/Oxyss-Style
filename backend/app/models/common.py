@@ -1,7 +1,14 @@
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class StrictModel(BaseModel):
+    """Base for input models: unknown fields are rejected, strings are trimmed."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
 
 # Hand-chosen, immutable ids for barbers and services (e.g. "oxy", "mens-haircut").
 SLUG_PATTERN = r"^[a-z0-9-]{2,32}$"

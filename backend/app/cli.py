@@ -1,12 +1,13 @@
-"""Admin CLI. Usage: python -m app.cli {barbers,services,offers} <command> ...
+"""Admin CLI. Usage: python -m app.cli {barbers,services,offers,breaks,blocks} <command> ...
 
-There are no public write endpoints; barbers, services and offers are managed here.
+There are no public write endpoints yet; this is how the shop's data is managed.
 """
 
 import argparse
 import asyncio
 import sys
 from collections.abc import Sequence
+from datetime import UTC, date, datetime
 from typing import Any
 
 from pydantic import ValidationError
@@ -14,11 +15,13 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import get_settings
 from app.db import create_client, ensure_indexes
+from app.models.availability import BlockCreate, BreakCreate
 from app.models.barbers import BarberAdmin, BarberCreate, BarberUpdate
 from app.models.common import from_minor
 from app.models.services import OfferSet, ServiceCategory, ServiceCreate, ServiceUpdate
+from app.services import availability, catalog
 from app.services import barbers as barber_service
-from app.services import catalog
+from app.services.schedule import SHOP_TZ, shop_today
 
 LANGS = ("ro", "hu", "en")
 
@@ -33,6 +36,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_barber_commands(groups.add_parser("barbers", help="manage barbers"))
     _add_service_commands(groups.add_parser("services", help="manage services"))
     _add_offer_commands(groups.add_parser("offers", help="which barber offers which service"))
+    _add_break_commands(groups.add_parser("breaks", help="a barber's breaks within a day"))
+    _add_block_commands(groups.add_parser("blocks", help="close services between two dates"))
     return parser
 
 
@@ -105,6 +110,39 @@ def _add_offer_commands(group: argparse.ArgumentParser) -> None:
     remove.add_argument("service_id")
 
     cmds.add_parser("list").add_argument("barber_id")
+
+
+def _add_break_commands(group: argparse.ArgumentParser) -> None:
+    cmds = group.add_subparsers(dest="command", required=True)
+
+    add = cmds.add_parser("add")
+    add.add_argument("barber_id")
+    add.add_argument("--date", required=True, help="YYYY-MM-DD")
+    add.add_argument("--start", required=True, help="HH:MM")
+    add.add_argument("--end", required=True, help="HH:MM")
+    add.add_argument("--title", default="Break")
+
+    cmds.add_parser("remove").add_argument("id")
+    cmds.add_parser("list").add_argument("barber_id")
+
+
+def _add_block_commands(group: argparse.ArgumentParser) -> None:
+    cmds = group.add_subparsers(dest="command", required=True)
+
+    add = cmds.add_parser(
+        "add",
+        help="no --barber/--service/--category closes the whole shop; each one narrows it",
+    )
+    add.add_argument("--from", dest="start_date", required=True, help="YYYY-MM-DD")
+    add.add_argument("--to", dest="end_date", required=True, help="YYYY-MM-DD, inclusive")
+    add.add_argument("--barber", dest="barber_id")
+    target = add.add_mutually_exclusive_group()
+    target.add_argument("--service", dest="service_id")
+    target.add_argument("--category", choices=[c.value for c in ServiceCategory])
+    add.add_argument("--reason")
+
+    cmds.add_parser("remove").add_argument("id")
+    cmds.add_parser("list")
 
 
 def _localized(args: argparse.Namespace, field: str) -> dict[str, str] | None:
@@ -219,11 +257,66 @@ async def _offers(db: AsyncDatabase, args: argparse.Namespace) -> str:
     )
 
 
+async def _breaks(db: AsyncDatabase, args: argparse.Namespace) -> str:
+    if args.command == "add":
+        data = BreakCreate(
+            barber_id=args.barber_id,
+            date=args.date,
+            start_time=args.start,
+            end_time=args.end,
+            title=args.title,
+        )
+        return f"added break {(await availability.create_break(db, data))['_id']}"
+    if args.command == "remove":
+        if not await availability.delete_break(db, args.id):
+            raise CliError(f"break not found: {args.id}")
+        return f"removed break {args.id}"
+    lines = []
+    for b in await availability.list_breaks(db, args.barber_id, datetime.now(UTC)):
+        start, end = b["start"].astimezone(SHOP_TZ), b["end"].astimezone(SHOP_TZ)
+        lines.append(f"{b['_id']}\t{start:%Y-%m-%d %H:%M}-{end:%H:%M}\t{b['title']}")
+    return "\n".join(lines)
+
+
+async def _blocks(db: AsyncDatabase, args: argparse.Namespace) -> str:
+    if args.command == "add":
+        data = BlockCreate(
+            start_date=args.start_date,
+            end_date=args.end_date,
+            barber_id=args.barber_id,
+            service_id=args.service_id,
+            category=args.category,
+            reason=args.reason,
+        )
+        return f"added block {(await availability.create_block(db, data))['_id']}"
+    if args.command == "remove":
+        if not await availability.delete_block(db, args.id):
+            raise CliError(f"block not found: {args.id}")
+        return f"removed block {args.id}"
+    today: date = shop_today(datetime.now(UTC))
+    lines = []
+    for b in await availability.list_blocks(db, today):
+        scope = " ".join(
+            f"{key}={b[key]}" for key in ("barber_id", "service_id", "category") if b.get(key)
+        )
+        lines.append(
+            f"{b['_id']}\t{b['start_date']}..{b['end_date']}\t{scope or 'whole shop'}"
+            f"\t{b.get('reason') or ''}"
+        )
+    return "\n".join(lines)
+
+
 def _state(active: bool) -> str:
     return "active" if active else "inactive"
 
 
-_HANDLERS = {"barbers": _barbers, "services": _services, "offers": _offers}
+_HANDLERS = {
+    "barbers": _barbers,
+    "services": _services,
+    "offers": _offers,
+    "breaks": _breaks,
+    "blocks": _blocks,
+}
 
 
 async def run(args: argparse.Namespace) -> int:
@@ -239,6 +332,7 @@ async def run(args: argparse.Namespace) -> int:
         barber_service.BarberAlreadyExistsError,
         catalog.ServiceAlreadyExistsError,
         catalog.UnknownBarberOrServiceError,
+        availability.OfferNotFoundError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
