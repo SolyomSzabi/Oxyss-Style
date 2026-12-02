@@ -173,7 +173,24 @@
       "inactive": "Már nem aktív",
       "hint": "Nem foglalható: {{what}}",
       "sheet": "Foglalás {{time}}-kor",
-      "close": "Bezár"
+      "close": "Bezár",
+      "slot": {
+        "sheet": "{{time}}, {{barber}}",
+        "addBooking": "Foglalás hozzáadása ide",
+        "addBreak": "Szünet hozzáadása ide",
+        "start": "Kezdete",
+        "end": "Vége",
+        "duration": "A szünet hossza",
+        "m15": "15 perc",
+        "m30": "30 perc",
+        "h1": "1 óra",
+        "untilEnd": "A nap végéig",
+        "title": "Cím (nem kötelező)",
+        "clash": "Ez ütközik egy másik szünettel.",
+        "covered": "Foglalások ebben a szünetben: {{count}}. Változatlanok maradnak.",
+        "saveBreak": "Szünet hozzáadása",
+        "breakAdded": "Szünet hozzáadva"
+      }
     },
     "move": {
       "hint": "Húzz egy foglalást az áthelyezéshez. Telefonon előbb tartsd lenyomva.",
@@ -230,7 +247,8 @@
       "phone": "Ellenőrizd a telefonszámot.",
       "email": "Ellenőrizd az e-mail címet.",
       "note": "A megjegyzés túl hosszú (legfeljebb 300 karakter)."
-    }
+    },
+    "timeNotFree": "Ez az időpont nem szabad, válassz másikat."
   },
   "schedule": {
     "title": "Szünetek és távollét",

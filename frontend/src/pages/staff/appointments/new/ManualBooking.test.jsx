@@ -17,7 +17,7 @@ const SLOTS = {
   ],
 }
 
-function mount(account = barberAccount, post = () => jsonResponse(201, { id: 'new' })) {
+function mount(account = barberAccount, post = () => jsonResponse(201, { id: 'new' }), path = '/staff/appointments/new') {
   signedIn(account)
   const fetchMock = stubFetch({
     'GET /auth/me': [200, account],
@@ -25,6 +25,9 @@ function mount(account = barberAccount, post = () => jsonResponse(201, { id: 'ne
     'GET /barbers/demo-1/services': [200, SERVICES],
     'GET /barbers/demo-1/available-dates': [200, { dates: ['2026-12-03'] }],
     'GET /barbers/demo-1/slots': [200, SLOTS],
+    'GET /barbers/demo-2/services': [200, SERVICES],
+    'GET /barbers/demo-2/available-dates': [200, { dates: ['2026-12-03'] }],
+    'GET /barbers/demo-2/slots': [200, SLOTS],
     'GET /barbers': [200, BARBERS],
     'POST /staff/appointments': post,
   })
@@ -33,7 +36,7 @@ function mount(account = barberAccount, post = () => jsonResponse(201, { id: 'ne
       <Route path="staff/appointments/new" element={<ManualBooking />} />
       <Route path="staff/appointments" element={<p>day view</p>} />
     </Routes>,
-    { path: '/staff/appointments/new' },
+    { path },
   )
   return fetchMock
 }
@@ -136,5 +139,43 @@ describe('ManualBooking', () => {
     await fillAndPick(user)
     await user.click(screen.getByRole('button', { name: 'Add appointment' }))
     expect(await screen.findByText(/Manual booking limit reached/)).toBeInTheDocument()
+  })
+
+  describe('coming from an empty place in the timeline', () => {
+    const FROM = '/staff/appointments/new?barber=demo-1&date=2026-12-03'
+
+    it('has the day and the tapped time chosen once the service is picked', async () => {
+      const user = userEvent.setup()
+      mount(barberAccount, undefined, `${FROM}&time=10:30`)
+      await user.selectOptions(await screen.findByLabelText('Service'), 'cut')
+
+      expect(await screen.findByRole('button', { name: '10:30' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('button', { name: /3 December/ })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.queryByText('That time is not free, pick another.')).toBeNull()
+    })
+
+    it('says so when that time is not free, and leaves the slot grid to pick from', async () => {
+      const user = userEvent.setup()
+      mount(barberAccount, undefined, `${FROM}&time=11:00`)
+      await user.selectOptions(await screen.findByLabelText('Service'), 'cut')
+
+      expect(await screen.findByText('That time is not free, pick another.')).toBeInTheDocument()
+      expect(await screen.findByRole('button', { name: '10:00' })).toHaveAttribute('aria-pressed', 'false')
+      await user.click(screen.getByRole('button', { name: '10:30' }))
+      expect(screen.queryByText('That time is not free, pick another.')).toBeNull()
+    })
+
+    it('preselects the barber for an admin only', async () => {
+      const admin = mount(adminAccount, undefined, '/staff/appointments/new?barber=demo-2&date=2026-12-03&time=10:00')
+      expect(await screen.findByLabelText('Barber')).toHaveValue('demo-2')
+      await waitFor(() => expect(admin.mock.calls.some((c) => String(c[0]).includes('/barbers/demo-2/services'))).toBe(true))
+    })
+
+    it('ignores another barber for a barber, and invalid values', async () => {
+      const fetchMock = mount(barberAccount, undefined, '/staff/appointments/new?barber=demo-2&date=nonsense&time=25:99')
+      await screen.findByLabelText('Service')
+      expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/barbers/demo-2/'))).toBe(false)
+      expect(screen.queryByText('That time is not free, pick another.')).toBeNull()
+    })
   })
 })

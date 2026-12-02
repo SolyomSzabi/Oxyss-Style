@@ -1,10 +1,12 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { isPast } from '../../../../lib/moveRules.js'
-import { assignLanes, minuteToPx, toMinutes, toTime } from '../../../../lib/timeline.js'
+import { assignLanes, minuteToPx, pxToMinute, toMinutes, toTime } from '../../../../lib/timeline.js'
 import BookingBlock from './BookingBlock.jsx'
 import DragGhost from './DragGhost.jsx'
 import { gridLines, hatch } from './layout.js'
+import { HOLD_SLOP_PX } from './useTimelineDrag.js'
 
 function Zone({ zone, rangeStart }) {
   const { t } = useTranslation('staff')
@@ -58,8 +60,33 @@ export default function BarberColumn({
   ghost = null,
   highlight = null,
   onSelect,
+  onEmptyTap,
 }) {
   const height = minuteToPx(range.end, range.start)
+  const tapStart = useRef(null)
+
+  // A real tap on an empty place: pointer down and up almost at the same spot. A scroll ends
+  // in pointercancel (touch) and a booking handles its own pointer events.
+  const tapProps = onEmptyTap
+    ? {
+        onPointerDown: (event) => {
+          const onBooking = event.target.closest?.('button')
+          const secondary = event.pointerType === 'mouse' && event.button !== 0
+          tapStart.current = onBooking || secondary ? null : { id: event.pointerId, x: event.clientX, y: event.clientY }
+        },
+        onPointerCancel: () => {
+          tapStart.current = null
+        },
+        onPointerUp: (event) => {
+          const start = tapStart.current
+          tapStart.current = null
+          if (!start || start.id !== event.pointerId) return
+          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > HOLD_SLOP_PX) return
+          const top = event.currentTarget.getBoundingClientRect().top
+          onEmptyTap(barber, pxToMinute(event.clientY - top, range.start))
+        },
+      }
+    : {}
   const placed = assignLanes(items.map((a) => ({ id: a.id, start: toMinutes(a.time), end: toMinutes(a.end_time), a })))
 
   return (
@@ -70,6 +97,7 @@ export default function BarberColumn({
       data-column=""
       className={`relative border-l border-greige ${highlight === 'ok' ? 'bg-emerald-50' : ''}`}
       style={{ height, ...gridLines }}
+      {...tapProps}
     >
       {zones.map((zone, index) => (
         <Zone key={`${zone.kind}-${index}`} zone={zone} rangeStart={range.start} />

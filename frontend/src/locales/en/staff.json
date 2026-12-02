@@ -173,7 +173,24 @@
       "inactive": "No longer active",
       "hint": "Not bookable: {{what}}",
       "sheet": "Appointment at {{time}}",
-      "close": "Close"
+      "close": "Close",
+      "slot": {
+        "sheet": "{{time}}, {{barber}}",
+        "addBooking": "Add a booking here",
+        "addBreak": "Add a break here",
+        "start": "From",
+        "end": "To",
+        "duration": "Length of the break",
+        "m15": "15 min",
+        "m30": "30 min",
+        "h1": "1 hour",
+        "untilEnd": "Until end of day",
+        "title": "Title (optional)",
+        "clash": "This overlaps another break.",
+        "covered": "Bookings in this break: {{count}}. They stay as they are.",
+        "saveBreak": "Add break",
+        "breakAdded": "Break added"
+      }
     },
     "move": {
       "hint": "Drag a booking to move it. On a phone, touch and hold it first.",
@@ -230,7 +247,8 @@
       "phone": "Check the phone number.",
       "email": "Check the email address.",
       "note": "The note is too long (300 characters at most)."
-    }
+    },
+    "timeNotFree": "That time is not free, pick another."
   },
   "schedule": {
     "title": "Breaks and time off",

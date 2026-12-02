@@ -25,6 +25,7 @@ export default function TimelineGrid({
   highlights = {},
   scrollRef: externalRef,
   onSelect,
+  onEmptyTap,
 }) {
   const { t } = useTranslation('staff')
   const ownRef = useRef(null)
@@ -106,6 +107,7 @@ export default function TimelineGrid({
             ghost={ghost}
             highlight={highlights[barber.id] ?? null}
             onSelect={onSelect}
+            onEmptyTap={onEmptyTap}
           />
         ))}
 

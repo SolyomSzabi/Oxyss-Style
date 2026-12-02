@@ -1,16 +1,31 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import Notice from '../../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../../components/staff/styles.js'
-import { formatDay } from '../../../../lib/dates.js'
+import { formatDay, isIsoDate } from '../../../../lib/dates.js'
 import { formatPrice, localeFor, localized } from '../../../../lib/format.js'
 import { useAuth } from '../../../../lib/staffAuth.jsx'
 import { errorKey } from '../../../../lib/staffErrors.js'
 import { useApi } from '../../../../lib/useApi.js'
 import TimeStep from '../../../booking/TimeStep.jsx'
 import CustomerFields from './CustomerFields.jsx'
+
+const SLUG = /^[a-z0-9-]{2,32}$/
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/** barber, date and time from the URL (a tap on an empty place in the timeline), if valid. */
+function readPrefill(searchParams) {
+  const barber = searchParams.get('barber')
+  const date = searchParams.get('date')
+  const time = searchParams.get('time')
+  return {
+    barber: SLUG.test(barber ?? '') ? barber : null,
+    date: isIsoDate(date) ? date : null,
+    time: TIME.test(time ?? '') ? time : null,
+  }
+}
 
 const EMPTY_CUSTOMER = { name: '', phone: '', email: '', lang: 'ro', note: '', duration: '' }
 // Server field names -> form field names, for 422 messages.
@@ -34,10 +49,13 @@ export default function ManualBooking() {
   const lang = i18n.resolvedLanguage
   const locale = localeFor(lang)
 
-  const [barberId, setBarberId] = useState(account.barber_id)
+  const [searchParams] = useSearchParams()
+  const [prefill] = useState(() => readPrefill(searchParams))
+  // Barbers always book for themselves; only an admin may start from another barber's column.
+  const [barberId, setBarberId] = useState(isAdmin && prefill.barber ? prefill.barber : account.barber_id)
   const [serviceId, setServiceId] = useState('')
-  const [date, setDate] = useState(null)
-  const [slot, setSlot] = useState(null) // { time, price }
+  const [date, setDate] = useState(prefill.date)
+  const [slot, setSlot] = useState(null) // { time, price }, chosen by hand
   const [customer, setCustomer] = useState(EMPTY_CUSTOMER)
   const [fieldErrors, setFieldErrors] = useState({})
   const [failure, setFailure] = useState(null)
@@ -47,6 +65,15 @@ export default function ManualBooking() {
   const barbers = useApi('/barbers')
   const services = useApi(`/barbers/${encodeURIComponent(barberId)}/services`)
   const service = services.data?.find((s) => s.id === serviceId) ?? null
+
+  // The tapped time is chosen for the user when it is free on the tapped day.
+  const wanted = prefill.time && date === prefill.date && barberId === (isAdmin ? prefill.barber : account.barber_id)
+  const wantedSlots = useApi(
+    wanted && service ? `/barbers/${encodeURIComponent(barberId)}/slots?service_id=${encodeURIComponent(service.id)}&date=${date}` : null,
+  )
+  const wantedSlot = wantedSlots.data?.slots.find((s) => s.time === prefill.time && s.available) ?? null
+  const chosen = slot ?? wantedSlot
+  const timeNotFree = Boolean(wanted && wantedSlots.data && !wantedSlot && !slot)
 
   function pickBarber(id) {
     setBarberId(id)
@@ -58,14 +85,14 @@ export default function ManualBooking() {
 
   function pickService(id) {
     setServiceId(id)
-    setDate(null)
+    setDate(prefill.date)
     setSlot(null)
     setCustomer((c) => ({ ...c, duration: '' }))
   }
 
   async function submit(event) {
     event.preventDefault()
-    if (submitting || !service || !date || !slot) return
+    if (submitting || !service || !date || !chosen) return
     setSubmitting(true)
     setFieldErrors({})
     setFailure(null)
@@ -77,7 +104,7 @@ export default function ManualBooking() {
           barber_id: barberId,
           service_id: service.id,
           date,
-          time: slot.time,
+          time: chosen.time,
           customer_name: customer.name.trim(),
           customer_phone: customer.phone.trim(),
           customer_email: email || null,
@@ -114,7 +141,7 @@ export default function ManualBooking() {
     }
   }
 
-  const ready = Boolean(service && date && slot)
+  const ready = Boolean(service && date && chosen)
 
   return (
     <section className="max-w-3xl space-y-8">
@@ -180,7 +207,7 @@ export default function ManualBooking() {
               barberId={barberId}
               serviceId={service.id}
               date={date}
-              time={slot?.time ?? null}
+              time={chosen?.time ?? null}
               reloadKey={reloadKey}
               onSelectDate={(day) => {
                 setDate(day)
@@ -188,6 +215,7 @@ export default function ManualBooking() {
               }}
               onSelectTime={(time, price) => setSlot({ time, price })}
             />
+            {timeNotFree && <Notice>{t('manual.timeNotFree')}</Notice>}
           </fieldset>
         )}
 
@@ -206,7 +234,7 @@ export default function ManualBooking() {
         <div className="space-y-2">
           {ready && (
             <p className="font-medium">
-              {formatDay(date, locale)}, {slot.time} · {formatPrice(slot.price, lang)}
+              {formatDay(date, locale)}, {chosen.time} · {formatPrice(chosen.price, lang)}
             </p>
           )}
           {!ready && <p className="text-vein">{t('manual.pickTime')}</p>}

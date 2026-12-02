@@ -4,48 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { appointment, BARBERS, SERVICES } from '../../../../test/appointmentFixtures.js'
 import { adminAccount, barberAccount, jsonResponse, renderStaff, signedIn, stubFetch } from '../../../../test/staffTestUtils.jsx'
+import { COLUMN_TOP, pointer, mouse, stubLayout, touch, xOf, yOf } from '../../../../test/timelineTestUtils.js'
 import DayTimeline from './DayTimeline.jsx'
 
 // 2026-12-02 10:00 in Bucharest (UTC+2). The shown day, a Monday, is in the future.
 const NOW = new Date('2026-12-02T08:00:00Z')
 const DAY = '2026-12-07'
-const COLUMN_TOP = 100
-const COLUMN_LEFT = 48
-const COLUMN_WIDTH = 112
-
-/** jsdom has no layout: lay the grid out by hand (2 px per minute from 09:00, columns 112 px). */
-function stubLayout() {
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
-    const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top })
-    if (this.getAttribute('role') === 'region') return box(0, 0, 400, 600)
-    const column = this.closest?.('[data-column]')
-    if (column) {
-      const index = [...document.querySelectorAll('[data-column]')].indexOf(column)
-      const left = COLUMN_LEFT + index * COLUMN_WIDTH
-      if (this === column) return box(left, COLUMN_TOP, COLUMN_WIDTH, 1440)
-      return box(left, COLUMN_TOP + parseFloat(this.style.top || 0), COLUMN_WIDTH, parseFloat(this.style.height || 0))
-    }
-    return box(0, 0, 0, 0)
-  })
-}
-
-const yOf = (time) => {
-  const [h, m] = time.split(':').map(Number)
-  return COLUMN_TOP + (h * 60 + m - 540) * 2
-}
-const xOf = (column) => COLUMN_LEFT + column * COLUMN_WIDTH + 56
-
-function pointer(type, target, init) {
-  const Ctor = window.PointerEvent ?? window.MouseEvent
-  const event = new Ctor(type, { bubbles: true, cancelable: true, button: 0, ...init })
-  if (event.pointerId === undefined) Object.defineProperty(event, 'pointerId', { value: init.pointerId })
-  if (event.pointerType === undefined) Object.defineProperty(event, 'pointerType', { value: init.pointerType })
-  act(() => {
-    target.dispatchEvent(event)
-  })
-}
-const mouse = { pointerId: 1, pointerType: 'mouse' }
-const touch = { pointerId: 2, pointerType: 'touch' }
 
 function mount(items, { account = barberAccount, move } = {}) {
   signedIn(account)

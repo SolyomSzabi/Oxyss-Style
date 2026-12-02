@@ -17,6 +17,7 @@ import AppointmentActions from '../AppointmentActions.jsx'
 import AppointmentSheet from './AppointmentSheet.jsx'
 import MoveConfirmBar from './MoveConfirmBar.jsx'
 import MoveForm from './MoveForm.jsx'
+import SlotSheet from './SlotSheet.jsx'
 import TimelineGrid from './TimelineGrid.jsx'
 import { useNow } from './useNow.js'
 import { useTimelineDrag } from './useTimelineDrag.js'
@@ -25,6 +26,7 @@ const POLL_MS = 60_000
 // A failed save keeps the bar open for a retry only when nothing says the data is outdated.
 const STALE_STATUSES = [403, 404, 409]
 const MOVE_LIMIT = 'errors.moveLimit'
+const QUARTER = 15
 // The drag hint is shown until the first successful drag on this view. Kept in component
 // state on purpose: the cookie policy lists everything the site stores in the browser.
 
@@ -52,6 +54,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
   const [message, setMessage] = useState(null)
+  const [slot, setSlot] = useState(null) // an empty place somebody tapped: { barber, minute }
   const [hintDone, setHintDone] = useState(false)
 
   const scrollRef = useRef(null)
@@ -152,6 +155,17 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
 
   const say = (tone, key) => setMessage({ tone, key, id: Date.now() })
 
+  /** A tap on an empty place: offer to add a booking or a break (own column; admins any). */
+  function tapEmpty(barber, rawMinute) {
+    if (dragging || barber.inactive) return
+    if (!account.is_admin && barber.id !== account.barber_id) return
+    const minute = Math.floor(rawMinute / QUARTER) * QUARTER
+    const text = `${date} ${toTime(minute)}`
+    if (text <= `${nowLocal.date} ${nowLocal.time}`) return // in the past
+    if (minute < view.range.start || minute >= view.range.end) return
+    setSlot({ barber, minute })
+  }
+
   function select(id) {
     if (!dragging) setSelectedId(id)
   }
@@ -240,6 +254,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           highlights={highlights}
           scrollRef={scrollRef}
           onSelect={select}
+          onEmptyTap={tapEmpty}
         />
       )}
       {all && !hintDone && <p className="shrink-0 truncate text-xs text-wall/60">{t('appointments.move.hint')}</p>}
@@ -252,6 +267,22 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           error={saveError}
           onSave={saveMove}
           onCancel={cancelMove}
+        />
+      )}
+
+      {slot && (
+        <SlotSheet
+          slot={slot}
+          date={date}
+          range={view.range}
+          breaks={breaks.data ?? []}
+          appointments={all ?? []}
+          onClose={() => setSlot(null)}
+          onBreakAdded={() => {
+            setSlot(null)
+            reloadBreaks()
+            say('success', 'appointments.timeline.slot.breakAdded')
+          }}
         />
       )}
 

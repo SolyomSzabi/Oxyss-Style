@@ -173,7 +173,24 @@
       "inactive": "Nu mai este activ",
       "hint": "Nu se poate rezerva: {{what}}",
       "sheet": "Programare la {{time}}",
-      "close": "Închide"
+      "close": "Închide",
+      "slot": {
+        "sheet": "{{time}}, {{barber}}",
+        "addBooking": "Adaugă o programare aici",
+        "addBreak": "Adaugă o pauză aici",
+        "start": "De la",
+        "end": "Până la",
+        "duration": "Durata pauzei",
+        "m15": "15 min",
+        "m30": "30 min",
+        "h1": "1 oră",
+        "untilEnd": "Până la sfârșitul zilei",
+        "title": "Titlu (opțional)",
+        "clash": "Se suprapune cu o altă pauză.",
+        "covered": "Programări în această pauză: {{count}}. Rămân neschimbate.",
+        "saveBreak": "Adaugă pauza",
+        "breakAdded": "Pauză adăugată"
+      }
     },
     "move": {
       "hint": "Trage o programare ca să o muți. Pe telefon, ține-o apăsată mai întâi.",
@@ -230,7 +247,8 @@
       "phone": "Verifică numărul de telefon.",
       "email": "Verifică adresa de e-mail.",
       "note": "Nota este prea lungă (cel mult 300 de caractere)."
-    }
+    },
+    "timeNotFree": "Ora aceea nu este liberă, alege alta."
   },
   "schedule": {
     "title": "Pauze și absențe",
