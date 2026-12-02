@@ -1,6 +1,6 @@
 """Breaks and blocks. Barbers manage their own; shop-wide blocks are admin only."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
@@ -11,9 +11,11 @@ from app.deps import CurrentAccount, current_account
 from app.models.availability import BlockCreate, BlockOut, BreakCreate, BreakOut
 from app.models.common import SLUG_PATTERN
 from app.services import availability
-from app.services.schedule import shop_today
+from app.services.schedule import day_bounds, shop_today
 
 router = APIRouter(prefix="/staff", tags=["staff"], dependencies=[Depends(current_account)])
+
+MAX_RANGE_DAYS = 62
 
 Db = Annotated[AsyncDatabase, Depends(get_db)]
 ItemId = Annotated[str, Path(max_length=24)]
@@ -21,10 +23,25 @@ ItemId = Annotated[str, Path(max_length=24)]
 
 @router.get("/breaks", response_model=list[BreakOut])
 async def list_breaks(
-    db: Db, barber_id: Annotated[str | None, Query(pattern=SLUG_PATTERN)] = None
+    db: Db,
+    barber_id: Annotated[str | None, Query(pattern=SLUG_PATTERN)] = None,
+    first: Annotated[date | None, Query(alias="from")] = None,
+    last: Annotated[date | None, Query(alias="to")] = None,
 ) -> list[BreakOut]:
-    """Upcoming breaks, of one barber or of everyone."""
-    docs = await availability.list_breaks(db, barber_id, datetime.now(UTC))
+    """Upcoming breaks, of one barber or of everyone. With `from` and `to` (shop-local dates,
+    inclusive, at most 62 days) the breaks on those days instead, also finished ones."""
+    if (first is None) != (last is None):
+        raise HTTPException(status_code=422, detail="give both 'from' and 'to', or neither")
+    if first is None or last is None:
+        docs = await availability.list_breaks(db, barber_id, datetime.now(UTC))
+    else:
+        if last < first or (last - first).days + 1 > MAX_RANGE_DAYS:
+            raise HTTPException(
+                status_code=422,
+                detail=f"'to' must not be before 'from', at most {MAX_RANGE_DAYS} days",
+            )
+        start, end = day_bounds(first)[0], day_bounds(last)[1]
+        docs = await availability.list_breaks(db, barber_id, start, end)
     return [BreakOut.from_doc(doc) for doc in docs]
 
 

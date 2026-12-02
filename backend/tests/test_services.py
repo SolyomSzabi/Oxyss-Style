@@ -57,7 +57,25 @@ async def test_list_services_active_ordered_with_public_keys(
         "category": "men",
         "duration_minutes": 30,
         "price": 35.5,
+        "after_hours_price": None,
     }
+
+
+async def test_public_services_show_the_after_hours_price(
+    api_client: AsyncClient, mongo_db: AsyncDatabase
+):
+    await seed(mongo_db)
+    await catalog.create_service(
+        mongo_db, make("late", "60", 3, after_hours_price=Decimal("90.50"))
+    )
+    await catalog.set_offer(mongo_db, OfferSet(barber_id="amy", service_id="late", price="70"))
+
+    everything = {s["id"]: s for s in (await api_client.get("/api/services")).json()}
+    offered = {s["id"]: s for s in (await api_client.get("/api/barbers/amy/services")).json()}
+
+    assert everything["late"]["after_hours_price"] == 90.5 and everything["late"]["price"] == 60.0
+    assert everything["beard"]["after_hours_price"] is None
+    assert offered["late"]["after_hours_price"] == 90.5 and offered["late"]["price"] == 70.0
 
 
 async def test_barber_services_use_barber_price_or_base(

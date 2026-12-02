@@ -98,6 +98,64 @@ async def test_break_may_overlap_an_existing_appointment(staff: Staff):
     assert await staff.db.appointments.count_documents({}) == 1
 
 
+async def test_breaks_of_a_date_range_include_finished_ones(staff: Staff):
+    auth = staff.h("amy")
+    past = a_break(date="2026-11-02")  # before today: finished
+    for body in (past, a_break(), a_break(date="2026-12-08", title="Dentist"), a_break("bob")):
+        assert (
+            await staff.client.post(BREAKS, json=body, headers=staff.h("root"))
+        ).status_code == 201
+
+    default = (await staff.client.get(BREAKS, headers=auth)).json()
+    one_day = (
+        await staff.client.get(
+            BREAKS, params={"from": "2026-11-02", "to": "2026-11-02"}, headers=auth
+        )
+    ).json()
+    two_days = (
+        await staff.client.get(
+            BREAKS, params={"from": "2026-12-07", "to": "2026-12-08"}, headers=auth
+        )
+    ).json()
+    only_amy = (
+        await staff.client.get(
+            BREAKS,
+            params={"from": "2026-12-07", "to": "2026-12-08", "barber_id": "amy"},
+            headers=auth,
+        )
+    ).json()
+    empty = (
+        await staff.client.get(
+            BREAKS, params={"from": "2026-12-09", "to": "2026-12-09"}, headers=auth
+        )
+    ).json()
+
+    assert "2026-11-02" not in {b["date"] for b in default}  # default view is unchanged
+    assert [b["date"] for b in one_day] == ["2026-11-02"]
+    assert sorted((b["barber_id"], b["date"]) for b in two_days) == [
+        ("amy", "2026-12-07"),
+        ("amy", "2026-12-08"),
+        ("bob", "2026-12-07"),
+    ]
+    assert [b["title"] for b in only_amy] == ["Lunch", "Dentist"]
+    assert empty == []
+
+
+async def test_break_range_query_is_validated(staff: Staff):
+    auth = staff.h("amy")
+    ok = {"from": "2026-01-01", "to": "2026-03-03"}  # exactly 62 days
+    assert (await staff.client.get(BREAKS, params=ok, headers=auth)).status_code == 200
+    for bad in (
+        {"from": "2026-01-01", "to": "2026-03-04"},  # 63 days
+        {"from": "2026-12-08", "to": "2026-12-07"},  # reversed
+        {"from": "2026-12-07"},  # only one end
+        {"to": "2026-12-07"},
+        {"from": "garbage", "to": "2026-12-07"},
+    ):
+        assert (await staff.client.get(BREAKS, params=bad, headers=auth)).status_code == 422
+    assert (await staff.client.get(BREAKS, params=ok)).status_code == 401
+
+
 # --- blocks -------------------------------------------------------------------------
 
 

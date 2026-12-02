@@ -79,6 +79,8 @@ class ServicePublic(BaseModel):
     category: ServiceCategory
     duration_minutes: int
     price: float
+    # Price when booked after closing time; None: the service cannot be booked then.
+    after_hours_price: float | None = None
 
     @classmethod
     def from_doc(
@@ -89,6 +91,7 @@ class ServicePublic(BaseModel):
         duration_minutes: int | None = None,
     ) -> Self:
         """Build from a service document; the keyword args override base price/duration."""
+        after_hours = doc.get("after_hours_price_minor")
         return cls(
             id=doc["_id"],
             name=doc["name"],
@@ -96,6 +99,7 @@ class ServicePublic(BaseModel):
             category=doc["category"],
             duration_minutes=duration_minutes or doc["duration_minutes"],
             price=from_minor(doc["base_price_minor"] if price_minor is None else price_minor),
+            after_hours_price=None if after_hours is None else from_minor(after_hours),
         )
 
 

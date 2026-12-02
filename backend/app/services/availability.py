@@ -68,9 +68,12 @@ async def delete_break(db: AsyncDatabase, break_id: str, *, barber_id: str | Non
 
 
 async def list_breaks(
-    db: AsyncDatabase, barber_id: str | None, since: datetime
+    db: AsyncDatabase, barber_id: str | None, since: datetime, until: datetime | None = None
 ) -> list[dict[str, Any]]:
+    """Breaks ending after `since` (and, with `until`, starting before it)."""
     query: dict[str, Any] = {"end": {"$gt": since}}
+    if until is not None:
+        query["start"] = {"$lt": until}
     if barber_id is not None:
         query["barber_id"] = barber_id
     cursor = db.barber_breaks.find(query).sort("start")
