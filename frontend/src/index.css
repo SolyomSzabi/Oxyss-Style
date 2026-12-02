@@ -77,12 +77,6 @@
     }
   }
 
-  .wordmark {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-
   /* One LED bar: a thin bright line with a soft glow, tilted like the ceiling lights. */
   .led-bar {
     position: absolute;

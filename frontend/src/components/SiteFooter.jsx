@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { useConsent } from '../lib/consent.jsx'
 import { NAV_LINKS, SHOP } from '../lib/shop.js'
+import Logo from './Logo.jsx'
 import LonghornSkull from './LonghornSkull.jsx'
 
 const LEGAL_LINKS = [
@@ -21,8 +22,10 @@ export default function SiteFooter() {
     <footer className="bg-wall-deep text-led">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <LonghornSkull tone="led" className="mb-3 w-24" />
-          <p className="wordmark text-3xl">OXYSS</p>
+          <div className="flex items-end gap-4">
+            <Logo className="h-16" />
+            <LonghornSkull tone="led" className="mb-1 w-16" />
+          </div>
           <p className="mt-2 text-led-dim">{t('footer.brand.tagline')}</p>
           <ul className="mt-5 flex gap-4 text-sm">
             {SHOP.social.map((s) => (

@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 
 import { NAV_LINKS } from '../lib/shop.js'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
+import Logo from './Logo.jsx'
 
 function navClass({ isActive }) {
   return [
@@ -24,8 +25,8 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-led">
       <div className="site-container flex h-16 items-center gap-6">
-        <Link to="/" className="wordmark text-2xl text-led" aria-label={t('nav.homeLabel')}>
-          OXYSS
+        <Link to="/" className="flex items-center text-led" aria-label={t('nav.homeLabel')}>
+          <Logo className="h-11" label={null} />
         </Link>
 
         <nav aria-label={t('nav.main')} className="hidden md:block">
