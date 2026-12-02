@@ -114,6 +114,35 @@
       "label": "Mod de afișare",
       "day": "Zi",
       "week": "Săptămână"
+    },
+    "created": "Programarea a fost adăugată."
+  },
+  "manual": {
+    "title": "Programare nouă",
+    "barber": "Frizer",
+    "service": "Serviciu",
+    "servicePick": "Alege serviciul",
+    "noServices": "Acest frizer nu are servicii active.",
+    "whenTitle": "Zi și oră",
+    "customerTitle": "Client",
+    "name": "Nume",
+    "phone": "Telefon",
+    "email": "E-mail (opțional)",
+    "emailHint": "Cu un e-mail, clientul primește confirmarea.",
+    "lang": "Limba e-mailului",
+    "note": "Notă (opțional)",
+    "duration": "Durată mai scurtă (opțional)",
+    "durationDefault": "Durata obișnuită",
+    "submit": "Adaugă programarea",
+    "submitting": "Se salvează…",
+    "pickTime": "Alege mai întâi serviciul, ziua și ora.",
+    "slotTaken": "Ora aleasă tocmai a fost ocupată. Alege altă oră.",
+    "limit": "Ai atins limita de programări introduse manual (30 pe oră). Încearcă mai târziu.",
+    "fieldErrors": {
+      "name": "Numele trebuie să aibă între 2 și 80 de caractere.",
+      "phone": "Verifică numărul de telefon.",
+      "email": "Verifică adresa de e-mail.",
+      "note": "Nota este prea lungă (cel mult 300 de caractere)."
     }
   }
 }

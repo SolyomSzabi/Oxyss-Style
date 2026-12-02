@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 
 import EmptyState from '../../../components/staff/EmptyState.jsx'
 import ErrorState from '../../../components/staff/ErrorState.jsx'
@@ -36,6 +36,7 @@ function readParams(searchParams) {
 export default function Appointments() {
   const { t } = useTranslation('staff')
   const [searchParams, setSearchParams] = useSearchParams()
+  const created = useLocation().state?.created === true
   const params = readParams(searchParams)
 
   function update(changes) {
@@ -103,6 +104,7 @@ export default function Appointments() {
       />
       <AppointmentFilters barbers={barbers.data} {...params} onChange={update} />
 
+      {created && <Notice tone="success">{t('appointments.created')}</Notice>}
       {loading && <p role="status">{t('common.loading')}</p>}
       {!loading && error && !data && <ErrorState error={error} onRetry={reload} />}
       {data && error && <Notice tone="error">{t(errorKey(error))}</Notice>}

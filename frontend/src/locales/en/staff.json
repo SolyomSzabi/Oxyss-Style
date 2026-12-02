@@ -114,6 +114,35 @@
       "label": "View",
       "day": "Day",
       "week": "Week"
+    },
+    "created": "Appointment added."
+  },
+  "manual": {
+    "title": "New appointment",
+    "barber": "Barber",
+    "service": "Service",
+    "servicePick": "Choose a service",
+    "noServices": "This barber has no active services.",
+    "whenTitle": "Day and time",
+    "customerTitle": "Customer",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email (optional)",
+    "emailHint": "With an email, the customer gets a confirmation.",
+    "lang": "Email language",
+    "note": "Note (optional)",
+    "duration": "Shorter duration (optional)",
+    "durationDefault": "Usual duration",
+    "submit": "Add appointment",
+    "submitting": "Saving…",
+    "pickTime": "Pick the service, day and time first.",
+    "slotTaken": "That time was just taken. Pick another time.",
+    "limit": "Manual booking limit reached (30 per hour). Try again later.",
+    "fieldErrors": {
+      "name": "The name must be 2 to 80 characters.",
+      "phone": "Check the phone number.",
+      "email": "Check the email address.",
+      "note": "The note is too long (300 characters at most)."
     }
   }
 }

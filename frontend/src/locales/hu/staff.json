@@ -114,6 +114,35 @@
       "label": "Nézet",
       "day": "Nap",
       "week": "Hét"
+    },
+    "created": "A foglalás rögzítve."
+  },
+  "manual": {
+    "title": "Új foglalás",
+    "barber": "Fodrász",
+    "service": "Szolgáltatás",
+    "servicePick": "Válassz szolgáltatást",
+    "noServices": "Ennek a fodrásznak nincs aktív szolgáltatása.",
+    "whenTitle": "Nap és időpont",
+    "customerTitle": "Ügyfél",
+    "name": "Név",
+    "phone": "Telefon",
+    "email": "E-mail (nem kötelező)",
+    "emailHint": "E-mail címmel az ügyfél visszaigazolást kap.",
+    "lang": "Az e-mail nyelve",
+    "note": "Megjegyzés (nem kötelező)",
+    "duration": "Rövidebb időtartam (nem kötelező)",
+    "durationDefault": "Szokásos időtartam",
+    "submit": "Foglalás rögzítése",
+    "submitting": "Mentés…",
+    "pickTime": "Előbb válaszd ki a szolgáltatást, a napot és az időpontot.",
+    "slotTaken": "A kiválasztott időpont közben betelt. Válassz másikat.",
+    "limit": "Elérted a kézi foglalások óránkénti korlátját (30). Próbáld később.",
+    "fieldErrors": {
+      "name": "A név 2–80 karakter legyen.",
+      "phone": "Ellenőrizd a telefonszámot.",
+      "email": "Ellenőrizd az e-mail címet.",
+      "note": "A megjegyzés túl hosszú (legfeljebb 300 karakter)."
     }
   }
 }
