@@ -1,1 +1,126 @@
 @import 'tailwindcss';
+@import '@fontsource/zilla-slab/600.css';
+@import '@fontsource/zilla-slab/700.css';
+@import '@fontsource-variable/archivo/wdth.css';
+
+/*
+  The shop, as a palette: slate stone walls, white marble floor with brown veins,
+  white LED bars on a black ceiling and one red-magenta neon cove light.
+*/
+@theme {
+  --color-wall: #24262b;
+  --color-wall-deep: #1b1d21;
+  --color-wall-line: #3a3d44;
+  --color-marble: #f3f2ef;
+  --color-marble-shade: #e6e4df;
+  --color-vein: #7a5f47;
+  --color-led: #eaf0ff;
+  --color-led-dim: #a9b0bf;
+  --color-neon: #e3165b;
+  --color-neon-hover: #c80f4d;
+  --color-greige: #cfc8bc;
+
+  --font-display: 'Zilla Slab', Georgia, serif;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+
+  /* The angle of the LED bars on the shop ceiling. */
+  --led-angle: -24deg;
+}
+
+@layer base {
+  html {
+    background: var(--color-wall-deep);
+    color: var(--color-wall);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-marble);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  /* One LED bar: a thin bright line with a soft glow, tilted like the ceiling lights. */
+  .led-bar {
+    position: absolute;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-led);
+    box-shadow:
+      0 0 6px rgb(234 240 255 / 0.9),
+      0 0 18px rgb(234 240 255 / 0.45);
+    transform: rotate(var(--led-angle));
+    transform-origin: left center;
+  }
+
+  .led-bar--neon {
+    background: var(--color-neon);
+    box-shadow:
+      0 0 6px rgb(227 22 91 / 0.9),
+      0 0 22px rgb(227 22 91 / 0.5);
+  }
+
+  /* The bars switch on one after another, once, when the page loads. */
+  .led-bar--switch-on {
+    animation: led-switch-on 900ms steps(1, end) both;
+    animation-delay: calc(var(--led-index, 0) * 160ms + 200ms);
+  }
+}
+
+@keyframes led-switch-on {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  40% {
+    opacity: 0.1;
+  }
+  55% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led-bar--switch-on {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

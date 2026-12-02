@@ -5,17 +5,24 @@
     "gallery": "Galéria",
     "about": "Rólunk",
     "contact": "Kapcsolat",
-    "bookAppointment": "Időpontfoglalás"
+    "bookAppointment": "Időpontfoglalás",
+    "main": "Főmenü",
+    "homeLabel": "Oxyss, főoldal",
+    "openMenu": "Menü megnyitása",
+    "closeMenu": "Menü bezárása",
+    "language": "Nyelv",
+    "skipToContent": "Ugrás a tartalomra"
   },
   "home": {
     "hero": {
-      "title": "Mester Haj Stúdió",
-      "subtitle": "Ahol a hagyományos mesterség találkozik a modern stílussal",
-      "bookNow": "Foglalj Most",
+      "title": "Hajvágás és borotválás Krasznán",
+      "subtitle": "Válaszd ki a fodrászt, a szolgáltatást és az időpontot, a foglalást azonnal visszaigazoljuk.",
+      "bookNow": "Időpontot foglalok",
       "viewServices": "Szolgáltatások Megtekintése",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
       "hours": "Nyitva 9:00 - 19:00",
-      "rating": "5/5 Értékelés"
+      "rating": "5/5 Értékelés",
+      "seePrices": "Árak"
     },
     "services": {
       "title": "Szolgáltatásaink",
@@ -61,6 +68,16 @@
       "title": "Készen Állsz Egy Friss Megjelenésre?",
       "subtitle": "Foglalj időpontot ma és tapasztald meg az Oxy'ss különbséget. Lépj be hétköznapiként, lépj ki rendkívüliként.",
       "button": "Foglalj Időpontot Most"
+    },
+    "prices": {
+      "title": "Árak",
+      "text": "Az ár és az időtartam fodrászonként kicsit eltérhet; foglaláskor pontosan látod, mennyibe kerül.",
+      "all": "Összes szolgáltatás",
+      "error": "Az árakat nem sikerült betölteni. Frissítsd az oldalt, vagy hívj minket."
+    },
+    "barbers": {
+      "title": "Fodrászaink",
+      "book": "Foglalás hozzá: {{name}}"
     }
   },
   "services": {
@@ -100,7 +117,8 @@
     },
     "duration": "Időtartam",
     "startingFrom": "Már",
-    "bookNow": "Foglalj Most"
+    "bookNow": "Foglalj Most",
+    "durationMinutes": "{{minutes}} perc"
   },
   "about": {
     "title": "Az Oxy's Fodrászatról",
@@ -272,11 +290,11 @@
   "footer": {
     "brand": {
       "name": "Oxy'ss",
-      "tagline": "Prémium Haj Stúdió",
+      "tagline": "Fodrászat Krasznán, Szilágy megyében",
       "description": "Tapasztald meg a legjobb hajvágási szolgáltatásokat az Oxy'ss-nél. Képzett fodrászaink ötvözik a hagyományos technikákat a modern stílussal, hogy tökéletes vágást kapj."
     },
     "quickLinks": {
-      "title": "Gyors Linkek",
+      "title": "Oldalak",
       "home": "Főoldal",
       "services": "Szolgáltatások",
       "gallery": "Galéria",
@@ -284,7 +302,7 @@
       "contact": "Kapcsolat"
     },
     "contactInfo": {
-      "title": "Kapcsolati Információk",
+      "title": "Elérhetőség",
       "address": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
       "phone": "+40 74 116 1016",
       "email": "oxyssstyle@gmail.com",
@@ -300,6 +318,14 @@
     "developer": {
       "madeBy": "Weboldalt készítette",
       "websiteDesign": "Egyedi Weboldal Tervezés és Fejlesztés"
+    },
+    "hoursTitle": "Nyitvatartás",
+    "closedSunday": "Vasárnap: zárva",
+    "legal": {
+      "privacy": "Adatvédelem",
+      "cookies": "Sütik",
+      "terms": "Általános feltételek",
+      "cookieSettings": "Süti-beállítások"
     }
   },
   "reviews": {
@@ -307,6 +333,22 @@
     "subtitle": "Amit ügyfeleink mondanak rólunk",
     "ratings": "értékelés",
     "viewAll": "Az összes értékelés megtekintése a Google-on",
-    "noText": "Pozitív értékelés"
+    "noText": "Pozitív értékelés",
+    "count_one": "{{count}} értékelés",
+    "count_other": "{{count}} értékelés",
+    "stars_one": "5-ből {{count}} csillag",
+    "stars_other": "5-ből {{count}} csillag"
+  },
+  "consent": {
+    "title": "Google-tartalom az oldalon",
+    "text": "A térkép és az értékelések fotói a Google szervereiről töltődnek be, amelyek sütiket állíthatnak be. Csak akkor jelenítjük meg őket, ha hozzájárulsz. Az időpontfoglalás enélkül is működik.",
+    "policy": "Süti-szabályzat",
+    "allowGoogle": "Google-tartalom engedélyezése",
+    "necessaryOnly": "Csak a szükségesek"
+  },
+  "notFound": {
+    "title": "Ez az oldal nem létezik",
+    "text": "Lehet, hogy hibás a link, vagy az oldal máshova került.",
+    "home": "Vissza a főoldalra"
   }
 }

@@ -44,3 +44,6 @@ Thumbs.db
 
 # Local session notes
 HANDOFF.md
+
+# Playwright MCP snapshots
+.playwright-mcp/

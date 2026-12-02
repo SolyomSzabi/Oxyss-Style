@@ -5,17 +5,24 @@
     "gallery": "Gallery",
     "about": "About",
     "contact": "Contact",
-    "bookAppointment": "Book Appointment"
+    "bookAppointment": "Book Appointment",
+    "main": "Main navigation",
+    "homeLabel": "Oxyss, home page",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "skipToContent": "Skip to content"
   },
   "home": {
     "hero": {
-      "title": "Master Hair Studio",
-      "subtitle": "Where traditional craftsmanship meets modern style",
-      "bookNow": "Book Now",
+      "title": "Haircuts and shaves in Crasna",
+      "subtitle": "Pick your barber, the service and a time, and your booking is confirmed straight away.",
+      "bookNow": "Book an appointment",
       "viewServices": "View Services",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
       "hours": "Open 9AM - 7PM",
-      "rating": "5/5 Rating"
+      "rating": "5/5 Rating",
+      "seePrices": "See prices"
     },
     "services": {
       "title": "Our Services",
@@ -61,6 +68,16 @@
       "title": "Ready for a Fresh Look?",
       "subtitle": "Book your appointment today and experience the Oxy'ss difference. Walk in ordinary, walk out extraordinary.",
       "button": "Book Your Appointment Now"
+    },
+    "prices": {
+      "title": "Prices",
+      "text": "Price and duration can differ a little between barbers; you see the exact price when you book.",
+      "all": "All services",
+      "error": "Prices could not be loaded. Reload the page or call us."
+    },
+    "barbers": {
+      "title": "Our barbers",
+      "book": "Book with {{name}}"
     }
   },
   "services": {
@@ -100,7 +117,8 @@
     },
     "duration": "Duration",
     "startingFrom": "Starting from",
-    "bookNow": "Book Now"
+    "bookNow": "Book Now",
+    "durationMinutes": "{{minutes}} minutes"
   },
   "about": {
     "title": "About Oxy's Barbershop",
@@ -272,11 +290,11 @@
   "footer": {
     "brand": {
       "name": "Oxy'ss",
-      "tagline": "Premium Hair Studio",
+      "tagline": "Barbershop in Crasna, Sălaj",
       "description": "Experience the finest in hairstyling services at Oxy'ss. Our skilled hairdressers combine traditional techniques with modern style to give you the perfect cut."
     },
     "quickLinks": {
-      "title": "Quick Links",
+      "title": "Pages",
       "home": "Home",
       "services": "Services",
       "gallery": "Gallery",
@@ -284,7 +302,7 @@
       "contact": "Contact"
     },
     "contactInfo": {
-      "title": "Contact Info",
+      "title": "Contact",
       "address": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
       "phone": "+40 74 116 1016",
       "email": "oxyssstyle@gmail.com",
@@ -300,6 +318,14 @@
     "developer": {
       "madeBy": "Website created by",
       "websiteDesign": "Custom Website Design & Development"
+    },
+    "hoursTitle": "Opening hours",
+    "closedSunday": "Sunday: closed",
+    "legal": {
+      "privacy": "Privacy",
+      "cookies": "Cookies",
+      "terms": "Terms and conditions",
+      "cookieSettings": "Cookie settings"
     }
   },
   "reviews": {
@@ -307,6 +333,22 @@
     "subtitle": "Real reviews from our valued customers",
     "ratings": "reviews",
     "viewAll": "View all reviews on Google",
-    "noText": "Positive review"
+    "noText": "Positive review",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "stars_one": "{{count}} star out of 5",
+    "stars_other": "{{count}} stars out of 5"
+  },
+  "consent": {
+    "title": "Google content on this site",
+    "text": "The map and the photos in reviews load from Google’s servers, which may set cookies. We only show them if you agree. Booking works either way.",
+    "policy": "Cookie policy",
+    "allowGoogle": "Allow Google content",
+    "necessaryOnly": "Necessary only"
+  },
+  "notFound": {
+    "title": "This page doesn’t exist",
+    "text": "The link may be wrong, or the page has moved.",
+    "home": "Go to the home page"
   }
 }

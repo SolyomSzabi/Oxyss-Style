@@ -1,0 +1,103 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, NavLink, useLocation } from 'react-router'
+
+import { NAV_LINKS } from '../lib/shop.js'
+import LanguageSwitcher from './LanguageSwitcher.jsx'
+
+function navClass({ isActive }) {
+  return [
+    'relative py-2 transition-colors',
+    isActive
+      ? 'text-led after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:-skew-x-[24deg] after:bg-neon'
+      : 'text-led-dim hover:text-led',
+  ].join(' ')
+}
+
+export default function SiteHeader() {
+  const { t } = useTranslation()
+  const { pathname } = useLocation()
+  // The menu is open for one page only: navigating elsewhere closes it.
+  const [openOn, setOpenOn] = useState(null)
+  const menuOpen = openOn === pathname
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-led">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
+        <Link to="/" className="wordmark text-2xl text-led" aria-label={t('nav.homeLabel')}>
+          OXYSS
+        </Link>
+
+        <nav aria-label={t('nav.main')} className="hidden md:block">
+          <ul className="flex gap-6 text-[0.95rem]">
+            {NAV_LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} end className={navClass}>
+                  {t(link.key)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2">
+          <LanguageSwitcher className="hidden md:flex" />
+          <Link
+            to="/booking"
+            className="inline-flex min-h-11 items-center bg-neon px-4 font-semibold text-white transition-colors hover:bg-neon-hover md:ml-3"
+          >
+            {t('nav.bookAppointment')}
+          </Link>
+          <button
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setOpenOn(menuOpen ? null : pathname)}
+          >
+            <span className="sr-only">{menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}</span>
+            <MenuIcon open={menuOpen} />
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" hidden={!menuOpen} className="border-t border-wall-line md:hidden">
+        <nav aria-label={t('nav.main')} className="mx-auto max-w-6xl px-5 pb-4">
+          <ul className="flex flex-col text-lg">
+            {NAV_LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} end className={({ isActive }) =>
+                  `flex min-h-12 items-center ${isActive ? 'text-led' : 'text-led-dim'}`
+                }>
+                  {t(link.key)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+          <LanguageSwitcher className="mt-2 -ml-2" />
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+function MenuIcon({ open }) {
+  // Two bars at the ceiling-light angle; they cross when the menu is open.
+  return (
+    <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">
+      <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        {open ? (
+          <>
+            <line x1="5" y1="3" x2="21" y2="17" />
+            <line x1="5" y1="17" x2="21" y2="3" />
+          </>
+        ) : (
+          <>
+            <line x1="2" y1="8" x2="24" y2="2" />
+            <line x1="2" y1="18" x2="24" y2="12" />
+          </>
+        )}
+      </g>
+    </svg>
+  )
+}

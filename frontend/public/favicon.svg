@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#24262b"/>
+  <text x="32" y="45" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="40" fill="#eaf0ff">O</text>
+  <line x1="6" y1="58" x2="58" y2="35" stroke="#e3165b" stroke-width="4" stroke-linecap="round"/>
+</svg>

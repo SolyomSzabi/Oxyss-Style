@@ -5,17 +5,24 @@
     "gallery": "Galerie",
     "about": "Despre Noi",
     "contact": "Contact",
-    "bookAppointment": "Programează-te"
+    "bookAppointment": "Programează-te",
+    "main": "Navigare principală",
+    "homeLabel": "Oxyss, pagina principală",
+    "openMenu": "Deschide meniul",
+    "closeMenu": "Închide meniul",
+    "language": "Limba",
+    "skipToContent": "Sari la conținut"
   },
   "home": {
     "hero": {
-      "title": "Studio Profesional de Coafură",
-      "subtitle": "Unde meșteșugul tradițional întâlnește stilul modern",
-      "bookNow": "Programează-te Acum",
+      "title": "Tuns și bărbierit în Crasna",
+      "subtitle": "Alegi frizerul, serviciul și ora, iar programarea e confirmată pe loc.",
+      "bookNow": "Programează-te",
       "viewServices": "Vezi Serviciile",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, România",
       "hours": "Deschis 9:00 - 19:00",
-      "rating": "Rating 5/5"
+      "rating": "Rating 5/5",
+      "seePrices": "Vezi prețurile"
     },
     "services": {
       "title": "Serviciile Noastre",
@@ -61,6 +68,16 @@
       "title": "Pregătit pentru un Look Nou?",
       "subtitle": "Programează-te astăzi și experimentează diferența Oxy'ss. Intră obișnuit, ieși extraordinar.",
       "button": "Programează-te Acum"
+    },
+    "prices": {
+      "title": "Prețuri",
+      "text": "Prețul și durata pot varia puțin de la un frizer la altul; la programare vezi exact cât costă.",
+      "all": "Toate serviciile",
+      "error": "Prețurile nu s-au putut încărca. Reîncarcă pagina sau sună-ne."
+    },
+    "barbers": {
+      "title": "Frizerii",
+      "book": "Programare la {{name}}"
     }
   },
   "services": {
@@ -100,7 +117,8 @@
     },
     "duration": "Durată",
     "startingFrom": "Începând de la",
-    "bookNow": "Programează-te Acum"
+    "bookNow": "Programează-te Acum",
+    "durationMinutes": "{{minutes}} minute"
   },
   "about": {
     "title": "Despre Oxy's Barbershop",
@@ -272,11 +290,11 @@
   "footer": {
     "brand": {
       "name": "Oxy'ss",
-      "tagline": "Studio Profesional de Coafură",
+      "tagline": "Frizerie în Crasna, Sălaj",
       "description": "Experimentează cele mai bune servicii de coafură la Oxy'ss. Frizerii noștri calificați combină tehnicile tradiționale cu stilul modern pentru a-ți oferi tunsoarea perfectă."
     },
     "quickLinks": {
-      "title": "Link-uri Rapide",
+      "title": "Pagini",
       "home": "Acasă",
       "services": "Servicii",
       "gallery": "Galerie",
@@ -284,7 +302,7 @@
       "contact": "Contact"
     },
     "contactInfo": {
-      "title": "Informații Contact",
+      "title": "Contact",
       "address": "Str. Ratinului, nr.959, Crasna, Sălaj, România",
       "phone": "+40 74 116 1016",
       "email": "oxyssstyle@gmail.com",
@@ -300,6 +318,14 @@
     "developer": {
       "madeBy": "Website creat de",
       "websiteDesign": "Design și Dezvoltare Website Personalizat"
+    },
+    "hoursTitle": "Program",
+    "closedSunday": "Duminică: închis",
+    "legal": {
+      "privacy": "Confidențialitate",
+      "cookies": "Cookie-uri",
+      "terms": "Termeni și condiții",
+      "cookieSettings": "Setări cookie"
     }
   },
   "reviews": {
@@ -307,6 +333,24 @@
     "subtitle": "Ce spun clienții despre noi",
     "ratings": "recenzii",
     "viewAll": "Vezi toate recenziile pe Google",
-    "noText": "Recenzie pozitivă"
+    "noText": "Recenzie pozitivă",
+    "count_one": "{{count}} recenzie",
+    "count_few": "{{count}} recenzii",
+    "count_other": "{{count}} de recenzii",
+    "stars_one": "{{count}} stea din 5",
+    "stars_few": "{{count}} stele din 5",
+    "stars_other": "{{count}} de stele din 5"
+  },
+  "consent": {
+    "title": "Conținut Google pe acest site",
+    "text": "Harta și fotografiile din recenzii se încarcă de pe serverele Google, care pot seta cookie-uri. Le afișăm doar dacă ești de acord. Programarea funcționează oricum.",
+    "policy": "Politica de cookie-uri",
+    "allowGoogle": "Permite conținutul Google",
+    "necessaryOnly": "Doar cele necesare"
+  },
+  "notFound": {
+    "title": "Pagina nu există",
+    "text": "Linkul poate fi greșit sau pagina a fost mutată.",
+    "home": "Mergi la pagina principală"
   }
 }
