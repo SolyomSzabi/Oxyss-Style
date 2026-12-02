@@ -542,6 +542,43 @@ async def test_duration_can_only_be_shortened(mongo_db: AsyncDatabase):
         AppointmentUpdate(duration_minutes=10)
 
 
+class _MovedAfterRead:
+    """Stands in for db.appointments: after the service has read the document, another
+    request moves it (new start time and barber), before the update is applied."""
+
+    def __init__(self, real) -> None:
+        self._real = real
+
+    async def find_one(self, *args, **kwargs):
+        doc = await self._real.find_one(*args, **kwargs)
+        await self._real.update_one(
+            {"_id": doc["_id"]},
+            {"$set": {"start": doc["start"] + timedelta(minutes=15), "barber_id": "bob"}},
+        )
+        return doc
+
+    def __getattr__(self, name: str):
+        return getattr(self._real, name)
+
+
+async def test_shortening_an_appointment_that_was_just_moved_conflicts(mongo_db: AsyncDatabase):
+    await seed(mongo_db)
+    doc = await make(mongo_db)
+    racing = SimpleNamespace(appointments=_MovedAfterRead(mongo_db.appointments))
+
+    with pytest.raises(svc.InvalidTransitionError, match="concurrently"):
+        await svc.update_appointment(
+            racing,
+            str(doc["_id"]),
+            AppointmentUpdate(duration_minutes=15),
+            NOW,
+            acting_barber_id=None,
+        )
+
+    stored = await mongo_db.appointments.find_one({"_id": doc["_id"]})
+    assert stored["duration_minutes"] == 30  # the shortening was not applied
+
+
 async def test_barber_booking_allows_no_email_shorter_duration_and_ignores_limit(
     mongo_db: AsyncDatabase,
 ):

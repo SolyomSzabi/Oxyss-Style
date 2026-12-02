@@ -183,9 +183,15 @@ async def update_appointment(
         changes["end"] = doc["start"] + timedelta(minutes=data.duration_minutes)
 
     # Compare-and-set on the state we validated against, so concurrent updates can't
-    # slip through (e.g. un-cancelling).
+    # slip through (e.g. un-cancelling, or shortening an appointment that was just moved).
     updated = await db.appointments.find_one_and_update(
-        {"_id": oid, "status": doc["status"], "duration_minutes": doc["duration_minutes"]},
+        {
+            "_id": oid,
+            "status": doc["status"],
+            "duration_minutes": doc["duration_minutes"],
+            "start": doc["start"],
+            "barber_id": doc["barber_id"],
+        },
         {"$set": changes},
         return_document=ReturnDocument.AFTER,
     )
