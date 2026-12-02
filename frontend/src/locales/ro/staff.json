@@ -4,7 +4,11 @@
     "retry": "Încearcă din nou",
     "refresh": "Reîmprospătează",
     "confirmAgain": "Atinge din nou pentru a confirma",
-    "checkingSession": "Se verifică sesiunea…"
+    "checkingSession": "Se verifică sesiunea…",
+    "delete": "Șterge",
+    "saved": "Salvat.",
+    "deleted": "Șters.",
+    "saving": "Se salvează…"
   },
   "layout": {
     "skip": "Sari la conținut",
@@ -144,5 +148,54 @@
       "email": "Verifică adresa de e-mail.",
       "note": "Nota este prea lungă (cel mult 300 de caractere)."
     }
+  },
+  "schedule": {
+    "title": "Pauze și absențe",
+    "breaks": {
+      "title": "Pauze",
+      "hint": "În timpul unei pauze nu se pot face programări online. Programările existente rămân neschimbate.",
+      "empty": "Nu sunt pauze programate.",
+      "everyone": "Arată pauzele tuturor",
+      "add": "Adaugă o pauză",
+      "name": "Denumire",
+      "defaultName": "Pauză",
+      "barber": "Frizer",
+      "date": "Data",
+      "from": "De la",
+      "to": "Până la",
+      "submit": "Adaugă pauza",
+      "timeOrder": "Ora de sfârșit trebuie să fie după ora de început."
+    },
+    "blocks": {
+      "title": "Absențe și închideri",
+      "hint": "În zilele blocate nu se pot face programări online.",
+      "empty": "Nu sunt absențe sau închideri programate.",
+      "add": "Anunță o absență",
+      "away": "Sunt plecat",
+      "start": "Din ziua",
+      "end": "Până în ziua",
+      "reason": "Motiv (opțional)",
+      "scope": "Cine",
+      "scopeShop": "Tot salonul",
+      "scopeBarber": "Un frizer",
+      "barber": "Frizer",
+      "whatLabel": "Ce servicii",
+      "whatAll": "Toate",
+      "whatService": "Un serviciu",
+      "whatCategory": "O categorie",
+      "service": "Serviciu",
+      "category": "Categorie",
+      "submit": "Salvează",
+      "dateOrder": "Ziua de sfârșit nu poate fi înaintea zilei de început.",
+      "whoShop": "Tot salonul",
+      "whoEveryone": "Toți frizerii",
+      "allServices": "toate serviciile",
+      "range": "{{from}} – {{to}}"
+    }
+  },
+  "categories": {
+    "men": "Bărbați",
+    "women": "Femei",
+    "children": "Copii"
   }
 }

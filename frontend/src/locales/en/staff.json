@@ -4,7 +4,11 @@
     "retry": "Try again",
     "refresh": "Refresh",
     "confirmAgain": "Tap again to confirm",
-    "checkingSession": "Checking your session…"
+    "checkingSession": "Checking your session…",
+    "delete": "Delete",
+    "saved": "Saved.",
+    "deleted": "Deleted.",
+    "saving": "Saving…"
   },
   "layout": {
     "skip": "Skip to content",
@@ -144,5 +148,54 @@
       "email": "Check the email address.",
       "note": "The note is too long (300 characters at most)."
     }
+  },
+  "schedule": {
+    "title": "Breaks and time off",
+    "breaks": {
+      "title": "Breaks",
+      "hint": "Nobody can book online during a break. Existing appointments stay as they are.",
+      "empty": "No upcoming breaks.",
+      "everyone": "Show everyone's breaks",
+      "add": "Add a break",
+      "name": "Title",
+      "defaultName": "Break",
+      "barber": "Barber",
+      "date": "Date",
+      "from": "From",
+      "to": "To",
+      "submit": "Add break",
+      "timeOrder": "The end time must be after the start time."
+    },
+    "blocks": {
+      "title": "Time off and closures",
+      "hint": "Nobody can book online on blocked days.",
+      "empty": "No upcoming time off or closures.",
+      "add": "Add time off",
+      "away": "I'm away",
+      "start": "From",
+      "end": "Until",
+      "reason": "Reason (optional)",
+      "scope": "Applies to",
+      "scopeShop": "The whole shop",
+      "scopeBarber": "One barber",
+      "barber": "Barber",
+      "whatLabel": "Which services",
+      "whatAll": "All",
+      "whatService": "One service",
+      "whatCategory": "One category",
+      "service": "Service",
+      "category": "Category",
+      "submit": "Save",
+      "dateOrder": "The last day cannot be before the first day.",
+      "whoShop": "The whole shop",
+      "whoEveryone": "All barbers",
+      "allServices": "all services",
+      "range": "{{from}} – {{to}}"
+    }
+  },
+  "categories": {
+    "men": "Men",
+    "women": "Women",
+    "children": "Children"
   }
 }

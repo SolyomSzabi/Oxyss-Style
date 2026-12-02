@@ -4,7 +4,11 @@
     "retry": "Újrapróbálás",
     "refresh": "Frissítés",
     "confirmAgain": "Érintsd meg újra a megerősítéshez",
-    "checkingSession": "Munkamenet ellenőrzése…"
+    "checkingSession": "Munkamenet ellenőrzése…",
+    "delete": "Törlés",
+    "saved": "Elmentve.",
+    "deleted": "Törölve.",
+    "saving": "Mentés…"
   },
   "layout": {
     "skip": "Ugrás a tartalomra",
@@ -144,5 +148,54 @@
       "email": "Ellenőrizd az e-mail címet.",
       "note": "A megjegyzés túl hosszú (legfeljebb 300 karakter)."
     }
+  },
+  "schedule": {
+    "title": "Szünetek és távollét",
+    "breaks": {
+      "title": "Szünetek",
+      "hint": "Szünet alatt online nem lehet foglalni. A meglévő foglalások nem változnak.",
+      "empty": "Nincs előre rögzített szünet.",
+      "everyone": "Mindenki szüneteinek mutatása",
+      "add": "Szünet felvétele",
+      "name": "Megnevezés",
+      "defaultName": "Szünet",
+      "barber": "Fodrász",
+      "date": "Dátum",
+      "from": "Ettől",
+      "to": "Eddig",
+      "submit": "Szünet rögzítése",
+      "timeOrder": "A befejezés legyen a kezdés után."
+    },
+    "blocks": {
+      "title": "Távollét és zárva tartás",
+      "hint": "A letiltott napokra online nem lehet foglalni.",
+      "empty": "Nincs előre rögzített távollét vagy zárva tartás.",
+      "add": "Távollét rögzítése",
+      "away": "Távol vagyok",
+      "start": "Ettől a naptól",
+      "end": "Eddig a napig",
+      "reason": "Ok (nem kötelező)",
+      "scope": "Kire vonatkozik",
+      "scopeShop": "Az egész szalon",
+      "scopeBarber": "Egy fodrász",
+      "barber": "Fodrász",
+      "whatLabel": "Mely szolgáltatások",
+      "whatAll": "Mind",
+      "whatService": "Egy szolgáltatás",
+      "whatCategory": "Egy kategória",
+      "service": "Szolgáltatás",
+      "category": "Kategória",
+      "submit": "Mentés",
+      "dateOrder": "A befejező nap nem lehet a kezdő nap előtt.",
+      "whoShop": "Az egész szalon",
+      "whoEveryone": "Minden fodrász",
+      "allServices": "minden szolgáltatás",
+      "range": "{{from}} – {{to}}"
+    }
+  },
+  "categories": {
+    "men": "Férfi",
+    "women": "Női",
+    "children": "Gyerek"
   }
 }
