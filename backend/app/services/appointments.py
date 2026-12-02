@@ -24,6 +24,7 @@ from app.services.schedule import local
 
 __all__ = [
     "BookingBusyError",
+    "DurationTooLongError",
     "ErasureResult",
     "NotAllowedError",
     "create_booking",
@@ -48,6 +49,10 @@ class SlotUnavailableError(Exception):
     """The requested start time can't be booked (taken, closed, off-grid, past, ...)."""
 
 
+class DurationTooLongError(ValueError):
+    """A manual booking asked for more minutes than the barber's offer (maps to 422)."""
+
+
 class InvalidTransitionError(Exception):
     """The requested status or duration change is not allowed."""
 
@@ -66,8 +71,10 @@ async def create_booking(
     now: datetime,
     *,
     source: Source,
+    created_by: str | None = None,
 ) -> dict[str, Any]:
-    """Book a slot. Raises OfferNotFoundError, SlotUnavailableError and BookingBusyError."""
+    """Book a slot. Raises OfferNotFoundError, SlotUnavailableError, BookingBusyError and
+    DurationTooLongError. created_by is the account id of the barber who booked manually."""
     hour, minute = (int(part) for part in data.time.split(":"))
     start = local(data.date, time(hour, minute))
     duration = data.duration_minutes if isinstance(data, BarberBookingCreate) else None
@@ -80,7 +87,7 @@ async def create_booking(
             raise SlotUnavailableError(f"{data.barber_id} {start.isoformat()}")
         offer, slot = found
         if duration is not None and duration > offer.duration_minutes:
-            raise ValueError("duration can only be shortened")
+            raise DurationTooLongError("duration can only be shortened")
         barber = await barbers.get_barber(db, data.barber_id)
         if barber is None:  # deactivated between the slot check and now
             raise availability.OfferNotFoundError(data.barber_id)
@@ -104,6 +111,7 @@ async def create_booking(
             "note": data.note,
             "lang": data.lang.value,
             "source": source.value,
+            "created_by": created_by,
             "created_at": now,
             "updated_at": now,
         }
@@ -116,13 +124,16 @@ async def create_booking(
 
 async def list_appointments(
     db: AsyncDatabase,
-    barber_id: str,
+    barber_id: str | None,
     start: datetime,
     end: datetime,
     status: Status | None = None,
 ) -> list[dict[str, Any]]:
-    """Appointments of a barber starting in [start, end), oldest first."""
-    query: dict[str, Any] = {"barber_id": barber_id, "start": {"$gte": start, "$lt": end}}
+    """Appointments (of one barber, or of all when barber_id is None) starting in
+    [start, end), oldest first."""
+    query: dict[str, Any] = {"start": {"$gte": start, "$lt": end}}
+    if barber_id is not None:
+        query["barber_id"] = barber_id
     if status is not None:
         query["status"] = status.value
     return await db.appointments.find(query).sort("start").to_list(length=None)

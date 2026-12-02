@@ -1,3 +1,4 @@
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Self
 
@@ -95,4 +96,44 @@ class ServicePublic(BaseModel):
             category=doc["category"],
             duration_minutes=duration_minutes or doc["duration_minutes"],
             price=from_minor(doc["base_price_minor"] if price_minor is None else price_minor),
+        )
+
+
+class OfferInput(StrictModel):
+    """Body of PUT /staff/barbers/{id}/offers/{service}; unset means the service default."""
+
+    price: Money | None = None
+    duration_minutes: DurationMinutes | None = None
+
+
+class ServiceAdmin(BaseModel):
+    """Admin view of a service, including inactive ones and timestamps."""
+
+    id: str
+    name: dict[str, str]
+    description: dict[str, str] | None
+    category: ServiceCategory
+    duration_minutes: int
+    base_price: float
+    after_hours_price: float | None
+    sort_order: int
+    active: bool
+    created_at: datetime
+    updated_at: datetime
+
+    @classmethod
+    def from_doc(cls, doc: dict[str, Any]) -> Self:
+        after_hours = doc.get("after_hours_price_minor")
+        return cls(
+            id=doc["_id"],
+            name=doc["name"],
+            description=doc.get("description"),
+            category=doc["category"],
+            duration_minutes=doc["duration_minutes"],
+            base_price=from_minor(doc["base_price_minor"]),
+            after_hours_price=None if after_hours is None else from_minor(after_hours),
+            sort_order=doc["sort_order"],
+            active=doc["active"],
+            created_at=doc["created_at"],
+            updated_at=doc["updated_at"],
         )

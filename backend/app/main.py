@@ -12,7 +12,17 @@ from slowapi.errors import RateLimitExceeded
 from app.config import Settings, get_settings
 from app.db import create_client, ensure_indexes
 from app.ratelimit import limiter
-from app.routers import appointments, auth, availability, barbers, health, services
+from app.routers import (
+    appointments,
+    auth,
+    availability,
+    barbers,
+    health,
+    services,
+    staff_appointments,
+    staff_catalog,
+    staff_schedule,
+)
 from app.services import accounts
 from app.services.notifications import Mailer, NullMailer, SmtpMailer
 
@@ -62,7 +72,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -72,4 +82,7 @@ def create_app(
     app.include_router(availability.router, prefix="/api")
     app.include_router(appointments.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
+    app.include_router(staff_appointments.router, prefix="/api")
+    app.include_router(staff_catalog.router, prefix="/api")
+    app.include_router(staff_schedule.router, prefix="/api")
     return app

@@ -1,12 +1,17 @@
-from datetime import date, time, timedelta
-from typing import Annotated, Self
+from datetime import date, datetime, time, timedelta
+from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, Field, model_validator
 
 from app.models.common import Slug, StrictModel
 from app.models.services import ServiceCategory
+from app.services.schedule import SHOP_TZ
 
 MAX_BLOCK_DAYS = 366
+
+
+def _local(value: datetime) -> datetime:
+    return value.astimezone(SHOP_TZ)
 
 
 class BreakCreate(StrictModel):
@@ -68,3 +73,46 @@ class DaySlots(BaseModel):
 class AvailableDates(BaseModel):
     month: str
     dates: list[date]
+
+
+class BreakOut(BaseModel):
+    id: str
+    barber_id: str
+    date: date
+    start_time: str  # "HH:MM", shop local time
+    end_time: str
+    title: str
+
+    @classmethod
+    def from_doc(cls, doc: dict[str, Any]) -> Self:
+        start, end = _local(doc["start"]), _local(doc["end"])
+        return cls(
+            id=str(doc["_id"]),
+            barber_id=doc["barber_id"],
+            date=start.date(),
+            start_time=start.strftime("%H:%M"),
+            end_time=end.strftime("%H:%M"),
+            title=doc["title"],
+        )
+
+
+class BlockOut(BaseModel):
+    id: str
+    start_date: date
+    end_date: date
+    barber_id: str | None
+    service_id: str | None
+    category: ServiceCategory | None
+    reason: str | None
+
+    @classmethod
+    def from_doc(cls, doc: dict[str, Any]) -> Self:
+        return cls(
+            id=str(doc["_id"]),
+            start_date=date.fromisoformat(doc["start_date"]),
+            end_date=date.fromisoformat(doc["end_date"]),
+            barber_id=doc.get("barber_id"),
+            service_id=doc.get("service_id"),
+            category=doc.get("category"),
+            reason=doc.get("reason"),
+        )

@@ -47,6 +47,11 @@ async def list_active_services(db: AsyncDatabase) -> list[dict[str, Any]]:
     return await db.services.find({"active": True}).sort(SERVICE_ORDER).to_list(length=None)
 
 
+async def list_all_services(db: AsyncDatabase) -> list[dict[str, Any]]:
+    """Active and inactive services (admin view)."""
+    return await db.services.find().sort(SERVICE_ORDER).to_list(length=None)
+
+
 async def get_service(
     db: AsyncDatabase, service_id: str, *, active_only: bool = True
 ) -> dict[str, Any] | None:

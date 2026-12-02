@@ -54,14 +54,25 @@ async def create_break(db: AsyncDatabase, data: BreakCreate) -> dict[str, Any]:
     return {**doc, "_id": result.inserted_id}
 
 
-async def delete_break(db: AsyncDatabase, break_id: str) -> bool:
+async def delete_break(db: AsyncDatabase, break_id: str, *, barber_id: str | None = None) -> bool:
+    """Delete a break. With barber_id only that barber's break matches (a colleague's
+    break counts as not found); None matches any (admin, CLI). Owner decision: a barber may
+    delete any break of their own, including one an admin created for them."""
     if not ObjectId.is_valid(break_id):
         return False
-    return (await db.barber_breaks.delete_one({"_id": ObjectId(break_id)})).deleted_count == 1
+    query: dict[str, Any] = {"_id": ObjectId(break_id)}
+    if barber_id is not None:
+        query["barber_id"] = barber_id
+    return (await db.barber_breaks.delete_one(query)).deleted_count == 1
 
 
-async def list_breaks(db: AsyncDatabase, barber_id: str, since: datetime) -> list[dict[str, Any]]:
-    cursor = db.barber_breaks.find({"barber_id": barber_id, "end": {"$gt": since}}).sort("start")
+async def list_breaks(
+    db: AsyncDatabase, barber_id: str | None, since: datetime
+) -> list[dict[str, Any]]:
+    query: dict[str, Any] = {"end": {"$gt": since}}
+    if barber_id is not None:
+        query["barber_id"] = barber_id
+    cursor = db.barber_breaks.find(query).sort("start")
     return await cursor.to_list(length=None)
 
 
@@ -89,10 +100,16 @@ async def create_block(db: AsyncDatabase, data: BlockCreate) -> dict[str, Any]:
     return {**doc, "_id": result.inserted_id}
 
 
-async def delete_block(db: AsyncDatabase, block_id: str) -> bool:
+async def delete_block(db: AsyncDatabase, block_id: str, *, barber_id: str | None = None) -> bool:
+    """Delete a block. With barber_id only that barber's own block matches; shop-wide and
+    colleagues' blocks count as not found. None matches any (admin, CLI). Owner decision: a
+    barber may delete any block for their own barber_id, including one an admin created."""
     if not ObjectId.is_valid(block_id):
         return False
-    return (await db.service_blocks.delete_one({"_id": ObjectId(block_id)})).deleted_count == 1
+    query: dict[str, Any] = {"_id": ObjectId(block_id)}
+    if barber_id is not None:
+        query["barber_id"] = barber_id
+    return (await db.service_blocks.delete_one(query)).deleted_count == 1
 
 
 async def list_blocks(db: AsyncDatabase, since: date) -> list[dict[str, Any]]:

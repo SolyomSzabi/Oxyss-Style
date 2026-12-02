@@ -17,6 +17,11 @@ async def list_active_barbers(db: AsyncDatabase) -> list[dict[str, Any]]:
     return await cursor.to_list(length=None)
 
 
+async def list_all_barbers(db: AsyncDatabase) -> list[dict[str, Any]]:
+    """Active and inactive barbers (admin view)."""
+    return await db.barbers.find().sort([("sort_order", 1), ("name", 1)]).to_list(length=None)
+
+
 async def get_barber(
     db: AsyncDatabase, barber_id: str, *, active_only: bool = True
 ) -> dict[str, Any] | None:

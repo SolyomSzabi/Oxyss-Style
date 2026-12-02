@@ -1,0 +1,104 @@
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, Query, Request
+from pymongo.asynchronous.database import AsyncDatabase
+
+from app.config import Settings
+from app.db import get_db
+from app.deps import CurrentAccount, current_account
+from app.models.appointments import (
+    AppointmentBarber,
+    AppointmentUpdate,
+    BarberBookingCreate,
+    Source,
+    Status,
+)
+from app.models.common import SLUG_PATTERN
+from app.ratelimit import limiter
+from app.routers.appointments import MailerDep
+from app.services import appointments
+from app.services.availability import OfferNotFoundError
+from app.services.clock import utcnow
+from app.services.notifications import send_booking_confirmation
+from app.services.schedule import day_bounds
+
+router = APIRouter(prefix="/staff", tags=["staff"], dependencies=[Depends(current_account)])
+
+MAX_RANGE_DAYS = 62
+# Per logged-in account, so one compromised or buggy login cannot fill the calendar.
+MANUAL_BOOKING_RATE_LIMIT = "30/hour"
+
+Db = Annotated[AsyncDatabase, Depends(get_db)]
+
+
+@router.get("/appointments", response_model=list[AppointmentBarber])
+async def list_appointments(
+    db: Db,
+    first: Annotated[date, Query(alias="from")],
+    last: Annotated[date, Query(alias="to")],
+    barber_id: Annotated[str | None, Query(pattern=SLUG_PATTERN)] = None,
+    status: Status | None = None,
+) -> list[AppointmentBarber]:
+    """Appointments of all barbers (or one) with customer contacts; dates are shop-local
+    and inclusive. Every barber may see all of them; changing is restricted."""
+    if last < first or (last - first).days + 1 > MAX_RANGE_DAYS:
+        raise HTTPException(
+            status_code=422, detail=f"'to' must not be before 'from', at most {MAX_RANGE_DAYS} days"
+        )
+    start, end = day_bounds(first)[0], day_bounds(last)[1]
+    docs = await appointments.list_appointments(db, barber_id, start, end, status)
+    return [AppointmentBarber.from_doc(doc) for doc in docs]
+
+
+@router.patch("/appointments/{appointment_id}", response_model=AppointmentBarber)
+async def update_appointment(
+    appointment_id: Annotated[str, Path(max_length=24)],
+    data: AppointmentUpdate,
+    account: CurrentAccount,
+    db: Db,
+) -> AppointmentBarber:
+    try:
+        doc = await appointments.update_appointment(
+            db, appointment_id, data, utcnow(), acting_barber_id=account.acting_barber_id
+        )
+    except appointments.AppointmentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Appointment not found") from exc
+    except appointments.NotAllowedError as exc:
+        raise HTTPException(status_code=403, detail="Not your appointment") from exc
+    except appointments.InvalidTransitionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return AppointmentBarber.from_doc(doc)
+
+
+def _account_key(request: Request) -> str:
+    return request.state.account_id  # set by current_account, which always runs first
+
+
+@router.post("/appointments", response_model=AppointmentBarber, status_code=201)
+@limiter.limit(MANUAL_BOOKING_RATE_LIMIT, key_func=_account_key)
+async def create_appointment(
+    request: Request,
+    data: BarberBookingCreate,
+    account: CurrentAccount,
+    background: BackgroundTasks,
+    db: Db,
+    mailer: MailerDep,
+) -> AppointmentBarber:
+    """Manual booking (phone or walk-in). Barbers book for themselves, admins for anyone."""
+    if not account.can_manage(data.barber_id):
+        raise HTTPException(status_code=403, detail="You can only book for yourself")
+    try:
+        doc = await appointments.create_booking(
+            db, data, utcnow(), source=Source.BARBER, created_by=account.id
+        )
+    except OfferNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Service not offered by this barber") from exc
+    except (appointments.SlotUnavailableError, appointments.BookingBusyError) as exc:
+        raise HTTPException(status_code=409, detail="This time slot is not available") from exc
+    except appointments.DurationTooLongError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    settings: Settings = request.app.state.settings
+    background.add_task(send_booking_confirmation, mailer, doc, settings)  # no-op without email
+    return AppointmentBarber.from_doc(doc)
