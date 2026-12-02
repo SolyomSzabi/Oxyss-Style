@@ -54,7 +54,8 @@
     "conflict": "Între timp s-a schimbat ceva. Am reîncărcat datele, încearcă din nou.",
     "invalid": "Verifică câmpurile completate.",
     "tooMany": "Prea multe cereri, încearcă mai târziu.",
-    "generic": "Ceva nu a mers. Încearcă din nou."
+    "generic": "Ceva nu a mers. Încearcă din nou.",
+    "moveLimit": "Această programare a fost mutată de prea multe ori în ultima oră. Încearcă mai târziu sau sună clientul."
   },
   "admin": {
     "only": {

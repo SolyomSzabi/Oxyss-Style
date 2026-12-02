@@ -22,3 +22,12 @@ export function errorKey(error) {
       return 'errors.generic'
   }
 }
+
+/**
+ * Like errorKey, for a move: a 429 that says the booking itself was moved too often is not
+ * the general "too many requests" (the server's code is `move_limit_reached`).
+ */
+export function moveErrorKey(error) {
+  if (error?.status === 429 && error.detail === 'move_limit_reached') return 'errors.moveLimit'
+  return errorKey(error)
+}

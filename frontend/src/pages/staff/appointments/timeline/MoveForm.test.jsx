@@ -152,6 +152,17 @@ describe('MoveForm', () => {
     expect(screen.getByLabelText('Time')).toBeInTheDocument()
   })
 
+  it('explains a move limit', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    mount([booking()], { move: () => jsonResponse(429, { detail: 'move_limit_reached' }) })
+    await openForm(user)
+
+    await user.selectOptions(screen.getByLabelText('Time'), '11:00')
+    await user.click(screen.getByRole('button', { name: 'Move' }))
+
+    expect(await screen.findByText('This booking was moved too many times in the last hour. Try later or call the customer.')).toBeInTheDocument()
+  })
+
   it('is not offered for bookings that cannot move', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     mount([booking({ status: 'completed' })])

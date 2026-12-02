@@ -27,6 +27,7 @@ __all__ = [
     "BookingBusyError",
     "DurationTooLongError",
     "ErasureResult",
+    "MoveLimitError",
     "NotAllowedError",
     "create_booking",
     "erase_customer_data",
@@ -62,6 +63,21 @@ class InvalidTransitionError(Exception):
 
 class NotAllowedError(Exception):
     """A barber tried to change a colleague's appointment (maps to 403)."""
+
+
+class MoveLimitError(Exception):
+    """The appointment was moved too often lately (maps to 429); each move emails the customer."""
+
+
+# One customer must not get a flood of emails because one booking is dragged around.
+MAX_MOVES_PER_WINDOW = 5
+MOVE_WINDOW = timedelta(hours=1)
+MOVES_KEPT = 20
+
+
+def _recent_moves(doc: dict[str, Any], now: datetime) -> int:
+    cutoff = now - MOVE_WINDOW
+    return sum(1 for move in doc.get("moves", []) if move["at"] >= cutoff)
 
 
 class AppointmentNotFoundError(Exception):
@@ -249,6 +265,8 @@ async def move_appointment(
         raise InvalidTransitionError(f"cannot move a {doc['status']} appointment")
     if doc["start"] <= now:
         raise InvalidTransitionError("appointment has already started")
+    if _recent_moves(doc, now) >= MAX_MOVES_PER_WINDOW:
+        raise MoveLimitError(appointment_id)
 
     if await barbers.get_barber(db, target.barber_id) is None:
         raise availability.OfferNotFoundError(target.barber_id)
@@ -281,7 +299,24 @@ async def move_appointment(
             "updated_at": now,
             "moved_by": moved_by,
             "moved_at": now,
-            "moved_from": {"barber_id": doc["barber_id"], "start": doc["start"]},
+        }
+        # Audit trail of where it came from, capped; never part of a response.
+        entry = {
+            "barber_id": doc["barber_id"],
+            "start": doc["start"],
+            "moved_by": moved_by,
+            "at": now,
+        }
+        # The limit is part of the filter, so it is checked in the same atomic step as the
+        # update: two machines moving the same booking (even under different locks) cannot
+        # both slip under it. The pre-check above only answers early.
+        recent = {
+            "$size": {
+                "$filter": {
+                    "input": {"$ifNull": ["$moves", []]},
+                    "cond": {"$gte": ["$$this.at", now - MOVE_WINDOW]},
+                }
+            }
         }
         # Compare-and-set on what we validated against: of two moves of the same
         # appointment only one applies, and a shortening or status change that raced us
@@ -294,13 +329,20 @@ async def move_appointment(
                     "barber_id": doc["barber_id"],
                     "start": doc["start"],
                     "duration_minutes": doc["duration_minutes"],
+                    "$expr": {"$lt": [recent, MAX_MOVES_PER_WINDOW]},
                 },
-                {"$set": changes},
+                {
+                    "$set": changes,
+                    "$push": {"moves": {"$each": [entry], "$slice": -MOVES_KEPT}},
+                },
                 return_document=ReturnDocument.AFTER,
             )
         except DuplicateKeyError as exc:
             raise SlotUnavailableError(f"{target.barber_id} {start.isoformat()}") from exc
     if updated is None:
+        current = await db.appointments.find_one({"_id": oid})
+        if current is not None and _recent_moves(current, now) >= MAX_MOVES_PER_WINDOW:
+            raise MoveLimitError(appointment_id)
         raise InvalidTransitionError("appointment was changed concurrently")
     return updated
 

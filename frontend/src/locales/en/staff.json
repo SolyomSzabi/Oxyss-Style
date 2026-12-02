@@ -54,7 +54,8 @@
     "conflict": "Something changed in the meantime. The data was reloaded, try again.",
     "invalid": "Check the fields.",
     "tooMany": "Too many requests, try again later.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "moveLimit": "This booking was moved too many times in the last hour. Try later or call the customer."
   },
   "admin": {
     "only": {

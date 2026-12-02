@@ -8,7 +8,7 @@ import { localized } from '../../../../lib/format.js'
 import { postMove } from '../../../../lib/moveRequest.js'
 import { canDrag, canDrop, dropTargets } from '../../../../lib/moveRules.js'
 import { useAuth } from '../../../../lib/staffAuth.jsx'
-import { errorKey } from '../../../../lib/staffErrors.js'
+import { errorKey, moveErrorKey } from '../../../../lib/staffErrors.js'
 import { blocksFor, columnZones, dayRange, toMinutes, toTime } from '../../../../lib/timeline.js'
 import { useApi } from '../../../../lib/useApi.js'
 import { useBarberOffers } from '../../../../lib/useBarberOffers.js'
@@ -24,6 +24,7 @@ import { useTimelineDrag } from './useTimelineDrag.js'
 const POLL_MS = 60_000
 // A failed save keeps the bar open for a retry only when nothing says the data is outdated.
 const STALE_STATUSES = [403, 404, 409]
+const MOVE_LIMIT = 'errors.moveLimit'
 
 /** Whether the booking's service has an after-hours price (falls back to how it was booked). */
 function afterHoursAllowed(appointment, services) {
@@ -183,6 +184,10 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
         reloadBreaks()
         reloadBlocks()
         setMessage({ tone: 'error', key: errorKey(error) })
+        drag.cancel()
+      } else if (moveErrorKey(error) === MOVE_LIMIT) {
+        // Trying again is pointless for an hour: put the booking back and say why.
+        setMessage({ tone: 'error', key: MOVE_LIMIT })
         drag.cancel()
       } else {
         setSaveError(errorKey(error)) // e.g. no connection: the bar stays for a retry

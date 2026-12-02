@@ -54,7 +54,8 @@
     "conflict": "Közben változott valami. Újratöltöttem az adatokat, próbáld újra.",
     "invalid": "Ellenőrizd a kitöltött mezőket.",
     "tooMany": "Túl sok kérés, próbáld később.",
-    "generic": "Valami nem sikerült. Próbáld újra."
+    "generic": "Valami nem sikerült. Próbáld újra.",
+    "moveLimit": "Ezt a foglalást túl sokszor helyezték át az elmúlt órában. Próbáld később, vagy hívd fel az ügyfelet."
   },
   "admin": {
     "only": {

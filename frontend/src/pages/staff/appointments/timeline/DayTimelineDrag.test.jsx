@@ -160,6 +160,18 @@ describe('drag to move', () => {
     expect(screen.queryByText('taken')).toBeNull()
   })
 
+  it('explains a move limit and puts the booking back', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    mount([booking()], { move: () => jsonResponse(429, { detail: 'move_limit_reached' }) })
+    dragMouse(await screen.findByRole('button', { name: /Ana Test/ }), '09:30')
+
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('This booking was moved too many times in the last hour. Try later or call the customer.')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Confirm the move' })).toBeNull()
+    expect(screen.queryByTestId('drag-ghost')).toBeNull()
+  })
+
   it('keeps the bar open for a retry when there is no connection', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     let fail = true

@@ -135,6 +135,8 @@ async def move_appointment(
         raise HTTPException(status_code=403, detail="Not your appointment") from exc
     except OfferNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Service not offered by this barber") from exc
+    except appointments.MoveLimitError as exc:
+        raise HTTPException(status_code=429, detail="move_limit_reached") from exc
     except appointments.InvalidTransitionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except (appointments.SlotUnavailableError, appointments.BookingBusyError) as exc:

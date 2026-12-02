@@ -65,8 +65,16 @@ async def test_barber_moves_own_booking_thirty_minutes_earlier(staff: Staff):
     assert after["start"] == local(MONDAY, time(9, 30)) and after["end"] == local(MONDAY, time(10))
     assert after["price_minor"] == before["price_minor"] == 6000
     assert after["moved_by"] == staff.accounts["amy"].id and after["moved_at"] == NOW
-    assert after["moved_from"] == {"barber_id": "amy", "start": before["start"]}
-    assert "moved_by" not in response.text and "moved_from" not in response.text
+    assert after["moves"] == [
+        {
+            "barber_id": "amy",
+            "start": before["start"],
+            "moved_by": staff.accounts["amy"].id,
+            "at": NOW,
+        }
+    ]
+    for hidden in ("moved_by", "moved_from", "moves"):
+        assert hidden not in response.text
 
 
 async def test_move_may_overlap_its_own_old_time(staff: Staff):
@@ -143,7 +151,7 @@ async def test_admin_moves_a_booking_to_a_barber_who_offers_the_service(staff: S
     assert out["duration_minutes"] == 30 and out["price"] == 60.0 and out["end_time"] == "11:00"
     doc = await stored(staff, id_)
     assert doc["moved_by"] == staff.accounts["root"].id
-    assert doc["moved_from"]["barber_id"] == "amy"
+    assert doc["moves"][0]["barber_id"] == "amy"
 
 
 async def test_admin_cannot_move_to_a_barber_without_the_offer_or_an_inactive_one(staff: Staff):
@@ -375,3 +383,96 @@ async def test_public_responses_do_not_get_move_fields(staff: Staff):
     )
 
     assert response.status_code == 201 and "moved" not in response.text
+
+
+# --- limit per appointment (each move emails the customer) -------------------------------
+
+
+async def ping_pong(staff: Staff, id_: str, times: int, who: str = "amy") -> list[int]:
+    codes = []
+    for i in range(times):
+        here, there = ("10:00", "11:00") if i % 2 == 0 else ("11:00", "10:00")
+        response = await move(staff, id_, who, pos("amy", there), pos("amy", here))
+        codes.append(response.status_code)
+    return codes
+
+
+async def test_sixth_move_within_an_hour_is_429(staff: Staff):
+    id_ = await online(staff, "amy", "10:00")
+    staff.mailer.sent.clear()
+
+    codes = await ping_pong(staff, id_, 6)
+
+    assert codes == [200] * 5 + [429]
+    assert len(staff.mailer.sent) == 5  # one email per move, none for the refused one
+    doc = await stored(staff, id_)
+    assert len(doc["moves"]) == 5 and doc["start"] == local(MONDAY, time(11))
+    refused = await move(staff, id_, "root", pos("amy", "10:00"), pos("amy", "11:00"))
+    assert refused.status_code == 429 and refused.json()["detail"] == "move_limit_reached"
+
+
+async def test_old_moves_do_not_count_and_the_audit_list_is_capped(
+    staff: Staff, monkeypatch: pytest.MonkeyPatch
+):
+    id_ = await online(staff, "amy", "10:00")
+    clock = NOW
+    for _ in range(6):  # 6 rounds of 5 moves, each an hour apart: 30 moves in all
+        clock += timedelta(hours=1, minutes=1)
+        monkeypatch.setattr("app.routers.staff_appointments.utcnow", lambda c=clock: c)
+        doc = await stored(staff, id_)
+        at_ten = doc["start"] == local(MONDAY, time(10))
+        codes = await ping_pong_from(staff, id_, 5, at_ten)
+        assert codes == [200] * 5
+    doc = await stored(staff, id_)
+    assert len(doc["moves"]) == 20  # capped at the last 20
+
+
+async def ping_pong_from(staff: Staff, id_: str, times: int, at_ten: bool) -> list[int]:
+    codes = []
+    for _ in range(times):
+        here, there = ("10:00", "11:00") if at_ten else ("11:00", "10:00")
+        response = await move(staff, id_, "amy", pos("amy", there), pos("amy", here))
+        codes.append(response.status_code)
+        at_ten = not at_ten
+    return codes
+
+
+async def test_racing_moves_to_different_days_do_not_exceed_the_limit(staff: Staff):
+    """Different target days take different locks, so only the atomic filter can hold."""
+    id_ = await online(staff, "amy", "10:00")
+    here = pos("amy", "10:00")
+    days = [MONDAY + timedelta(days=d) for d in (1, 2, 3, 4, 7, 8, 9, 10)]
+
+    results = await asyncio.gather(
+        *(move(staff, id_, "amy", pos("amy", "10:00", d), here) for d in days)
+    )
+
+    assert sorted(r.status_code for r in results).count(200) == 1  # same expected position
+    assert len((await stored(staff, id_))["moves"]) == 1
+
+
+async def test_the_atomic_filter_enforces_the_limit_when_the_early_check_is_stale(
+    staff: Staff, monkeypatch: pytest.MonkeyPatch
+):
+    """Two machines read the document before either wrote: the early check passes for both."""
+    from app.models.appointments import AppointmentMove
+    from app.services import appointments as svc
+
+    id_ = await online(staff, "amy", "10:00")
+    await staff.db.appointments.update_one(
+        {"_id": ObjectId(id_)},
+        {"$set": {"moves": [{"barber_id": "amy", "start": NOW, "moved_by": "x", "at": NOW}] * 5}},
+    )
+    monkeypatch.setattr(svc, "_recent_moves", lambda doc, now: 0)
+
+    with pytest.raises(svc.InvalidTransitionError):  # the stale re-check also sees 0
+        await svc.move_appointment(
+            staff.db,
+            id_,
+            AppointmentMove(target=pos("amy", "11:00"), expected=pos("amy", "10:00")),
+            NOW,
+            acting_barber_id=None,
+            moved_by="x",
+        )
+    doc = await stored(staff, id_)
+    assert doc["start"] == local(MONDAY, time(10)) and len(doc["moves"]) == 5

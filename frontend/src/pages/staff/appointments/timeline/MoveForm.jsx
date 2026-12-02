@@ -7,7 +7,7 @@ import { addDays, shopNowTime, shopToday } from '../../../../lib/dates.js'
 import { postMove } from '../../../../lib/moveRequest.js'
 import { canDrag } from '../../../../lib/moveRules.js'
 import { useAuth } from '../../../../lib/staffAuth.jsx'
-import { errorKey } from '../../../../lib/staffErrors.js'
+import { moveErrorKey } from '../../../../lib/staffErrors.js'
 import { startTimes } from '../../../../lib/timeline.js'
 
 // The server accepts dates up to this far from today (see MAX_BOOKING_DATE_DISTANCE).
@@ -55,7 +55,7 @@ export default function MoveForm({ appointment, barbers, offers, afterHours, onM
     try {
       onMoved(await postMove(request, appointment, { barberId, date, time }))
     } catch (error) {
-      setFailure(errorKey(error))
+      setFailure(moveErrorKey(error))
       if ([403, 404, 409].includes(error.status)) onStale()
     } finally {
       setBusy(false)
