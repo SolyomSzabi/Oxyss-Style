@@ -1,4 +1,4 @@
-import { SHOP_TIME_ZONE } from '../../lib/hours.js'
+import { SHOP_TIME_ZONE } from './hours.js'
 
 // How far ahead customers can book; must match BOOKING_HORIZON_DAYS in the backend.
 export const BOOKING_HORIZON_DAYS = 60
@@ -53,4 +53,14 @@ export function weekdayNames(locale) {
   return Array.from({ length: 7 }, (_, i) =>
     new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i))),
   )
+}
+
+/** The current time in the shop's time zone, as HH:MM. */
+export function shopNowTime(now = new Date()) {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: SHOP_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(now)
 }

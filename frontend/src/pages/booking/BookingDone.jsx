@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 import { formatPrice, localeFor, localized } from '../../lib/format.js'
 import { SHOP } from '../../lib/shop.js'
-import { formatDay } from './bookingUtils.js'
+import { formatDay } from '../../lib/dates.js'
 
 /** Shown after a successful booking, from the server's answer (never from the form). */
 export default function BookingDone({ appointment }) {

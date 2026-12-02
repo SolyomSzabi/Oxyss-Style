@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { formatPrice, localeFor, localized } from '../../lib/format.js'
-import { formatDay } from './bookingUtils.js'
+import { formatDay } from '../../lib/dates.js'
 
 /** What has been chosen so far; each line links back to its step. */
 export default function BookingSummary({ barber, service, date, time, slotPrice, onEdit }) {

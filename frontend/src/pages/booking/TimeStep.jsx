@@ -12,7 +12,7 @@ import {
   monthOf,
   shopToday,
   weekdayNames,
-} from './bookingUtils.js'
+} from '../../lib/dates.js'
 
 export default function TimeStep({ barberId, serviceId, date, time, onSelectDate, onSelectTime, reloadKey }) {
   const { t, i18n } = useTranslation()
