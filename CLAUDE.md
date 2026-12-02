@@ -17,7 +17,7 @@ its git remote, and never copy its data dumps (`database_backup/`, `db_export/`,
 ```bash
 # backend (from backend/, with the venv active)
 pip install -e ".[dev]"
-uvicorn app.main:app --reload --port 8001
+uvicorn app.main:create_app --factory --reload --port 8001
 ruff check . && ruff format --check . && pytest
 
 # frontend (from frontend/)
