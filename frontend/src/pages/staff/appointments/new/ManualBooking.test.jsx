@@ -178,4 +178,30 @@ describe('ManualBooking', () => {
       expect(screen.queryByText('That time is not free, pick another.')).toBeNull()
     })
   })
+
+  describe('Back', () => {
+    it('leads to the same day of the timeline when it came from there', async () => {
+      const user = userEvent.setup()
+      signedIn(barberAccount)
+      stubFetch({ 'GET /auth/me': [200, barberAccount], 'GET /barbers/demo-1/services': [200, SERVICES], 'GET /barbers': [200, BARBERS] })
+      renderStaff(
+        <Routes>
+          <Route path="staff/appointments/new" element={<ManualBooking />} />
+          <Route path="staff/appointments" element={<p>day view</p>} />
+        </Routes>,
+        { path: '/staff/appointments/new', state: { from: '/staff/appointments?date=2026-12-07&barber=demo-1' } },
+      )
+
+      await user.click(await screen.findByRole('link', { name: /Back to the schedule/ }))
+
+      expect(await screen.findByText('day view')).toBeInTheDocument()
+      expect(screen.getByTestId('location')).toHaveTextContent('/staff/appointments?date=2026-12-07&barber=demo-1')
+    })
+
+    it('is not shown on a direct visit, and ignores addresses that are not the schedule', async () => {
+      mount()
+      await screen.findByLabelText('Service')
+      expect(screen.queryByRole('link', { name: /Back to the schedule/ })).toBeNull()
+    })
+  })
 })

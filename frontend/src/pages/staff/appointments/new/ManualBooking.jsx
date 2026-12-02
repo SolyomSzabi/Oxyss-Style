@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 
 import Notice from '../../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../../components/staff/styles.js'
@@ -27,6 +27,12 @@ function readPrefill(searchParams) {
   }
 }
 
+/** Where "Back" leads: only a staff schedule address handed over by the timeline. */
+function backTarget(state) {
+  const from = state?.from
+  return typeof from === 'string' && /^\/staff\/appointments(\?|$)/.test(from) ? from : null
+}
+
 const EMPTY_CUSTOMER = { name: '', phone: '', email: '', lang: 'ro', note: '', duration: '' }
 // Server field names -> form field names, for 422 messages.
 const FIELD_OF = { customer_name: 'name', customer_phone: 'phone', customer_email: 'email', note: 'note' }
@@ -46,6 +52,7 @@ export default function ManualBooking() {
   const { t, i18n } = useTranslation('staff')
   const { account, isAdmin, request } = useAuth()
   const navigate = useNavigate()
+  const back = backTarget(useLocation().state)
   const lang = i18n.resolvedLanguage
   const locale = localeFor(lang)
 
@@ -145,6 +152,12 @@ export default function ManualBooking() {
 
   return (
     <section className="max-w-3xl space-y-8">
+      {back && (
+        <Link to={back} className="inline-flex min-h-11 items-center underline underline-offset-2">
+          <span aria-hidden="true">‹&nbsp;</span>
+          {t('manual.back')}
+        </Link>
+      )}
       <h1 className="text-3xl font-bold">{t('manual.title')}</h1>
 
       <form onSubmit={submit} method="post" className="space-y-8">

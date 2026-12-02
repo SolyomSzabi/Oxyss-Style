@@ -261,7 +261,8 @@
       "email": "Check the email address.",
       "note": "The note is too long (300 characters at most)."
     },
-    "timeNotFree": "That time is not free, pick another."
+    "timeNotFree": "That time is not free, pick another.",
+    "back": "Back to the schedule"
   },
   "schedule": {
     "title": "Breaks and time off",

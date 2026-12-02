@@ -261,7 +261,8 @@
       "email": "Verifică adresa de e-mail.",
       "note": "Nota este prea lungă (cel mult 300 de caractere)."
     },
-    "timeNotFree": "Ora aceea nu este liberă, alege alta."
+    "timeNotFree": "Ora aceea nu este liberă, alege alta.",
+    "back": "Înapoi la program"
   },
   "schedule": {
     "title": "Pauze și absențe",

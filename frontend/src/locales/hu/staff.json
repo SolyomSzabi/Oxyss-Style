@@ -261,7 +261,8 @@
       "email": "Ellenőrizd az e-mail címet.",
       "note": "A megjegyzés túl hosszú (legfeljebb 300 karakter)."
     },
-    "timeNotFree": "Ez az időpont nem szabad, válassz másikat."
+    "timeNotFree": "Ez az időpont nem szabad, válassz másikat.",
+    "back": "Vissza a beosztáshoz"
   },
   "schedule": {
     "title": "Szünetek és távollét",

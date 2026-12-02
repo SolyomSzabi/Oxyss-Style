@@ -31,9 +31,11 @@ export function LocationProbe() {
 }
 
 /** Renders `ui` under the router and auth provider. */
-export function renderStaff(ui, { path = '/staff' } = {}) {
+export function renderStaff(ui, { path = '/staff', state } = {}) {
+  const [pathname, search = ''] = path.split('?')
+  const entry = state ? { pathname, search: search && `?${search}`, state } : path
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[entry]}>
       <AuthProvider>
         <LocationProbe />
         {ui}
