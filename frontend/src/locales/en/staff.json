@@ -190,6 +190,19 @@
         "covered": "Bookings in this break: {{count}}. They stay as they are.",
         "saveBreak": "Add break",
         "breakAdded": "Break added"
+      },
+      "dayOff": {
+        "open": "Day off options for {{barber}}",
+        "sheet": "{{barber}}, {{date}}",
+        "add": "Day off on {{date}}",
+        "reason": "Reason (optional)",
+        "remove": "Remove day off",
+        "isOff": "This barber has a day off on this day.",
+        "bookings": "Bookings that day: {{count}} ({{times}}). They are NOT cancelled automatically.",
+        "longer": "This day is already closed by a longer absence or a closure. Manage it on the Schedule page.",
+        "schedule": "Open the Schedule page",
+        "added": "Day off added",
+        "removed": "Day off removed"
       }
     },
     "move": {

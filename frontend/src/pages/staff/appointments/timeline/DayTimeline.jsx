@@ -16,6 +16,7 @@ import { useStaffQuery } from '../../../../lib/useStaffQuery.js'
 import AppointmentActions from '../AppointmentActions.jsx'
 import AppointmentSheet from './AppointmentSheet.jsx'
 import MoveConfirmBar from './MoveConfirmBar.jsx'
+import DayOffSheet from './DayOffSheet.jsx'
 import MoveForm from './MoveForm.jsx'
 import SlotSheet from './SlotSheet.jsx'
 import TimelineGrid from './TimelineGrid.jsx'
@@ -54,6 +55,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
   const [message, setMessage] = useState(null)
+  const [dayOff, setDayOff] = useState(null) // the barber whose column header was tapped
   const [slot, setSlot] = useState(null) // an empty place somebody tapped: { barber, minute }
   const [hintDone, setHintDone] = useState(false)
 
@@ -155,6 +157,9 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
 
   const say = (tone, key) => setMessage({ tone, key, id: Date.now() })
 
+  // A day off is for the own barber; an admin may do it for any active barber.
+  const canTapHeader = (barber) => !barber.inactive && (account.is_admin || barber.id === account.barber_id)
+
   /** A tap on an empty place: offer to add a booking or a break (own column; admins any). */
   function tapEmpty(barber, rawMinute) {
     if (dragging || barber.inactive) return
@@ -255,6 +260,8 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           scrollRef={scrollRef}
           onSelect={select}
           onEmptyTap={tapEmpty}
+          canTapHeader={canTapHeader}
+          onHeaderTap={setDayOff}
         />
       )}
       {all && !hintDone && <p className="shrink-0 truncate text-xs text-wall/60">{t('appointments.move.hint')}</p>}
@@ -267,6 +274,21 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           error={saveError}
           onSave={saveMove}
           onCancel={cancelMove}
+        />
+      )}
+
+      {dayOff && (
+        <DayOffSheet
+          barber={dayOff}
+          date={date}
+          blocks={blocks.data ?? []}
+          appointments={all ?? []}
+          onClose={() => setDayOff(null)}
+          onDone={(key) => {
+            setDayOff(null)
+            reloadBlocks()
+            say('success', key)
+          }}
         />
       )}
 

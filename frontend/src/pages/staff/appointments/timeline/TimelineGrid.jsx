@@ -26,6 +26,8 @@ export default function TimelineGrid({
   scrollRef: externalRef,
   onSelect,
   onEmptyTap,
+  canTapHeader,
+  onHeaderTap,
 }) {
   const { t } = useTranslation('staff')
   const ownRef = useRef(null)
@@ -75,22 +77,41 @@ export default function TimelineGrid({
         }}
       >
         <div className="sticky top-0 left-0 z-30 border-r border-b border-wall-line bg-wall" style={{ height: `${HEADER_REM}rem` }} />
-        {columns.map(({ barber, hints }) => (
-          <div
-            key={barber.id}
-            className="sticky top-0 z-20 flex flex-col justify-center overflow-hidden border-b border-l border-wall-line bg-wall px-2 text-bone"
-            style={{ height: `${HEADER_REM}rem` }}
-            title={hints.map((hint) => hint.label).join(', ') || undefined}
-          >
-            <span className="truncate text-sm font-bold">{barber.name}</span>
-            {barber.inactive && <span className="truncate text-[0.7rem] text-bone-dim">{t('appointments.timeline.inactive')}</span>}
-            {hints.length > 0 && (
-              <span className="truncate text-[0.7rem] text-bone-dim">
-                {t('appointments.timeline.hint', { what: hints.map((hint) => hint.label).join(', ') })}
-              </span>
-            )}
-          </div>
-        ))}
+        {columns.map(({ barber, hints }) => {
+          const content = (
+            <>
+              <span className="truncate text-sm font-bold">{barber.name}</span>
+              {barber.inactive && <span className="truncate text-[0.7rem] text-bone-dim">{t('appointments.timeline.inactive')}</span>}
+              {hints.length > 0 && (
+                <span className="truncate text-[0.7rem] text-bone-dim">
+                  {t('appointments.timeline.hint', { what: hints.map((hint) => hint.label).join(', ') })}
+                </span>
+              )}
+            </>
+          )
+          const inner = 'flex size-full min-w-0 flex-col justify-center px-2 text-left'
+          return (
+            <div
+              key={barber.id}
+              className="sticky top-0 z-20 overflow-hidden border-b border-l border-wall-line bg-wall text-bone"
+              style={{ height: `${HEADER_REM}rem` }}
+              title={hints.map((hint) => hint.label).join(', ') || undefined}
+            >
+              {canTapHeader?.(barber) ? (
+                <button
+                  type="button"
+                  aria-label={t('appointments.timeline.dayOff.open', { barber: barber.name })}
+                  className={`${inner} hover:bg-wall-deep focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon`}
+                  onClick={() => onHeaderTap(barber)}
+                >
+                  {content}
+                </button>
+              ) : (
+                <div className={inner}>{content}</div>
+              )}
+            </div>
+          )
+        })}
 
         <TimeAxis range={range} />
         {columns.map(({ barber, zones, items }) => (

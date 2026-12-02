@@ -190,6 +190,19 @@
         "covered": "Foglalások ebben a szünetben: {{count}}. Változatlanok maradnak.",
         "saveBreak": "Szünet hozzáadása",
         "breakAdded": "Szünet hozzáadva"
+      },
+      "dayOff": {
+        "open": "Szabadnap beállításai: {{barber}}",
+        "sheet": "{{barber}}, {{date}}",
+        "add": "Szabadnap: {{date}}",
+        "reason": "Ok (nem kötelező)",
+        "remove": "Szabadnap törlése",
+        "isOff": "A fodrásznak ezen a napon szabadnapja van.",
+        "bookings": "Foglalások azon a napon: {{count}} ({{times}}). NEM törlődnek automatikusan.",
+        "longer": "Ezt a napot már egy hosszabb távollét vagy zárva tartás lezárja. Kezeld a Beosztás oldalon.",
+        "schedule": "Beosztás oldal megnyitása",
+        "added": "Szabadnap hozzáadva",
+        "removed": "Szabadnap törölve"
       }
     },
     "move": {

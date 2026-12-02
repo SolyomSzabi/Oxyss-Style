@@ -190,6 +190,19 @@
         "covered": "Programări în această pauză: {{count}}. Rămân neschimbate.",
         "saveBreak": "Adaugă pauza",
         "breakAdded": "Pauză adăugată"
+      },
+      "dayOff": {
+        "open": "Opțiuni de zi liberă pentru {{barber}}",
+        "sheet": "{{barber}}, {{date}}",
+        "add": "Zi liberă pe {{date}}",
+        "reason": "Motiv (opțional)",
+        "remove": "Șterge ziua liberă",
+        "isOff": "Frizerul are zi liberă în această zi.",
+        "bookings": "Programări în acea zi: {{count}} ({{times}}). NU sunt anulate automat.",
+        "longer": "Ziua este deja închisă printr-o absență mai lungă sau o închidere. Gestionează-o în pagina Program.",
+        "schedule": "Deschide pagina Program",
+        "added": "Zi liberă adăugată",
+        "removed": "Zi liberă ștearsă"
       }
     },
     "move": {
