@@ -25,9 +25,9 @@ export default function HomeHero() {
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-wall via-wall/85 to-wall/10 md:from-40% md:via-wall/40 md:via-55% md:to-transparent md:to-80%" />
       <LedBars bars={BARS} switchOn />
 
-      <div className="mx-auto flex min-h-[78svh] max-w-6xl flex-col justify-center px-5 py-20">
-        <h1 className="max-w-[12ch] text-5xl font-bold sm:text-6xl lg:text-7xl">{t('home.hero.title')}</h1>
-        <p className="mt-6 max-w-[38ch] text-lg text-led-dim sm:text-xl">{t('home.hero.subtitle')}</p>
+      <div className="site-container flex min-h-[calc(100svh-4rem)] flex-col justify-center py-20">
+        <h1 className="max-w-[12ch] text-5xl font-bold sm:text-6xl lg:text-7xl 2xl:text-8xl">{t('home.hero.title')}</h1>
+        <p className="mt-6 max-w-[38ch] text-lg text-led-dim sm:text-xl 2xl:text-2xl">{t('home.hero.subtitle')}</p>
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
             to="/booking"

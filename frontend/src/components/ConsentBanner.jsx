@@ -14,7 +14,7 @@ export default function ConsentBanner() {
       aria-labelledby="consent-title"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-wall-line bg-wall-deep text-led"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:gap-8">
+      <div className="site-container flex flex-col gap-4 py-5 md:flex-row md:items-center md:gap-8">
         <div className="max-w-2xl">
           <h2 id="consent-title" className="text-lg font-semibold">
             {t('consent.title')}

@@ -14,7 +14,7 @@ export default function Contact() {
     <>
       <PageHeader title={t('contact.page.title')} intro={t('contact.page.intro')} />
 
-      <div className="mx-auto grid max-w-6xl gap-14 px-5 py-16 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-20">
+      <div className="site-container grid gap-14 py-16 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-20">
         <div className="space-y-10">
           <section aria-labelledby="visit-title">
             <h2 id="visit-title" className="text-2xl font-bold">{t('contact.page.visit')}</h2>

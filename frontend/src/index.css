@@ -61,6 +61,22 @@
 }
 
 @layer components {
+  /* Page width: wide enough to fill large screens, with margins that grow with them. */
+  .site-container {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 88rem;
+    padding-inline: 1.25rem;
+
+    @media (width >= 48rem) {
+      padding-inline: 2rem;
+    }
+
+    @media (width >= 80rem) {
+      padding-inline: 3rem;
+    }
+  }
+
   .wordmark {
     font-family: var(--font-display);
     font-weight: 700;

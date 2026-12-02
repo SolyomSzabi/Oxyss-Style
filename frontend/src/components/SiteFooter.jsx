@@ -18,7 +18,7 @@ export default function SiteFooter() {
 
   return (
     <footer className="bg-wall-deep text-led">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="wordmark text-3xl">OXYSS</p>
           <p className="mt-2 text-led-dim">{t('footer.brand.tagline')}</p>
@@ -78,7 +78,7 @@ export default function SiteFooter() {
       </div>
 
       <div className="border-t border-wall-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-6 text-xs text-led-dim lg:flex-row lg:items-center lg:justify-between">
+        <div className="site-container flex flex-col gap-4 py-6 text-xs text-led-dim lg:flex-row lg:items-center lg:justify-between">
           <p>{t('footer.bottom.copyright')}</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL_LINKS.map((link) => (
@@ -105,7 +105,7 @@ export default function SiteFooter() {
             </li>
           </ul>
         </div>
-        <p className="mx-auto max-w-6xl px-5 pb-6 text-xs text-led-dim">
+        <p className="site-container pb-6 text-xs text-led-dim">
           {t('footer.developer.madeBy')} {SHOP.developer.name},{' '}
           <a href={SHOP.developer.phoneHref} className={linkClass}>
             {SHOP.developer.phoneDisplay}

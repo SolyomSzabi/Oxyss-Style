@@ -20,7 +20,7 @@ export default function HomeReviews() {
 
   return (
     <section aria-labelledby="reviews-title" className="bg-marble">
-      <div className="mx-auto max-w-6xl px-5 py-20">
+      <div className="site-container py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 id="reviews-title" className="text-4xl font-bold md:text-5xl">
             {t('reviews.title')}

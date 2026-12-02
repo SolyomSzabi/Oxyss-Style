@@ -11,7 +11,7 @@ export default function PageHeader({ title, intro }) {
   return (
     <header className="relative overflow-hidden bg-wall text-led">
       <LedBars bars={BARS} />
-      <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-14 md:pt-24 md:pb-20">
+      <div className="relative site-container pt-16 pb-14 md:pt-24 md:pb-20">
         <h1 className="text-5xl font-bold md:text-6xl">{title}</h1>
         {intro && <p className="mt-5 max-w-[52ch] text-lg text-led-dim">{intro}</p>}
       </div>

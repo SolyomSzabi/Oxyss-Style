@@ -33,7 +33,7 @@ export default function Gallery() {
     <>
       <PageHeader title={t('gallery.page.title')} intro={t('gallery.page.intro')} />
 
-      <div className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+      <div className="site-container py-16 md:py-20">
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
           {PHOTOS.map((photo) => (
             <li key={photo.key}>

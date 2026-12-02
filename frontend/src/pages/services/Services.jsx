@@ -16,7 +16,7 @@ export default function Services() {
     <>
       <PageHeader title={t('services.page.title')} intro={t('services.page.intro')} />
 
-      <div className="mx-auto max-w-6xl px-5 py-16 md:py-20" aria-live="polite" aria-busy={loading}>
+      <div className="site-container py-16 md:py-20" aria-live="polite" aria-busy={loading}>
         {loading && <p className="text-vein">{t('common.loading')}</p>}
         {error && (
           <p className="max-w-prose text-lg">

@@ -23,7 +23,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-led">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
+      <div className="site-container flex h-16 items-center gap-6">
         <Link to="/" className="wordmark text-2xl text-led" aria-label={t('nav.homeLabel')}>
           OXYSS
         </Link>
@@ -62,7 +62,7 @@ export default function SiteHeader() {
       </div>
 
       <div id="mobile-menu" hidden={!menuOpen} className="border-t border-wall-line md:hidden">
-        <nav aria-label={t('nav.main')} className="mx-auto max-w-6xl px-5 pb-4">
+        <nav aria-label={t('nav.main')} className="site-container pb-4">
           <ul className="flex flex-col text-lg">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>

@@ -12,7 +12,7 @@ export default function HomePrices() {
 
   return (
     <section id="prices" aria-labelledby="prices-title" className="scroll-mt-16 bg-marble">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-[1fr_2fr] md:gap-16">
+      <div className="site-container grid gap-10 py-20 md:grid-cols-[1fr_2fr] md:gap-16">
         <div>
           <h2 id="prices-title" className="text-4xl font-bold md:text-5xl">
             {t('home.prices.title')}

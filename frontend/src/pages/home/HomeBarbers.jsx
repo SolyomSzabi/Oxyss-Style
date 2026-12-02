@@ -12,7 +12,7 @@ export default function HomeBarbers() {
 
   return (
     <section aria-labelledby="barbers-title" className="bg-wall text-led">
-      <div className="mx-auto max-w-6xl px-5 py-20">
+      <div className="site-container py-20">
         <h2 id="barbers-title" className="text-4xl font-bold md:text-5xl">
           {t('home.barbers.title')}
         </h2>
