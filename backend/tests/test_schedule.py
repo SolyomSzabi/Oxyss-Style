@@ -2,7 +2,13 @@
 
 from datetime import UTC, date, time, timedelta
 
-from app.services.schedule import BOOKING_HORIZON_DAYS, compute_slots, day_bounds, local
+from app.services.schedule import (
+    BOOKING_HORIZON_DAYS,
+    compute_slots,
+    day_bounds,
+    local,
+    staff_move_slot,
+)
 
 MONDAY = date(2026, 12, 7)
 SATURDAY = date(2026, 12, 12)
@@ -95,3 +101,87 @@ def test_day_bounds_follow_daylight_saving():
 
     # Same-zone subtraction is wall-clock time in Python, so compare the real instants.
     assert end.astimezone(UTC) - start.astimezone(UTC) == timedelta(hours=23)
+
+
+# --- staff_move_slot ----------------------------------------------------------------
+
+
+def move(at: time, *, day=MONDAY, minutes=30, busy=(), now=NOW, after_hours=False):
+    return staff_move_slot(
+        day,
+        local(day, at),
+        timedelta(minutes=minutes),
+        list(busy),
+        now,
+        after_hours=after_hours,
+    )
+
+
+def test_staff_may_use_any_five_minute_start_and_ignore_the_horizon():
+    slot = move(time(10, 5))
+    assert slot is not None and slot.available and not slot.after_hours
+    assert slot.start == local(MONDAY, time(10, 5))
+    far = NOW.date() + timedelta(days=BOOKING_HORIZON_DAYS + 30)
+    far_monday = far - timedelta(days=far.weekday())
+    assert move(time(10), day=far_monday) is not None
+
+
+def test_staff_move_respects_opening_and_closing():
+    assert move(time(9)) is not None  # opens exactly then
+    assert move(time(8, 55)) is None
+    assert move(time(18, 30)) is not None  # ends exactly at closing
+    assert move(time(18, 35)) is None  # would end after closing, no after-hours price
+    assert move(time(19), after_hours=False) is None
+    assert move(time(10), day=SUNDAY) is None
+    assert move(time(12, 30), day=SATURDAY) is not None
+    assert move(time(12, 35), day=SATURDAY) is None
+
+
+def test_staff_move_to_after_hours_window_when_the_service_allows_it():
+    late = move(time(19, 40), after_hours=True)
+    assert late is not None and late.after_hours  # not only the earliest gap
+    assert move(time(18, 45), after_hours=True).after_hours  # straddles closing
+    assert move(time(18, 30), after_hours=True).after_hours is False
+    assert move(time(20, 30), after_hours=True) is not None  # ends at 21:00
+    assert move(time(20, 35), after_hours=True) is None  # past the window
+    assert move(time(14, 30), day=SATURDAY, after_hours=True) is not None
+    assert move(time(14, 35), day=SATURDAY, after_hours=True) is None
+
+
+def test_staff_move_refuses_overlaps_but_may_touch():
+    lunch = (local(MONDAY, time(12)), local(MONDAY, time(13)))
+    assert move(time(11, 30), busy=[lunch]) is not None  # ends when lunch starts
+    assert move(time(11, 35), busy=[lunch]) is None
+    assert move(time(12, 55), busy=[lunch]) is None
+    assert move(time(13), busy=[lunch]) is not None  # starts when lunch ends
+    assert move(time(12, 15), busy=[lunch], minutes=5) is None
+
+
+def test_staff_move_must_be_in_the_future_on_that_day():
+    now = local(MONDAY, time(10, 5))
+    assert move(time(10, 5), now=now) is None  # not after now
+    assert move(time(10, 10), now=now) is not None
+    assert (
+        staff_move_slot(
+            MONDAY,
+            local(MONDAY + timedelta(days=1), time(10)),
+            HALF_HOUR,
+            [],
+            NOW,
+            after_hours=False,
+        )
+        is None
+    )  # start is not on the given day
+
+
+def test_staff_move_on_the_daylight_saving_change():
+    spring = date(2027, 3, 28)  # Sunday, clocks go forward: closed
+    assert move(time(10), day=spring) is None
+    monday = date(2027, 3, 29)  # UTC+3 from now on; busy times come back from Mongo in UTC
+    busy = [(local(monday, time(12)).astimezone(UTC), local(monday, time(13)).astimezone(UTC))]
+    assert move(time(11, 30), day=monday, busy=busy) is not None
+    assert move(time(11, 35), day=monday, busy=busy) is None
+    saturday = date(2027, 3, 27)  # still UTC+2
+    assert move(time(14, 30), day=saturday, after_hours=True) is not None
+    autumn = date(2026, 10, 26)  # Monday after the clocks went back
+    assert move(time(20, 30), day=autumn, after_hours=True, now=local(autumn, time(8))) is not None

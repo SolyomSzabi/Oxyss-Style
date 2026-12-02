@@ -5,7 +5,7 @@ timezone-aware, so daylight-saving changes are handled by zoneinfo.
 """
 
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 SHOP_TZ = ZoneInfo("Europe/Bucharest")
@@ -84,6 +84,38 @@ def compute_slots(
     if after_hours and (late := _after_hours_slot(day, duration, busy, now)):
         slots.append(late)
     return slots
+
+
+def staff_move_slot(
+    day: date,
+    start: datetime,
+    duration: timedelta,
+    busy: list[Interval],
+    now: datetime,
+    *,
+    after_hours: bool,
+) -> Slot | None:
+    """Whether staff may put an appointment of `duration` at `start` on `day`.
+
+    Staff are less strict than customers: any start works (no 15-minute grid, no booking
+    horizon), also inside the after-hours window when the service has an after-hours price
+    (`after_hours`), not only in its earliest free gap. Breaks and appointments in `busy`
+    still refuse, and so do closed days, times before opening, the past and anything that
+    would end after the last allowed minute. The slot is marked after-hours when it ends
+    after closing time.
+    """
+    local_start = start.astimezone(SHOP_TZ)
+    if local_start.date() != day or day.weekday() not in OPENING_HOURS:
+        return None
+    if local_start <= now:
+        return None
+    opens, closes = (local(day, t) for t in OPENING_HOURS[day.weekday()])
+    # Add the duration to the real instant, so a daylight-saving change cannot skew it.
+    end = (start.astimezone(UTC) + duration).astimezone(SHOP_TZ)
+    last = local(day, AFTER_HOURS[day.weekday()][1]) if after_hours else closes
+    if local_start < opens or end > last or _overlaps(start, end, busy):
+        return None
+    return Slot(start=local_start, available=True, after_hours=end > closes)
 
 
 def _after_hours_slot(

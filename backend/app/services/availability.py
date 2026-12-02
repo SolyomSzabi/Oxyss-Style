@@ -27,6 +27,7 @@ from app.services.schedule import (
     is_bookable_day,
     local,
     shop_today,
+    staff_move_slot,
 )
 
 # Statuses that occupy a slot; the double-booking index in app/db.py is built from this list.
@@ -191,6 +192,38 @@ async def find_free_slot(
     return None
 
 
+async def find_staff_slot(
+    db: AsyncDatabase,
+    barber_id: str,
+    service: dict[str, Any],
+    start: datetime,
+    duration_minutes: int,
+    now: datetime,
+    *,
+    exclude_id: ObjectId | None = None,
+) -> Slot | None:
+    """Where staff may put an existing appointment (see schedule.staff_move_slot).
+
+    Blocked days refuse like for customers; `exclude_id` is the appointment being moved,
+    which does not count as busy. The offer is not looked up here: the booking keeps its
+    duration and price.
+    """
+    day = start.astimezone(SHOP_TZ).date()
+    if day in await _blocked_days(db, barber_id, service, day, day):
+        return None
+    duration = timedelta(minutes=duration_minutes)
+    window_start, window_end = day_bounds(day)
+    busy = await _busy(db, barber_id, window_start, window_end, exclude_id=exclude_id)
+    return staff_move_slot(
+        day,
+        start,
+        duration,
+        busy,
+        now,
+        after_hours=service.get("after_hours_price_minor") is not None,
+    )
+
+
 def slot_price_minor(offer: Offer, slot: Slot) -> int:
     if slot.after_hours:
         return offer.service["after_hours_price_minor"]
@@ -217,14 +250,21 @@ async def _get_offer(db: AsyncDatabase, barber_id: str, service_id: str) -> Offe
 
 
 async def _busy(
-    db: AsyncDatabase, barber_id: str, start: datetime, end: datetime
+    db: AsyncDatabase,
+    barber_id: str,
+    start: datetime,
+    end: datetime,
+    *,
+    exclude_id: ObjectId | None = None,
 ) -> list[Interval]:
-    """Appointments and breaks of the barber overlapping [start, end)."""
+    """Appointments and breaks of the barber overlapping [start, end). `exclude_id` leaves
+    out one appointment (the one being moved, which may overlap its own old time)."""
     overlap = {"barber_id": barber_id, "start": {"$lt": end}, "end": {"$gt": start}}
     projection = {"start": 1, "end": 1}
-    appointments = await db.appointments.find(
-        {**overlap, "status": {"$in": BUSY_STATUSES}}, projection
-    ).to_list(length=None)
+    query: dict[str, Any] = {**overlap, "status": {"$in": BUSY_STATUSES}}
+    if exclude_id is not None:
+        query["_id"] = {"$ne": exclude_id}
+    appointments = await db.appointments.find(query, projection).to_list(length=None)
     breaks = await db.barber_breaks.find(overlap, projection).to_list(length=None)
     return [(doc["start"], doc["end"]) for doc in appointments + breaks]
 

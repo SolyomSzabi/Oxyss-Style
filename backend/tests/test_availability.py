@@ -181,6 +181,37 @@ async def test_find_free_slot(mongo_db: AsyncDatabase):
     assert late is not None and late[1].after_hours
 
 
+async def test_find_staff_slot_ignores_the_moved_appointment_only(mongo_db: AsyncDatabase):
+    await seed(mongo_db)
+    await book(mongo_db, "amy", time(10), 30)
+    await book(mongo_db, "amy", time(11), 30)
+    own = (await mongo_db.appointments.find_one({"start": local(MONDAY, time(10))}))["_id"]
+    service = await catalog.get_service(mongo_db, "cut")
+    start = local(MONDAY, time(10, 15))
+
+    assert await av.find_staff_slot(mongo_db, "amy", service, start, 30, NOW) is None
+    slot = await av.find_staff_slot(mongo_db, "amy", service, start, 30, NOW, exclude_id=own)
+    assert slot is not None and slot.start == start
+    clash = local(MONDAY, time(10, 45))  # overlaps the 11:00 booking, which still counts
+    assert (
+        await av.find_staff_slot(mongo_db, "amy", service, clash, 30, NOW, exclude_id=own) is None
+    )
+
+
+async def test_find_staff_slot_refuses_blocked_days_and_breaks(mongo_db: AsyncDatabase):
+    await seed(mongo_db)
+    service = await catalog.get_service(mongo_db, "cut")
+    await av.create_break(
+        mongo_db, BreakCreate(barber_id="amy", date=MONDAY, start_time=time(12), end_time=time(13))
+    )
+    at = local(MONDAY, time(12, 30))
+    assert await av.find_staff_slot(mongo_db, "amy", service, at, 30, NOW) is None
+    assert await av.find_staff_slot(mongo_db, "bob", service, at, 30, NOW) is not None
+
+    await av.create_block(mongo_db, BlockCreate(start_date=MONDAY, end_date=MONDAY, category="men"))
+    assert await av.find_staff_slot(mongo_db, "bob", service, at, 30, NOW) is None
+
+
 async def test_unknown_offer_raises(mongo_db: AsyncDatabase):
     await seed(mongo_db)
     await barber_service.deactivate_barber(mongo_db, "bob")
