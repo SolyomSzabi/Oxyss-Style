@@ -60,8 +60,13 @@ export default function StaffLayout() {
         tabIndex={-1}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto focus:outline-none"
       >
-        <div className="site-container flex min-h-0 flex-1 flex-col pt-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:py-6 md:pb-10">
+        {/* min-h-0 lets the day timeline fit the screen; longer pages overflow and <main>
+            scrolls. The room for the phone tab bar is a real element, not bottom padding:
+            padding stays at the container's edge, so overflowing content would end under
+            the tab bar. */}
+        <div className="site-container flex min-h-0 flex-1 flex-col pt-3 md:pt-6">
           <Outlet />
+          <div aria-hidden="true" className="h-[calc(4.5rem+env(safe-area-inset-bottom))] shrink-0 md:h-10" />
         </div>
       </main>
       <StaffNav variant="bar" />
