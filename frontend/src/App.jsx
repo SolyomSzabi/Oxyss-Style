@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router'
+import { Suspense, lazy } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
 
 import Layout from './components/Layout.jsx'
 import Booking from './pages/booking/Booking.jsx'
@@ -11,9 +12,30 @@ import Terms from './pages/legal/Terms.jsx'
 import NotFound from './pages/not-found/NotFound.jsx'
 import Services from './pages/services/Services.jsx'
 
+// The staff panel is its own chunk: public visitors never download it.
+const StaffApp = lazy(() => import('./pages/staff/StaffApp.jsx'))
+
 export default function App() {
   return (
     <Routes>
+      <Route
+        path="staff/*"
+        element={
+          <Suspense
+            fallback={
+              <p role="status" className="p-8 text-center">
+                …
+              </p>
+            }
+          >
+            <StaffApp />
+          </Suspense>
+        }
+      />
+      {/* Addresses of the old site. */}
+      <Route path="barber-login" element={<Navigate to="/staff" replace />} />
+      <Route path="barber-dashboard" element={<Navigate to="/staff" replace />} />
+      <Route path="all-appointments" element={<Navigate to="/staff" replace />} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="services" element={<Services />} />

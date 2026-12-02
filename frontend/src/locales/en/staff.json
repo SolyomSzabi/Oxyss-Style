@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "refresh": "Refresh",
+    "confirmAgain": "Tap again to confirm",
+    "checkingSession": "Checking your session…"
+  },
+  "layout": {
+    "skip": "Skip to content",
+    "nav": "Staff navigation",
+    "backToSite": "Public site"
+  },
+  "account": {
+    "signOut": "Sign out (all devices)"
+  },
+  "nav": {
+    "appointments": "Appointments",
+    "new": "New",
+    "schedule": "Breaks",
+    "offers": "Prices",
+    "admin": "Admin"
+  },
+  "status": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "no_show": "No-show"
+  },
+  "login": {
+    "title": "Staff sign-in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Checking…",
+    "wrong": "Wrong username or password",
+    "tooMany": "Too many attempts, try again in 15 minutes",
+    "reasons": {
+      "ended": "Your session ended, sign in again",
+      "expired": "Your session expired, sign in again",
+      "signedOut": "You signed out on all devices"
+    }
+  },
+  "errors": {
+    "network": "No connection to the server. Check your internet.",
+    "sessionEnded": "Your session ended, sign in again",
+    "forbidden": "You are not allowed to do this.",
+    "notFound": "Item not found. It may have been removed.",
+    "conflict": "Something changed in the meantime. The data was reloaded, try again.",
+    "invalid": "Check the fields.",
+    "tooMany": "Too many requests, try again later.",
+    "generic": "Something went wrong. Try again."
+  },
+  "admin": {
+    "only": {
+      "title": "Admin only",
+      "text": "This page is only available to admin accounts."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to appointments"
+  }
+}

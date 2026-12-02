@@ -29,6 +29,8 @@ export function AuthProvider({ children }) {
   const location = useLocation()
   const [session, setSession] = useState(loadSession)
   const [status, setStatus] = useState(session ? 'checking' : 'out')
+  // Why the last session ended; the login page explains it.
+  const [endReason, setEndReason] = useState(null)
 
   // Always the latest values, for callbacks that must stay stable.
   const sessionRef = useRef(session)
@@ -50,6 +52,7 @@ export function AuthProvider({ children }) {
       clearSession()
       apply(null)
       setStatus('out')
+      setEndReason(reason)
       const here = locationRef.current
       const from = here.pathname.startsWith(LOGIN_PATH) ? undefined : `${here.pathname}${here.search}`
       navigateRef.current(LOGIN_PATH, { replace: true, state: { from, reason } })
@@ -148,6 +151,7 @@ export function AuthProvider({ children }) {
       const data = await callApi('/auth/login', { method: 'POST', body: { username, password } })
       const next = saveSession(data)
       apply(next)
+      setEndReason(null)
       setStatus('in')
       return next.account
     },
@@ -166,6 +170,7 @@ export function AuthProvider({ children }) {
     clearSession()
     apply(null)
     setStatus('out')
+    setEndReason('signedOut')
     navigateRef.current(LOGIN_PATH, { replace: true, state: { reason: 'signedOut' } })
   }, [apply])
 
@@ -174,6 +179,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       status,
+      endReason,
       account,
       isAdmin,
       canManage: (barberId) => isAdmin || (account !== null && barberId === account.barber_id),
@@ -183,7 +189,7 @@ export function AuthProvider({ children }) {
       refreshMe,
       request,
     }),
-    [status, account, isAdmin, login, logout, expire, refreshMe, request],
+    [status, endReason, account, isAdmin, login, logout, expire, refreshMe, request],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

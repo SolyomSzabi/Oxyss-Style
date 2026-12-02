@@ -1,0 +1,41 @@
+import { Navigate, Route, Routes } from 'react-router'
+
+import RequireStaff from '../../components/staff/RequireStaff.jsx'
+import StaffLayout from '../../components/staff/StaffLayout.jsx'
+import i18n from '../../i18n.js'
+import { AuthProvider } from '../../lib/staffAuth.jsx'
+import en from '../../locales/en/staff.json'
+import hu from '../../locales/hu/staff.json'
+import ro from '../../locales/ro/staff.json'
+import Appointments from './appointments/Appointments.jsx'
+import StaffLogin from './login/StaffLogin.jsx'
+import StaffNotFound from './StaffNotFound.jsx'
+
+// The panel's texts are their own namespace and load only with this lazy chunk.
+for (const [lng, bundle] of Object.entries({ ro, hu, en })) {
+  i18n.addResourceBundle(lng, 'staff', bundle, true, true)
+}
+
+/** Everything under /staff. Loaded lazily, so public visitors never download it. */
+export default function StaffApp() {
+  return (
+    <AuthProvider>
+      {/* React 19 moves this into <head>: the panel must not show up in search results. */}
+      <meta name="robots" content="noindex, nofollow" />
+      <Routes>
+        <Route path="login" element={<StaffLogin />} />
+        <Route
+          element={
+            <RequireStaff>
+              <StaffLayout />
+            </RequireStaff>
+          }
+        >
+          <Route index element={<Navigate to="appointments" replace />} />
+          <Route path="appointments" element={<Appointments />} />
+          <Route path="*" element={<StaffNotFound />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
+  )
+}

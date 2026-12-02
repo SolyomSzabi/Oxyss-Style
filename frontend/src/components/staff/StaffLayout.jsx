@@ -1,0 +1,60 @@
+import { useLayoutEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, Outlet, useLocation } from 'react-router'
+
+import { useAuth } from '../../lib/staffAuth.jsx'
+import LanguageSwitcher from '../LanguageSwitcher.jsx'
+import Logo from '../Logo.jsx'
+import StaffNav from './StaffNav.jsx'
+
+/** The staff panel shell: slim top bar, tab bar on phones, no public footer or banners. */
+export default function StaffLayout() {
+  const { t } = useTranslation('staff')
+  const { account, logout } = useAuth()
+  const { pathname } = useLocation()
+  const [signingOut, setSigningOut] = useState(false)
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  async function signOut() {
+    setSigningOut(true)
+    await logout()
+  }
+
+  return (
+    <div className="flex min-h-svh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-neon focus:px-4 focus:py-2 focus:text-white"
+      >
+        {t('layout.skip')}
+      </a>
+      <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-bone">
+        <div className="site-container flex min-h-14 items-center gap-3 md:gap-6">
+          <Link to="/staff/appointments" className="flex items-center text-bone" aria-label="Oxyss">
+            <Logo className="h-9" label={null} />
+          </Link>
+          <StaffNav variant="top" />
+          <div className="ml-auto flex items-center gap-1 md:gap-3">
+            {account && <span className="hidden max-w-40 truncate text-sm text-bone-dim sm:inline">{account.barber_name ?? account.username}</span>}
+            <LanguageSwitcher />
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={signingOut}
+              className="min-h-11 max-w-[7.5rem] px-2 text-left text-xs leading-tight text-bone-dim hover:text-bone disabled:opacity-60 md:max-w-none md:text-sm"
+            >
+              {t('account.signOut')}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="site-container flex-1 py-6 pb-24 focus:outline-none md:pb-10">
+        <Outlet />
+      </main>
+      <StaffNav variant="bar" />
+    </div>
+  )
+}

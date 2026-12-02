@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "Se încarcă…",
+    "retry": "Încearcă din nou",
+    "refresh": "Reîmprospătează",
+    "confirmAgain": "Atinge din nou pentru a confirma",
+    "checkingSession": "Se verifică sesiunea…"
+  },
+  "layout": {
+    "skip": "Sari la conținut",
+    "nav": "Navigare personal",
+    "backToSite": "Pagina publică"
+  },
+  "account": {
+    "signOut": "Deconectare (toate dispozitivele)"
+  },
+  "nav": {
+    "appointments": "Programări",
+    "new": "Nouă",
+    "schedule": "Pauze",
+    "offers": "Prețuri",
+    "admin": "Admin"
+  },
+  "status": {
+    "pending": "În așteptare",
+    "confirmed": "Confirmată",
+    "completed": "Finalizată",
+    "cancelled": "Anulată",
+    "no_show": "Nu s-a prezentat"
+  },
+  "login": {
+    "title": "Autentificare personal",
+    "username": "Utilizator",
+    "password": "Parolă",
+    "submit": "Autentifică-te",
+    "submitting": "Se verifică…",
+    "wrong": "Utilizator sau parolă greșită",
+    "tooMany": "Prea multe încercări, încearcă din nou peste 15 minute",
+    "reasons": {
+      "ended": "Sesiunea s-a încheiat, autentifică-te din nou",
+      "expired": "Sesiunea a expirat, autentifică-te din nou",
+      "signedOut": "Te-ai deconectat de pe toate dispozitivele"
+    }
+  },
+  "errors": {
+    "network": "Nu există conexiune la server. Verifică internetul.",
+    "sessionEnded": "Sesiunea s-a încheiat, autentifică-te din nou",
+    "forbidden": "Nu ai voie să faci asta.",
+    "notFound": "Nu am găsit elementul. Poate a fost șters.",
+    "conflict": "Între timp s-a schimbat ceva. Am reîncărcat datele, încearcă din nou.",
+    "invalid": "Verifică câmpurile completate.",
+    "tooMany": "Prea multe cereri, încearcă mai târziu.",
+    "generic": "Ceva nu a mers. Încearcă din nou."
+  },
+  "admin": {
+    "only": {
+      "title": "Doar pentru administratori",
+      "text": "Această pagină este disponibilă doar conturilor de administrator."
+    }
+  },
+  "notFound": {
+    "title": "Pagina nu există",
+    "back": "Înapoi la programări"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "common": {
+    "loading": "Betöltés…",
+    "retry": "Újrapróbálás",
+    "refresh": "Frissítés",
+    "confirmAgain": "Érintsd meg újra a megerősítéshez",
+    "checkingSession": "Munkamenet ellenőrzése…"
+  },
+  "layout": {
+    "skip": "Ugrás a tartalomra",
+    "nav": "Személyzeti menü",
+    "backToSite": "Nyilvános oldal"
+  },
+  "account": {
+    "signOut": "Kijelentkezés (minden eszközről)"
+  },
+  "nav": {
+    "appointments": "Foglalások",
+    "new": "Új",
+    "schedule": "Szünetek",
+    "offers": "Árak",
+    "admin": "Admin"
+  },
+  "status": {
+    "pending": "Függőben",
+    "confirmed": "Megerősítve",
+    "completed": "Teljesítve",
+    "cancelled": "Lemondva",
+    "no_show": "Nem jelent meg"
+  },
+  "login": {
+    "title": "Személyzeti belépés",
+    "username": "Felhasználónév",
+    "password": "Jelszó",
+    "submit": "Belépés",
+    "submitting": "Ellenőrzés…",
+    "wrong": "Hibás felhasználónév vagy jelszó",
+    "tooMany": "Túl sok próbálkozás, próbáld újra 15 perc múlva",
+    "reasons": {
+      "ended": "A munkamenet véget ért, jelentkezz be újra",
+      "expired": "A munkamenet lejárt, jelentkezz be újra",
+      "signedOut": "Kijelentkeztél minden eszközről"
+    }
+  },
+  "errors": {
+    "network": "Nincs kapcsolat a szerverrel. Ellenőrizd az internetet.",
+    "sessionEnded": "A munkamenet véget ért, jelentkezz be újra",
+    "forbidden": "Ehhez nincs jogosultságod.",
+    "notFound": "Az elem nem található, lehet, hogy törölték.",
+    "conflict": "Közben változott valami. Újratöltöttem az adatokat, próbáld újra.",
+    "invalid": "Ellenőrizd a kitöltött mezőket.",
+    "tooMany": "Túl sok kérés, próbáld később.",
+    "generic": "Valami nem sikerült. Próbáld újra."
+  },
+  "admin": {
+    "only": {
+      "title": "Csak adminisztrátoroknak",
+      "text": "Ez az oldal csak adminisztrátori fiókoknak érhető el."
+    }
+  },
+  "notFound": {
+    "title": "Az oldal nem található",
+    "back": "Vissza a foglalásokhoz"
+  }
+}
