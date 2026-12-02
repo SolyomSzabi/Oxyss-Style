@@ -191,6 +191,15 @@
         "past": "That time has already passed",
         "break": "There is a break at that time",
         "blocked": "Not bookable on this day"
+      },
+      "form": {
+        "open": "Move this booking",
+        "date": "Date",
+        "time": "Time",
+        "timePick": "Pick a time",
+        "barber": "Barber",
+        "closedDay": "The shop is closed on that day.",
+        "submit": "Move"
       }
     }
   },

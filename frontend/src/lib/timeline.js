@@ -56,6 +56,20 @@ export function dayRange(isoDate, appointments = []) {
   return { start: Math.floor(start / HOUR) * HOUR, end: Math.ceil(end / HOUR) * HOUR, hours }
 }
 
+/**
+ * The start times ('HH:MM', every 5 minutes) staff may pick on `date` for a booking of
+ * `duration` minutes: from opening as late as it still ends within the closing time, or the
+ * end of the after-hours window when `afterHours`. Empty on a closed day.
+ */
+export function startTimes(date, duration, afterHours) {
+  const hours = dayHours(date)
+  if (!hours) return []
+  const last = (afterHours ? hours.afterEnd : hours.close) - duration
+  const times = []
+  for (let minute = hours.open; minute <= last; minute += SNAP_MIN) times.push(toTime(minute))
+  return times
+}
+
 /** Pixels from the top of the grid to `minute`. */
 export function minuteToPx(minute, rangeStart) {
   return (minute - rangeStart) * PX_PER_MIN

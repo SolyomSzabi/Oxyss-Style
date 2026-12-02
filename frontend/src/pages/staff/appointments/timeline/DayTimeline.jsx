@@ -5,6 +5,7 @@ import ErrorState from '../../../../components/staff/ErrorState.jsx'
 import Notice from '../../../../components/staff/Notice.jsx'
 import { shopNowTime, shopToday } from '../../../../lib/dates.js'
 import { localized } from '../../../../lib/format.js'
+import { postMove } from '../../../../lib/moveRequest.js'
 import { canDrag, canDrop, dropTargets } from '../../../../lib/moveRules.js'
 import { useAuth } from '../../../../lib/staffAuth.jsx'
 import { errorKey } from '../../../../lib/staffErrors.js'
@@ -15,6 +16,7 @@ import { useStaffQuery } from '../../../../lib/useStaffQuery.js'
 import AppointmentActions from '../AppointmentActions.jsx'
 import AppointmentSheet from './AppointmentSheet.jsx'
 import MoveConfirmBar from './MoveConfirmBar.jsx'
+import MoveForm from './MoveForm.jsx'
 import TimelineGrid from './TimelineGrid.jsx'
 import { useNow } from './useNow.js'
 import { useTimelineDrag } from './useTimelineDrag.js'
@@ -22,6 +24,12 @@ import { useTimelineDrag } from './useTimelineDrag.js'
 const POLL_MS = 60_000
 // A failed save keeps the bar open for a retry only when nothing says the data is outdated.
 const STALE_STATUSES = [403, 404, 409]
+
+/** Whether the booking's service has an after-hours price (falls back to how it was booked). */
+function afterHoursAllowed(appointment, services) {
+  const service = services?.find((s) => s.id === appointment.service_id)
+  return service ? service.after_hours_price != null : appointment.after_hours
+}
 
 /**
  * The staff day view: one column per barber on a time grid. Loads the day's bookings,
@@ -142,6 +150,15 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
     if (!dragging) setSelectedId(id)
   }
 
+  /** The server's answer to a move: put it in place (or off this day), and say so. */
+  function applyMoved(updated) {
+    setData((list) =>
+      updated.date === date ? list.map((x) => (x.id === updated.id ? updated : x)) : list.filter((x) => x.id !== updated.id),
+    )
+    setMessage({ tone: 'success', key: updated.customer_email ? 'appointments.move.doneEmail' : 'appointments.move.done' })
+    setSelectedId(null)
+  }
+
   function cancelMove() {
     drag.cancel()
     setSaveError(null)
@@ -152,15 +169,12 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
     setSaving(true)
     setSaveError(null)
     try {
-      const updated = await request(`/staff/appointments/${encodeURIComponent(appointment.id)}/move`, {
-        method: 'POST',
-        body: {
-          target: { barber_id: target.barberId, date: target.date, time: toTime(target.minute) },
-          expected: { barber_id: appointment.barber_id, date: appointment.date, time: appointment.time },
-        },
+      const updated = await postMove(request, appointment, {
+        barberId: target.barberId,
+        date: target.date,
+        time: toTime(target.minute),
       })
-      setData((list) => list.map((x) => (x.id === updated.id ? updated : x)))
-      setMessage({ tone: 'success', key: updated.customer_email ? 'appointments.move.doneEmail' : 'appointments.move.done' })
+      applyMoved(updated)
       drag.cancel()
     } catch (error) {
       if (STALE_STATUSES.includes(error.status)) {
@@ -228,11 +242,21 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           appointment={selected}
           onClose={() => setSelectedId(null)}
           actions={
-            <AppointmentActions
-              appointment={selected}
-              onChanged={(updated) => setData((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
-              onStale={reloadAppointments}
-            />
+            <>
+              <AppointmentActions
+                appointment={selected}
+                onChanged={(updated) => setData((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
+                onStale={reloadAppointments}
+              />
+              <MoveForm
+                appointment={selected}
+                barbers={barbers}
+                offers={offers}
+                afterHours={afterHoursAllowed(selected, services.data)}
+                onMoved={applyMoved}
+                onStale={reloadAppointments}
+              />
+            </>
           }
         />
       )}

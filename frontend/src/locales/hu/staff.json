@@ -191,6 +191,15 @@
         "past": "Ez az idő már elmúlt",
         "break": "Ekkor szünet van",
         "blocked": "Ezen a napon nem foglalható"
+      },
+      "form": {
+        "open": "Foglalás áthelyezése",
+        "date": "Dátum",
+        "time": "Időpont",
+        "timePick": "Válassz időpontot",
+        "barber": "Fodrász",
+        "closedDay": "A szalon azon a napon zárva van.",
+        "submit": "Áthelyezés"
       }
     }
   },

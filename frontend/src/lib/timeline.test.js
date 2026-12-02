@@ -9,6 +9,7 @@ import {
   PX_PER_MIN,
   pxToMinute,
   snap,
+  startTimes,
   toMinutes,
   toTime,
 } from './timeline.js'
@@ -138,5 +139,25 @@ describe('columnZones', () => {
     const zones = columnZones({ date: MONDAY, barberId: 'amy', range, blocks: [block] })
     expect(zones).toContainEqual({ kind: 'block', start: range.start, end: range.end, scope: 'barber', reason: 'Vacation' })
     expect(columnZones({ date: MONDAY, barberId: 'bob', range, blocks: [block] }).some((z) => z.kind === 'block')).toBe(false)
+  })
+})
+
+describe('startTimes', () => {
+  it('lists every 5 minutes from opening to the last start that still fits', () => {
+    const times = startTimes(MONDAY, 30, false)
+    expect(times[0]).toBe('09:00')
+    expect(times[1]).toBe('09:05')
+    expect(times.at(-1)).toBe('18:30')
+    expect(times).toHaveLength(115)
+  })
+
+  it('goes on into the after-hours window when the service has an after-hours price', () => {
+    expect(startTimes(MONDAY, 30, true).at(-1)).toBe('20:30')
+    expect(startTimes(SATURDAY, 60, true).at(-1)).toBe('14:00')
+    expect(startTimes(SATURDAY, 60, false).at(-1)).toBe('12:00')
+  })
+
+  it('is empty on a closed day', () => {
+    expect(startTimes(SUNDAY, 30, true)).toEqual([])
   })
 })

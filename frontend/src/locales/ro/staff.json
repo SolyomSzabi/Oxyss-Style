@@ -191,6 +191,15 @@
         "past": "Ora a trecut deja",
         "break": "La această oră este o pauză",
         "blocked": "Nu se poate rezerva în această zi"
+      },
+      "form": {
+        "open": "Mută programarea",
+        "date": "Data",
+        "time": "Ora",
+        "timePick": "Alege ora",
+        "barber": "Frizer",
+        "closedDay": "Salonul este închis în acea zi.",
+        "submit": "Mută"
       }
     }
   },
