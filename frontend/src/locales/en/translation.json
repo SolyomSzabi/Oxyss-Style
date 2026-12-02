@@ -402,5 +402,8 @@
     "opensToday": "Closed now, opens today at {{time}}",
     "opensTomorrow": "Closed now, opens tomorrow at {{time}}",
     "opensOn": "Closed now, opens {{day}} at {{time}}"
+  },
+  "legal": {
+    "romanianOnly": "This document is available in Romanian only; the Romanian version is the official one."
   }
 }

@@ -404,5 +404,8 @@
     "opensToday": "Închis acum, deschidem azi la {{time}}",
     "opensTomorrow": "Închis acum, deschidem mâine la {{time}}",
     "opensOn": "Închis acum, deschidem {{day}} la {{time}}"
+  },
+  "legal": {
+    "romanianOnly": ""
   }
 }

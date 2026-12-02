@@ -402,5 +402,8 @@
     "opensToday": "Most zárva, ma {{time}}-kor nyitunk",
     "opensTomorrow": "Most zárva, holnap {{time}}-kor nyitunk",
     "opensOn": "Most zárva, {{day}} {{time}}-kor nyitunk"
+  },
+  "legal": {
+    "romanianOnly": "Ez a dokumentum csak románul érhető el; a román változat a hivatalos."
   }
 }
