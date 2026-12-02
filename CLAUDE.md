@@ -56,5 +56,5 @@ npm run lint && npm test && npm run build
 
 ## Git
 
-- Conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`.
+- Conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `ci:`.
 - Small, focused commits with clear messages. Run the checks above before committing.

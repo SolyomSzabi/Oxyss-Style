@@ -21,7 +21,8 @@ dependencies = [
 dev = [
     "pytest>=9.0",
     "pytest-asyncio>=1.0",
-    "ruff>=0.17",
+    # Exact version: a new ruff release must not turn CI red without a code change.
+    "ruff==0.17.6",
 ]
 
 [build-system]
