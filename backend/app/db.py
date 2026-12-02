@@ -3,6 +3,7 @@ from pymongo import ASCENDING, AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
+from app.services import login_attempts
 
 
 def create_client(settings: Settings) -> AsyncMongoClient:
@@ -28,6 +29,18 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
     # Booking locks are released explicitly; the TTL only cleans up crashed holders.
     await db.booking_locks.create_index("expires_at", expireAfterSeconds=0, name="locks_ttl")
     await db.barber_accounts.create_index("username", unique=True, name="uniq_username")
+    # Every barber has at most one login account.
+    await db.barber_accounts.create_index("barber_id", unique=True, name="uniq_account_barber")
+    # Failed login attempts (see services/login_attempts.py); documents expire with the window.
+    await db.login_failures.create_index(
+        "at",
+        expireAfterSeconds=int(login_attempts.FAILURE_WINDOW.total_seconds()),
+        name="login_failures_ttl",
+    )
+    await db.login_failures.create_index(
+        [("username", ASCENDING), ("ip", ASCENDING), ("at", ASCENDING)],
+        name="login_failures_by_user_ip",
+    )
     await db.barbers.create_index(
         [("active", ASCENDING), ("sort_order", ASCENDING), ("name", ASCENDING)],
         name="barbers_listing",

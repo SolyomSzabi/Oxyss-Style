@@ -28,7 +28,7 @@ from app.models.appointments import (
 from app.models.availability import BlockCreate, BreakCreate
 from app.models.barbers import BarberCreate
 from app.models.services import OfferSet, ServiceCreate
-from app.ratelimit import client_ip
+from app.ratelimit import client_ip, login_network
 from app.routers.appointments import BOOKING_RATE_LIMIT
 from app.services import appointments as svc
 from app.services import availability as av
@@ -614,6 +614,20 @@ def test_rate_limit_key(behind_fly, header, host, key):
     request = fake_request(behind_fly=behind_fly, header=header, host=host)
 
     assert client_ip(request) == key
+
+
+@pytest.mark.parametrize(
+    ("header", "key"),
+    [
+        ("203.0.113.7", "203.0.113.7"),
+        ("2001:db8:1:2:aaaa::1", "2001:db8:1::/48"),  # one routed /48 is one login key
+        ("2001:db8:1:ffff::9", "2001:db8:1::/48"),
+    ],
+)
+def test_login_counters_group_ipv6_by_48(header, key):
+    request = fake_request(behind_fly=True, header=header, host=None)
+
+    assert login_network(request) == key
 
 
 # --- erasure on request (GDPR) ------------------------------------------------------

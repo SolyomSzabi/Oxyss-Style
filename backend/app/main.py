@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -11,7 +12,8 @@ from slowapi.errors import RateLimitExceeded
 from app.config import Settings, get_settings
 from app.db import create_client, ensure_indexes
 from app.ratelimit import limiter
-from app.routers import appointments, availability, barbers, health, services
+from app.routers import appointments, auth, availability, barbers, health, services
+from app.services import accounts
 from app.services.notifications import Mailer, NullMailer, SmtpMailer
 
 
@@ -28,6 +30,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await asyncio.to_thread(accounts.warm_up)  # first login must not pay for it
         if not connect_db:
             yield
             return
@@ -46,6 +49,15 @@ def create_app(
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     app.add_exception_handler(RequestValidationError, _validation_error_handler)
 
+    @app.middleware("http")
+    async def no_store_for_private_paths(request: Request, call_next):
+        """Staff and auth responses hold personal data or tokens: never cache them, whatever
+        the status (403, 404, 409, 204, 429 included)."""
+        response = await call_next(request)
+        if request.url.path.startswith(("/api/staff", "/api/auth")):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -59,4 +71,5 @@ def create_app(
     app.include_router(services.router, prefix="/api")
     app.include_router(availability.router, prefix="/api")
     app.include_router(appointments.router, prefix="/api")
+    app.include_router(auth.router, prefix="/api")
     return app

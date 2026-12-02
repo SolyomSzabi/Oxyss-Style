@@ -11,6 +11,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.config import Settings
 from app.db import ensure_indexes, get_db
 from app.main import create_app
+from tests.staff_support import Staff
 
 
 @pytest.fixture
@@ -59,3 +60,12 @@ def reset_rate_limiter() -> None:
     from app.ratelimit import limiter
 
     limiter.reset()
+
+
+@pytest.fixture
+async def staff(settings: Settings, mongo_db: AsyncDatabase) -> AsyncIterator[Staff]:
+    from tests.staff_support import make_staff
+
+    s = await make_staff(settings, mongo_db)
+    async with s.client:
+        yield s

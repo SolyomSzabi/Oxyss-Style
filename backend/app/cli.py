@@ -1,12 +1,14 @@
 """Admin CLI. Usage: python -m app.cli <group> <command> ...
 
-Groups: barbers, services, offers, breaks, blocks, appointments.
+Groups: barbers, services, offers, breaks, blocks, appointments, accounts.
 
-There are no public write endpoints yet; this is how the shop's data is managed.
+Login accounts exist only here: they are never created or changed over HTTP. Staff
+endpoints (/api/staff/...) cover day-to-day work; this CLI stays for setup and admin.
 """
 
 import argparse
 import asyncio
+import getpass
 import sys
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
@@ -18,11 +20,12 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.config import get_settings
 from app.db import create_client, ensure_indexes
 from app.models.appointments import AppointmentUpdate, Status
+from app.models.auth import AccountCreate, check_password
 from app.models.availability import BlockCreate, BreakCreate
 from app.models.barbers import BarberAdmin, BarberCreate, BarberUpdate
 from app.models.common import from_minor
 from app.models.services import OfferSet, ServiceCategory, ServiceCreate, ServiceUpdate
-from app.services import appointments, availability, catalog
+from app.services import accounts, appointments, availability, catalog
 from app.services import barbers as barber_service
 from app.services.schedule import SHOP_TZ, day_bounds, shop_today
 
@@ -42,6 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_break_commands(groups.add_parser("breaks", help="a barber's breaks within a day"))
     _add_block_commands(groups.add_parser("blocks", help="close services between two dates"))
     _add_appointment_commands(groups.add_parser("appointments", help="view and cancel bookings"))
+    _add_account_commands(groups.add_parser("accounts", help="staff login accounts"))
     return parser
 
 
@@ -168,6 +172,48 @@ def _add_appointment_commands(group: argparse.ArgumentParser) -> None:
     erase.add_argument("--phone")
     erase.add_argument("--email")
     erase.add_argument("--dry-run", action="store_true", help="only print what would change")
+
+
+def _add_account_commands(group: argparse.ArgumentParser) -> None:
+    # No --password option on purpose: it would end up in shell history and process lists.
+    cmds = group.add_subparsers(dest="command", required=True)
+
+    create = cmds.add_parser(
+        "create", help="create a login for an existing barber", allow_abbrev=False
+    )
+    create.add_argument("username")
+    create.add_argument("--barber", dest="barber_id", required=True, help="barber id")
+    create.add_argument("--admin", action="store_true", help="may manage all barbers and services")
+    _add_password_source(create)
+
+    reset = cmds.add_parser(
+        "reset-password", help="set a new password and sign the user out", allow_abbrev=False
+    )
+    reset.add_argument("username")
+    _add_password_source(reset)
+
+    cmds.add_parser("deactivate", help="disable the login and invalidate its tokens").add_argument(
+        "username"
+    )
+    cmds.add_parser("activate").add_argument("username")
+    cmds.add_parser("list")
+
+
+def _add_password_source(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--password-stdin",
+        action="store_true",
+        help="read the password from one line of standard input instead of asking",
+    )
+
+
+def _read_password(args: argparse.Namespace) -> str:
+    if args.password_stdin:
+        return sys.stdin.readline().rstrip("\r\n")
+    password = getpass.getpass("Password: ")
+    if password != getpass.getpass("Repeat password: "):
+        raise CliError("passwords do not match")
+    return password
 
 
 def _localized(args: argparse.Namespace, field: str) -> dict[str, str] | None:
@@ -375,6 +421,35 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
     return "\n".join(lines)
 
 
+async def _accounts(db: AsyncDatabase, args: argparse.Namespace) -> str:
+    if args.command == "create":
+        password = _read_password(args)
+        try:  # before building the model, so the typed password can never be echoed
+            check_password(password)
+        except ValueError as exc:
+            raise CliError(str(exc)) from exc
+        data = AccountCreate(
+            username=args.username,
+            barber_id=args.barber_id,
+            is_admin=args.admin,
+            password=password,
+        )
+        doc = await accounts.create_account(db, data)
+        return f"created {doc['username']} for {doc['barber_id']}"
+    username = args.username.strip().lower() if hasattr(args, "username") else ""
+    if args.command == "reset-password":
+        await accounts.reset_password(db, username, _read_password(args))
+        return f"password of {username} changed; existing sessions are signed out"
+    if args.command in ("deactivate", "activate"):
+        await accounts.set_active(db, username, args.command == "activate")
+        return f"{args.command}d {username}"
+    return "\n".join(
+        f"{d['username']}\t{d['barber_id']}\t{'admin' if d['is_admin'] else 'barber'}"
+        f"\t{_state(d['active'])}"
+        for d in await accounts.list_accounts(db)
+    )
+
+
 def _state(active: bool) -> str:
     return "active" if active else "inactive"
 
@@ -386,6 +461,7 @@ _HANDLERS = {
     "breaks": _breaks,
     "blocks": _blocks,
     "appointments": _appointments,
+    "accounts": _accounts,
 }
 
 
@@ -396,15 +472,24 @@ async def run(args: argparse.Namespace) -> int:
     try:
         await ensure_indexes(db)
         output = await _HANDLERS[args.group](db, args)
+    except ValidationError as exc:
+        # Never print exc itself: it quotes the submitted values.
+        problems = exc.errors(include_input=False, include_url=False, include_context=False)
+        text = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in problems)
+        print(f"error: {text}", file=sys.stderr)
+        return 1
     except (
         CliError,
-        ValidationError,
         barber_service.BarberAlreadyExistsError,
         catalog.ServiceAlreadyExistsError,
         catalog.UnknownBarberOrServiceError,
         availability.OfferNotFoundError,
         appointments.AppointmentNotFoundError,
         appointments.InvalidTransitionError,
+        accounts.AccountAlreadyExistsError,
+        accounts.AccountNotFoundError,
+        accounts.UnknownBarberError,
+        accounts.InvalidPasswordError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

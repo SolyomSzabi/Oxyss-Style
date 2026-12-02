@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     mongo_url: SecretStr
     db_name: str
     jwt_secret: SecretStr = Field(min_length=32)
-    jwt_expire_minutes: int = Field(default=480, gt=0, le=24 * 60)
+    jwt_expire_minutes: int = Field(default=15 * 60, gt=0, le=24 * 60)
     cors_origins: Annotated[list[str], NoDecode]
 
     email_host: str = "smtp.gmail.com"
