@@ -12,15 +12,16 @@ from pymongo.errors import DuplicateKeyError
 
 from app.models.appointments import (
     AppointmentCreate,
+    AppointmentMove,
     AppointmentUpdate,
     BarberBookingCreate,
     Source,
     Status,
     normalize_phone,
 )
-from app.services import availability, barbers
+from app.services import availability, barbers, catalog
 from app.services.locks import BookingBusyError, barber_day_lock
-from app.services.schedule import local
+from app.services.schedule import SHOP_TZ, local
 
 __all__ = [
     "BookingBusyError",
@@ -30,6 +31,7 @@ __all__ = [
     "create_booking",
     "erase_customer_data",
     "list_appointments",
+    "move_appointment",
     "purge_customer_data",
     "update_appointment",
 ]
@@ -195,6 +197,109 @@ async def update_appointment(
         {"$set": changes},
         return_document=ReturnDocument.AFTER,
     )
+    if updated is None:
+        raise InvalidTransitionError("appointment was changed concurrently")
+    return updated
+
+
+def _local_start(doc: dict[str, Any]) -> datetime:
+    start = doc["start"]
+    return (start.replace(tzinfo=UTC) if start.tzinfo is None else start).astimezone(SHOP_TZ)
+
+
+async def move_appointment(
+    db: AsyncDatabase,
+    appointment_id: str,
+    data: AppointmentMove,
+    now: datetime,
+    *,
+    acting_barber_id: str | None,
+    moved_by: str,
+) -> dict[str, Any]:
+    """Move an upcoming appointment to another time and/or barber (staff drag-and-drop).
+
+    A barber (acting_barber_id set) may only move their own appointment within their own
+    column; None means an admin or the CLI, who may also move it to a colleague who offers
+    the service. Duration and price stay as booked. `moved_by` is the account id, kept for
+    the audit trail. Raises AppointmentNotFoundError, NotAllowedError (403),
+    InvalidTransitionError (409, e.g. stale `expected`), availability.OfferNotFoundError
+    (404), SlotUnavailableError and BookingBusyError (409).
+    """
+    try:
+        oid = ObjectId(appointment_id)
+    except (InvalidId, TypeError) as exc:
+        raise AppointmentNotFoundError(appointment_id) from exc
+    doc = await db.appointments.find_one({"_id": oid})
+    if doc is None:
+        raise AppointmentNotFoundError(appointment_id)
+    target, expected = data.target, data.expected
+    if acting_barber_id is not None and (
+        doc["barber_id"] != acting_barber_id or target.barber_id != acting_barber_id
+    ):
+        raise NotAllowedError(appointment_id)
+
+    current = _local_start(doc)
+    if (
+        doc["barber_id"] != expected.barber_id
+        or current.date() != expected.date
+        or current.strftime("%H:%M") != expected.time
+    ):
+        raise InvalidTransitionError("appointment is no longer where you saw it")
+    if doc["status"] not in (Status.PENDING.value, Status.CONFIRMED.value):
+        raise InvalidTransitionError(f"cannot move a {doc['status']} appointment")
+    if doc["start"] <= now:
+        raise InvalidTransitionError("appointment has already started")
+
+    if await barbers.get_barber(db, target.barber_id) is None:
+        raise availability.OfferNotFoundError(target.barber_id)
+    if target.barber_id != doc["barber_id"] and not await db.barber_services.find_one(
+        {"barber_id": target.barber_id, "service_id": doc["service_id"]}
+    ):
+        raise availability.OfferNotFoundError(f"{target.barber_id} does not offer the service")
+
+    hour, minute = (int(part) for part in target.time.split(":"))
+    start = local(target.date, time(hour, minute))
+    async with barber_day_lock(db, target.barber_id, target.date):
+        service = await catalog.get_service(db, doc["service_id"], active_only=False)
+        if service is None:
+            raise availability.OfferNotFoundError(doc["service_id"])
+        slot = await availability.find_staff_slot(
+            db, target.barber_id, service, start, doc["duration_minutes"], now, exclude_id=oid
+        )
+        if slot is None:
+            raise SlotUnavailableError(f"{target.barber_id} {start.isoformat()}")
+        target_barber = await barbers.get_barber(db, target.barber_id)
+        if target_barber is None:  # deactivated while we were checking
+            raise availability.OfferNotFoundError(target.barber_id)
+        start_utc = start.astimezone(UTC)
+        changes = {
+            "barber_id": target.barber_id,
+            "barber_name": target_barber["name"],
+            "start": start_utc,
+            "end": start_utc + timedelta(minutes=doc["duration_minutes"]),
+            "after_hours": slot.after_hours,
+            "updated_at": now,
+            "moved_by": moved_by,
+            "moved_at": now,
+            "moved_from": {"barber_id": doc["barber_id"], "start": doc["start"]},
+        }
+        # Compare-and-set on what we validated against: of two moves of the same
+        # appointment only one applies, and a shortening or status change that raced us
+        # makes this one fail.
+        try:
+            updated = await db.appointments.find_one_and_update(
+                {
+                    "_id": oid,
+                    "status": doc["status"],
+                    "barber_id": doc["barber_id"],
+                    "start": doc["start"],
+                    "duration_minutes": doc["duration_minutes"],
+                },
+                {"$set": changes},
+                return_document=ReturnDocument.AFTER,
+            )
+        except DuplicateKeyError as exc:
+            raise SlotUnavailableError(f"{target.barber_id} {start.isoformat()}") from exc
     if updated is None:
         raise InvalidTransitionError("appointment was changed concurrently")
     return updated

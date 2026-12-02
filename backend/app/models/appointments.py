@@ -4,7 +4,14 @@ from datetime import UTC, date, datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Any, Self
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    EmailStr,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from app.models.common import Slug, StrictModel, from_minor
 from app.services.schedule import SHOP_TZ
@@ -61,6 +68,14 @@ def normalize_phone(value: str) -> str:
     return phone
 
 
+def _check_near_date(value: date) -> date:
+    # The booking horizon is checked later (409); this only rejects absurd dates.
+    today = datetime.now(SHOP_TZ).date()
+    if abs(value - today) > MAX_BOOKING_DATE_DISTANCE:
+        raise ValueError("date is too far from today")
+    return value
+
+
 class _BookingFields(StrictModel):
     barber_id: Slug
     service_id: Slug
@@ -74,11 +89,7 @@ class _BookingFields(StrictModel):
     @field_validator("date")
     @classmethod
     def _near_date(cls, value: date) -> date:
-        # The booking horizon is checked later (409); this only rejects absurd dates.
-        today = datetime.now(SHOP_TZ).date()
-        if abs(value - today) > MAX_BOOKING_DATE_DISTANCE:
-            raise ValueError("date is too far from today")
-        return value
+        return _check_near_date(value)
 
     @field_validator("customer_name")
     @classmethod
@@ -125,6 +136,34 @@ class BarberBookingCreate(_BookingFields):
 class AppointmentUpdate(StrictModel):
     status: Status | None = None
     duration_minutes: int | None = Field(default=None, ge=MIN_DURATION, multiple_of=DURATION_STEP)
+
+
+class Position(StrictModel):
+    """A place in the calendar: one barber's column at a local date and time."""
+
+    barber_id: Slug
+    date: date
+    # Staff plan on a 5-minute grid.
+    time: Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5][05]$")]
+
+    @field_validator("date")
+    @classmethod
+    def _near_date(cls, value: date) -> date:
+        return _check_near_date(value)
+
+
+class AppointmentMove(StrictModel):
+    """Move an appointment. `expected` is where the client believes it is now, so a move
+    made from a stale screen is refused instead of silently overwriting a colleague's."""
+
+    target: Position
+    expected: Position
+
+    @model_validator(mode="after")
+    def _must_move(self) -> Self:
+        if self.target == self.expected:
+            raise ValueError("target is the same as the current position")
+        return self
 
 
 def _local(value: datetime) -> datetime:
@@ -177,6 +216,7 @@ class AppointmentBarber(AppointmentPublic):
     note: str | None
     source: Source
     created_at: datetime
+    moved_at: datetime | None = None  # set when staff moved the appointment
 
     @classmethod
     def from_doc(cls, doc: dict[str, Any]) -> Self:
@@ -189,4 +229,5 @@ class AppointmentBarber(AppointmentPublic):
             note=doc.get("note"),
             source=doc["source"],
             created_at=doc["created_at"],
+            moved_at=doc.get("moved_at"),
         )

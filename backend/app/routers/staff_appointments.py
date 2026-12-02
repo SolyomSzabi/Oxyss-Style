@@ -9,6 +9,7 @@ from app.db import get_db
 from app.deps import CurrentAccount, current_account
 from app.models.appointments import (
     AppointmentBarber,
+    AppointmentMove,
     AppointmentUpdate,
     BarberBookingCreate,
     Source,
@@ -28,6 +29,7 @@ router = APIRouter(prefix="/staff", tags=["staff"], dependencies=[Depends(curren
 MAX_RANGE_DAYS = 62
 # Per logged-in account, so one compromised or buggy login cannot fill the calendar.
 MANUAL_BOOKING_RATE_LIMIT = "30/hour"
+MOVE_RATE_LIMIT = "60/hour"  # per account; a busy day of drag and drop stays well below
 
 Db = Annotated[AsyncDatabase, Depends(get_db)]
 
@@ -101,4 +103,37 @@ async def create_appointment(
 
     settings: Settings = request.app.state.settings
     background.add_task(send_booking_confirmation, mailer, doc, settings)  # no-op without email
+    return AppointmentBarber.from_doc(doc)
+
+
+@router.post("/appointments/{appointment_id}/move", response_model=AppointmentBarber)
+@limiter.limit(MOVE_RATE_LIMIT, key_func=_account_key)
+async def move_appointment(
+    request: Request,
+    appointment_id: Annotated[str, Path(max_length=24)],
+    data: AppointmentMove,
+    account: CurrentAccount,
+    db: Db,
+) -> AppointmentBarber:
+    """Move an upcoming appointment (drag and drop). Barbers move their own within their
+    own column; admins may also move to a colleague who offers the service."""
+    try:
+        doc = await appointments.move_appointment(
+            db,
+            appointment_id,
+            data,
+            utcnow(),
+            acting_barber_id=account.acting_barber_id,
+            moved_by=account.id,
+        )
+    except appointments.AppointmentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Appointment not found") from exc
+    except appointments.NotAllowedError as exc:
+        raise HTTPException(status_code=403, detail="Not your appointment") from exc
+    except OfferNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Service not offered by this barber") from exc
+    except appointments.InvalidTransitionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except (appointments.SlotUnavailableError, appointments.BookingBusyError) as exc:
+        raise HTTPException(status_code=409, detail="This time slot is not available") from exc
     return AppointmentBarber.from_doc(doc)
