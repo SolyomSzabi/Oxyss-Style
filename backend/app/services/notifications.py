@@ -8,6 +8,7 @@ import aiosmtplib
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
+from app.models.appointments import Source
 from app.services import email_quota
 from app.services.clock import utcnow
 from app.services.email_templates import (
@@ -102,10 +103,16 @@ def build_change(doc: dict[str, Any], *, sender: str, shop_phone: str | None) ->
 
 
 async def _send_within_quota(
-    mailer: Mailer, db: AsyncDatabase, doc: dict[str, Any], settings: Settings, msg: EmailMessage
+    mailer: Mailer,
+    db: AsyncDatabase,
+    doc: dict[str, Any],
+    settings: Settings,
+    msg: EmailMessage,
+    *,
+    staff: bool,
 ) -> None:
     """Reserve a daily slot first; over a limit the email is dropped (logged, no retry)."""
-    blocked = await email_quota.reserve(db, settings, doc["customer_email"], utcnow())
+    blocked = await email_quota.reserve(db, settings, doc["customer_email"], utcnow(), staff=staff)
     if blocked is not None:
         logger.warning(
             "email skipped for appointment %s: %s daily limit reached", doc.get("_id"), blocked
@@ -122,7 +129,8 @@ async def send_booking_confirmation(
         if not doc.get("customer_email") or not settings.email_from:
             return
         msg = build_confirmation(doc, sender=settings.email_from, shop_phone=settings.shop_phone)
-        await _send_within_quota(mailer, db, doc, settings, msg)
+        staff = doc.get("source") == Source.BARBER.value  # a manual booking by staff
+        await _send_within_quota(mailer, db, doc, settings, msg, staff=staff)
     except Exception as exc:
         # Never log addresses or names; the exception type is enough to start debugging.
         logger.error(
@@ -141,7 +149,7 @@ async def send_booking_change(
         if not doc.get("customer_email") or doc.get("anonymized_at") or not settings.email_from:
             return
         msg = build_change(doc, sender=settings.email_from, shop_phone=settings.shop_phone)
-        await _send_within_quota(mailer, db, doc, settings, msg)
+        await _send_within_quota(mailer, db, doc, settings, msg, staff=True)
     except Exception as exc:
         logger.error(
             "booking change email failed for appointment %s (%s)",

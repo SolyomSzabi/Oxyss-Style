@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Annotated
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # Daily caps on customer emails (shop-local day), kept in MongoDB; see email_quota.py.
     email_daily_limit: int = Field(default=500, gt=0, le=10_000)
     email_per_address_daily_limit: int = Field(default=10, gt=0, le=100)
+    # Part of the daily total kept for emails staff cause (manual bookings, move notices):
+    # public booking confirmations may only use the daily limit minus this.
+    email_staff_reserve: int = Field(default=100, ge=0, le=10_000)
     # Contact details of finished appointments are erased after this many days (GDPR).
     customer_data_retention_days: int = Field(default=365, ge=30)
 
@@ -49,6 +52,19 @@ class Settings(BaseSettings):
     def split_origins(cls, value: object) -> object:
         if isinstance(value, str):
             value = [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @model_validator(mode="after")
+    def reserve_below_limit(self) -> "Settings":
+        if self.email_staff_reserve >= self.email_daily_limit:
+            raise ValueError("EMAIL_STAFF_RESERVE must be below EMAIL_DAILY_LIMIT")
+        return self
+
+    @field_validator("email_from", "email_username")
+    @classmethod
+    def reject_header_injection(cls, value: str | None) -> str | None:
+        if value is not None and any(c in value for c in '\r\n"'):
+            raise ValueError("must not contain line breaks or double quotes")
         return value
 
     @field_validator("cors_origins")
