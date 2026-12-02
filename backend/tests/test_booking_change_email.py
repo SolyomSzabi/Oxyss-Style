@@ -4,6 +4,7 @@ import logging
 from datetime import time
 
 import pytest
+from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
 from app.services.email_templates import CHANGE_SUBJECTS, SUBJECTS
@@ -89,21 +90,24 @@ def _doc(**over: object) -> dict:
     }
 
 
-async def test_nothing_is_sent_after_anonymisation_or_without_a_sender(settings: Settings):
+async def test_nothing_is_sent_after_anonymisation_or_without_a_sender(
+    settings: Settings, mongo_db: AsyncDatabase
+):
+    db = mongo_db
     mailer = FakeMailer()
     configured = settings.model_copy(update={"email_from": "shop@example.com"})
 
-    await send_booking_change(mailer, _doc(anonymized_at=NOW), configured)
-    await send_booking_change(mailer, _doc(customer_email=None), configured)
-    await send_booking_change(mailer, _doc(), settings.model_copy(update={"email_from": None}))
+    await send_booking_change(mailer, _doc(anonymized_at=NOW), configured, db)
+    await send_booking_change(mailer, _doc(customer_email=None), configured, db)
+    await send_booking_change(mailer, _doc(), settings.model_copy(update={"email_from": None}), db)
     assert mailer.sent == []
 
-    await send_booking_change(mailer, _doc(), configured)
+    await send_booking_change(mailer, _doc(), configured, db)
     assert len(mailer.sent) == 1
 
 
 async def test_failure_is_logged_by_id_without_the_address(
-    settings: Settings, caplog: pytest.LogCaptureFixture
+    settings: Settings, caplog: pytest.LogCaptureFixture, mongo_db: AsyncDatabase
 ):
     class Failing:
         async def send(self, msg) -> None:
@@ -112,7 +116,7 @@ async def test_failure_is_logged_by_id_without_the_address(
     configured = settings.model_copy(update={"email_from": "shop@example.com"})
 
     with caplog.at_level(logging.ERROR):
-        await send_booking_change(Failing(), _doc(), configured)  # must not raise
+        await send_booking_change(Failing(), _doc(), configured, mongo_db)  # must not raise
 
     assert "abc123" in caplog.text and "RuntimeError" in caplog.text
     assert "example.com" not in caplog.text

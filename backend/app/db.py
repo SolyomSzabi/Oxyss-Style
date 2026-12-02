@@ -72,6 +72,8 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
         [("username", ASCENDING), ("ip", ASCENDING), ("at", ASCENDING)],
         name="login_failures_by_user_ip",
     )
+    # Daily email counters (see services/email_quota.py); expired by their own timestamp.
+    await db.email_quota.create_index("expires_at", expireAfterSeconds=0, name="email_quota_ttl")
     await db.barbers.create_index(
         [("active", ASCENDING), ("sort_order", ASCENDING), ("name", ASCENDING)],
         name="barbers_listing",

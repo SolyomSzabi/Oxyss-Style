@@ -113,7 +113,7 @@ async def create_appointment(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     settings: Settings = request.app.state.settings
-    background.add_task(send_booking_confirmation, mailer, doc, settings)  # no-op without email
+    background.add_task(send_booking_confirmation, mailer, doc, settings, db)  # no-op without email
     return AppointmentBarber.from_doc(doc)
 
 
@@ -154,5 +154,5 @@ async def move_appointment(
         raise HTTPException(status_code=409, detail="This time slot is not available") from exc
 
     settings: Settings = request.app.state.settings
-    background.add_task(send_booking_change, mailer, doc, settings)  # no-op without email
+    background.add_task(send_booking_change, mailer, doc, settings, db)  # no-op without email
     return AppointmentBarber.from_doc(doc)

@@ -5,8 +5,11 @@ from email.message import EmailMessage
 from typing import Any, Protocol
 
 import aiosmtplib
+from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
+from app.services import email_quota
+from app.services.clock import utcnow
 from app.services.email_templates import (
     BODIES,
     CHANGE_BODIES,
@@ -96,15 +99,28 @@ def build_change(doc: dict[str, Any], *, sender: str, shop_phone: str | None) ->
     )
 
 
+async def _send_within_quota(
+    mailer: Mailer, db: AsyncDatabase, doc: dict[str, Any], settings: Settings, msg: EmailMessage
+) -> None:
+    """Reserve a daily slot first; over a limit the email is dropped (logged, no retry)."""
+    blocked = await email_quota.reserve(db, settings, doc["customer_email"], utcnow())
+    if blocked is not None:
+        logger.warning(
+            "email skipped for appointment %s: %s daily limit reached", doc.get("_id"), blocked
+        )
+        return
+    await mailer.send(msg)
+
+
 async def send_booking_confirmation(
-    mailer: Mailer, doc: dict[str, Any], settings: Settings
+    mailer: Mailer, doc: dict[str, Any], settings: Settings, db: AsyncDatabase
 ) -> None:
     """Background task. Never raises: a mail problem must not undo a stored booking."""
     try:
         if not doc.get("customer_email") or not settings.email_from:
             return
         msg = build_confirmation(doc, sender=settings.email_from, shop_phone=settings.shop_phone)
-        await mailer.send(msg)
+        await _send_within_quota(mailer, db, doc, settings, msg)
     except Exception as exc:
         # Never log addresses or names; the exception type is enough to start debugging.
         logger.error(
@@ -114,14 +130,16 @@ async def send_booking_confirmation(
         )
 
 
-async def send_booking_change(mailer: Mailer, doc: dict[str, Any], settings: Settings) -> None:
+async def send_booking_change(
+    mailer: Mailer, doc: dict[str, Any], settings: Settings, db: AsyncDatabase
+) -> None:
     """Background task after staff moved an appointment. Never raises. Sends nothing without
     a customer address, once the customer's data was erased, or without a sender."""
     try:
         if not doc.get("customer_email") or doc.get("anonymized_at") or not settings.email_from:
             return
         msg = build_change(doc, sender=settings.email_from, shop_phone=settings.shop_phone)
-        await mailer.send(msg)
+        await _send_within_quota(mailer, db, doc, settings, msg)
     except Exception as exc:
         logger.error(
             "booking change email failed for appointment %s (%s)",

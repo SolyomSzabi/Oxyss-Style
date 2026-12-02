@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     email_from: str | None = None
     # Shown in confirmation emails so customers can call to change a booking.
     shop_phone: str | None = None
+    # Daily caps on customer emails (shop-local day), kept in MongoDB; see email_quota.py.
+    email_daily_limit: int = Field(default=500, gt=0, le=10_000)
+    email_per_address_daily_limit: int = Field(default=10, gt=0, le=100)
     # Contact details of finished appointments are erased after this many days (GDPR).
     customer_data_retention_days: int = Field(default=365, ge=30)
 

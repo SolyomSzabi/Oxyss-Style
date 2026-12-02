@@ -45,5 +45,5 @@ async def create_appointment(
         raise HTTPException(status_code=409, detail="This time slot is not available") from exc
 
     settings: Settings = request.app.state.settings
-    background.add_task(send_booking_confirmation, mailer, doc, settings)
+    background.add_task(send_booking_confirmation, mailer, doc, settings, db)
     return AppointmentPublic.from_doc(doc)
