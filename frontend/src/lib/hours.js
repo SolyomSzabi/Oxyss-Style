@@ -4,13 +4,24 @@
 */
 export const SHOP_TIME_ZONE = 'Europe/Bucharest'
 
-const OPENING_HOURS = {
+export const OPENING_HOURS = {
   0: [9, 19],
   1: [9, 19],
   2: [9, 19],
   3: [9, 19],
   4: [9, 19],
   5: [9, 13],
+}
+
+// After closing, services with an after-hours price can still be booked (hours, shop time).
+// Must match AFTER_HOURS in backend/app/services/schedule.py.
+export const AFTER_HOURS = {
+  0: [19, 21],
+  1: [19, 21],
+  2: [19, 21],
+  3: [19, 21],
+  4: [19, 21],
+  5: [13, 15],
 }
 
 const WEEKDAY_INDEX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
