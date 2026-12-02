@@ -118,7 +118,19 @@
     "duration": "Durată",
     "startingFrom": "Începând de la",
     "bookNow": "Programează-te Acum",
-    "durationMinutes": "{{minutes}} minute"
+    "durationMinutes": "{{minutes}} minute",
+    "page": {
+      "title": "Servicii și prețuri",
+      "intro": "Prețurile de mai jos sunt cele de bază. Unii frizeri au prețuri sau durate proprii; la programare vezi exact cât costă la frizerul ales.",
+      "error": "Serviciile nu s-au putut încărca. Reîncarcă pagina sau sună-ne:",
+      "categories": {
+        "men": "Bărbați",
+        "women": "Femei",
+        "children": "Copii"
+      },
+      "noteTitle": "Prețul exact",
+      "note": "Alegi frizerul la programare și vezi prețul și durata lui înainte să confirmi. Plătești la salon."
+    }
   },
   "about": {
     "title": "Despre Oxy's Barbershop",
@@ -163,6 +175,19 @@
       "subtitle": "Alătură-te clienților noștri mulțumiți și experimentează diferența Oxy'ss. Programează-te și lasă-ne să creăm următorul tău look semnătură.",
       "bookButton": "Programează-te",
       "servicesButton": "Vezi Serviciile"
+    },
+    "page": {
+      "title": "Galerie",
+      "intro": "Tunsori făcute la noi și câteva colțuri din salon.",
+      "enlarge": "Mărește: {{what}}"
+    },
+    "photos": {
+      "lowFade": "Fade scurt cu barbă aranjată",
+      "curlyTaper": "Păr creț cu taper jos",
+      "interior": "Salonul, cu luminile din tavan",
+      "textured": "Tunsoare texturată cu fade mediu și barbă",
+      "longBeard": "Tunsoare scurtă cu barbă lungă",
+      "bike": "Bicicleta din salon"
     }
   },
   "contact": {
@@ -200,6 +225,17 @@
     },
     "map": {
       "title": "Găsește-ne"
+    },
+    "page": {
+      "title": "Contact",
+      "intro": "Ne găsești în Crasna, pe strada Ratinului. Programările se fac cel mai repede online.",
+      "visit": "Adresa",
+      "directions": "Deschide în Google Maps",
+      "call": "Telefon și email",
+      "callText": "Pentru a modifica sau anula o programare, sună-ne.",
+      "mapTitle": "Oxyss pe hartă",
+      "mapConsent": "Harta se încarcă de la Google, care poate seta cookie-uri. O afișăm doar dacă ești de acord.",
+      "showMap": "Arată harta"
     }
   },
   "booking": {

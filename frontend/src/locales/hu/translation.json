@@ -118,7 +118,19 @@
     "duration": "Időtartam",
     "startingFrom": "Már",
     "bookNow": "Foglalj Most",
-    "durationMinutes": "{{minutes}} perc"
+    "durationMinutes": "{{minutes}} perc",
+    "page": {
+      "title": "Szolgáltatások és árak",
+      "intro": "Az alábbi árak alapárak. Néhány fodrásznak saját ára vagy időtartama van; foglaláskor pontosan látod, mennyi a választott fodrásznál.",
+      "error": "A szolgáltatásokat nem sikerült betölteni. Frissítsd az oldalt, vagy hívj minket:",
+      "categories": {
+        "men": "Férfiaknak",
+        "women": "Nőknek",
+        "children": "Gyerekeknek"
+      },
+      "noteTitle": "A pontos ár",
+      "note": "Foglaláskor kiválasztod a fodrászt, és a megerősítés előtt látod az ő árát és időtartamát. Fizetni a szalonban kell."
+    }
   },
   "about": {
     "title": "Az Oxy's Fodrászatról",
@@ -163,6 +175,19 @@
       "subtitle": "Csatlakozz elégedett ügyfeleinkhez és tapasztald meg az Oxy'ss különbséget. Foglalj időpontot és hagyd, hogy megalkossuk következő jellegzetes megjelenésedet.",
       "bookButton": "Időpont Foglalása",
       "servicesButton": "Szolgáltatások Megtekintése"
+    },
+    "page": {
+      "title": "Galéria",
+      "intro": "Nálunk készült frizurák és néhány sarok a szalonból.",
+      "enlarge": "Nagyítás: {{what}}"
+    },
+    "photos": {
+      "lowFade": "Rövid fade, igazított szakállal",
+      "curlyTaper": "Göndör felső, alacsony taperrel",
+      "interior": "A szalon a mennyezeti fényekkel",
+      "textured": "Texturált vágás közepes fade-del és szakállal",
+      "longBeard": "Rövid vágás hosszú szakállal",
+      "bike": "A szalon kerékpárja"
     }
   },
   "contact": {
@@ -200,6 +225,17 @@
     },
     "map": {
       "title": "Találj Meg Minket"
+    },
+    "page": {
+      "title": "Kapcsolat",
+      "intro": "Krasznán, a Ratinului utcában találsz minket. Időpontot a leggyorsabban online foglalhatsz.",
+      "visit": "Cím",
+      "directions": "Megnyitás a Google Térképen",
+      "call": "Telefon és email",
+      "callText": "Foglalás módosításához vagy lemondásához hívj minket.",
+      "mapTitle": "Az Oxyss a térképen",
+      "mapConsent": "A térkép a Google-tól töltődik be, amely sütiket állíthat be. Csak a hozzájárulásoddal jelenítjük meg.",
+      "showMap": "Térkép megjelenítése"
     }
   },
   "booking": {

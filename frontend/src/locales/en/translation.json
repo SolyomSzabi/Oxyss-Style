@@ -118,7 +118,19 @@
     "duration": "Duration",
     "startingFrom": "Starting from",
     "bookNow": "Book Now",
-    "durationMinutes": "{{minutes}} minutes"
+    "durationMinutes": "{{minutes}} minutes",
+    "page": {
+      "title": "Services and prices",
+      "intro": "The prices below are base prices. Some barbers set their own price or duration; when you book you see exactly what your barber charges.",
+      "error": "Services could not be loaded. Reload the page or call us:",
+      "categories": {
+        "men": "Men",
+        "women": "Women",
+        "children": "Children"
+      },
+      "noteTitle": "The exact price",
+      "note": "You choose your barber when booking and see their price and duration before you confirm. You pay at the shop."
+    }
   },
   "about": {
     "title": "About Oxy's Barbershop",
@@ -163,6 +175,19 @@
       "subtitle": "Join our satisfied customers and experience the Oxy'ss difference. Book your appointment and let us create your next signature look.",
       "bookButton": "Book Appointment",
       "servicesButton": "View Services"
+    },
+    "page": {
+      "title": "Gallery",
+      "intro": "Cuts done here, and a few corners of the shop.",
+      "enlarge": "Enlarge: {{what}}"
+    },
+    "photos": {
+      "lowFade": "Low fade with a trimmed beard",
+      "curlyTaper": "Curly top with a low taper",
+      "interior": "The shop under its ceiling lights",
+      "textured": "Textured crop with a mid fade and beard",
+      "longBeard": "Short cut with a long beard",
+      "bike": "The bike on display in the shop"
     }
   },
   "contact": {
@@ -200,6 +225,17 @@
     },
     "map": {
       "title": "Find Us"
+    },
+    "page": {
+      "title": "Contact",
+      "intro": "You’ll find us on Ratinului street in Crasna. Booking online is the quickest way to get an appointment.",
+      "visit": "Address",
+      "directions": "Open in Google Maps",
+      "call": "Phone and email",
+      "callText": "To change or cancel a booking, give us a call.",
+      "mapTitle": "Oxyss on the map",
+      "mapConsent": "The map loads from Google, which may set cookies. We only show it if you agree.",
+      "showMap": "Show the map"
     }
   },
   "booking": {

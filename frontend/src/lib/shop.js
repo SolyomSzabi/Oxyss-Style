@@ -20,6 +20,5 @@ export const NAV_LINKS = [
   { to: '/', key: 'nav.home' },
   { to: '/services', key: 'nav.services' },
   { to: '/gallery', key: 'nav.gallery' },
-  { to: '/about', key: 'nav.about' },
   { to: '/contact', key: 'nav.contact' },
 ]
