@@ -173,6 +173,25 @@
       "hint": "Nem foglalható: {{what}}",
       "sheet": "Foglalás {{time}}-kor",
       "close": "Bezár"
+    },
+    "move": {
+      "hint": "Húzz egy foglalást az áthelyezéshez. Telefonon előbb tartsd lenyomva.",
+      "ghost": "{{time}} · {{barber}}",
+      "barLabel": "Áthelyezés megerősítése",
+      "confirm": "Áthelyezed ide: {{time}}, {{barber}}?",
+      "save": "Mentés",
+      "cancel": "Mégse",
+      "done": "Áthelyezve.",
+      "doneEmail": "Áthelyezve, az ügyfél e-mailt kap.",
+      "reasons": {
+        "notFree": "Ez az idő foglalt",
+        "outsideHours": "Nyitvatartási időn kívül",
+        "notYourColumn": "Csak a saját foglalásaidat helyezheted át, a saját oszlopodban",
+        "notOffered": "Ez a fodrász nem kínálja ezt a szolgáltatást",
+        "past": "Ez az idő már elmúlt",
+        "break": "Ekkor szünet van",
+        "blocked": "Ezen a napon nem foglalható"
+      }
     }
   },
   "manual": {

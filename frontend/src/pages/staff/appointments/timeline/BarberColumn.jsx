@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { isPast } from '../../../../lib/moveRules.js'
 import { assignLanes, minuteToPx, toMinutes, toTime } from '../../../../lib/timeline.js'
 import BookingBlock from './BookingBlock.jsx'
+import DragGhost from './DragGhost.jsx'
 import { gridLines, hatch } from './layout.js'
 
 function Zone({ zone, rangeStart }) {
@@ -54,6 +55,7 @@ export default function BarberColumn({
   selectedId,
   liftedId,
   dragPropsFor,
+  ghost = null,
   highlight = null,
   onSelect,
 }) {
@@ -86,6 +88,9 @@ export default function BarberColumn({
           onSelect={onSelect}
         />
       ))}
+      {ghost && ghost.target.barberId === barber.id && (
+        <DragGhost ghost={ghost} barberName={barber.name} rangeStart={range.start} />
+      )}
     </div>
   )
 }

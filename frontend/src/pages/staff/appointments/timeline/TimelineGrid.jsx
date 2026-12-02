@@ -21,6 +21,7 @@ export default function TimelineGrid({
   selectedId,
   liftedId,
   dragPropsFor,
+  ghost = null,
   highlights = {},
   scrollRef: externalRef,
   onSelect,
@@ -90,6 +91,7 @@ export default function TimelineGrid({
             selectedId={selectedId}
             liftedId={liftedId}
             dragPropsFor={dragPropsFor}
+            ghost={ghost}
             highlight={highlights[barber.id] ?? null}
             onSelect={onSelect}
           />

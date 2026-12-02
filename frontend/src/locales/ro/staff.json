@@ -173,6 +173,25 @@
       "hint": "Nu se poate rezerva: {{what}}",
       "sheet": "Programare la {{time}}",
       "close": "Închide"
+    },
+    "move": {
+      "hint": "Trage o programare ca să o muți. Pe telefon, ține-o apăsată mai întâi.",
+      "ghost": "{{time}} · {{barber}}",
+      "barLabel": "Confirmă mutarea",
+      "confirm": "Muți la {{time}}, {{barber}}?",
+      "save": "Salvează",
+      "cancel": "Renunță",
+      "done": "Mutată.",
+      "doneEmail": "Mutată, clientul primește un e-mail.",
+      "reasons": {
+        "notFree": "Ora este ocupată",
+        "outsideHours": "În afara programului",
+        "notYourColumn": "Poți muta doar propriile programări, în coloana ta",
+        "notOffered": "Acest frizer nu oferă serviciul",
+        "past": "Ora a trecut deja",
+        "break": "La această oră este o pauză",
+        "blocked": "Nu se poate rezerva în această zi"
+      }
     }
   },
   "manual": {

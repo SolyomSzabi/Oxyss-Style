@@ -1,38 +1,58 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ErrorState from '../../../../components/staff/ErrorState.jsx'
 import Notice from '../../../../components/staff/Notice.jsx'
 import { shopNowTime, shopToday } from '../../../../lib/dates.js'
 import { localized } from '../../../../lib/format.js'
+import { canDrag, canDrop, dropTargets } from '../../../../lib/moveRules.js'
+import { useAuth } from '../../../../lib/staffAuth.jsx'
 import { errorKey } from '../../../../lib/staffErrors.js'
+import { blocksFor, columnZones, dayRange, toMinutes, toTime } from '../../../../lib/timeline.js'
 import { useApi } from '../../../../lib/useApi.js'
+import { useBarberOffers } from '../../../../lib/useBarberOffers.js'
 import { useStaffQuery } from '../../../../lib/useStaffQuery.js'
-import { blocksFor, columnZones, dayRange, toMinutes } from '../../../../lib/timeline.js'
 import AppointmentActions from '../AppointmentActions.jsx'
 import AppointmentSheet from './AppointmentSheet.jsx'
+import MoveConfirmBar from './MoveConfirmBar.jsx'
 import TimelineGrid from './TimelineGrid.jsx'
 import { useNow } from './useNow.js'
+import { useTimelineDrag } from './useTimelineDrag.js'
 
 const POLL_MS = 60_000
+// A failed save keeps the bar open for a retry only when nothing says the data is outdated.
+const STALE_STATUSES = [403, 404, 409]
 
 /**
  * The staff day view: one column per barber on a time grid. Loads the day's bookings,
- * breaks, blocks and services, keeps them fresh, and opens a booking in a sheet when tapped.
+ * breaks, blocks and services, keeps them fresh, opens a booking in a sheet when tapped and
+ * lets staff drag a booking to another time (or, for admins, another barber). A drop only
+ * asks "Move to ...? Save / Cancel"; nothing is saved before Save.
  * `barbers` is the active barber list (GET /barbers); `barberFilter` ('' = all) hides columns.
  * Bumping `reloadToken` reloads everything.
  */
 export default function DayTimeline({ date, barbers, barberFilter, showCancelled, reloadToken = 0 }) {
   const { t, i18n } = useTranslation('staff')
   const lang = i18n.resolvedLanguage
+  const { account, request } = useAuth()
   const now = useNow()
   const nowLocal = useMemo(() => ({ date: shopToday(now), time: shopNowTime(now) }), [now])
   const [selectedId, setSelectedId] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(null)
+  const [message, setMessage] = useState(null)
 
-  const appointments = useStaffQuery(`/staff/appointments?from=${date}&to=${date}`, { pollMs: POLL_MS })
-  const breaks = useStaffQuery(`/staff/breaks?from=${date}&to=${date}`, { pollMs: POLL_MS })
-  const blocks = useStaffQuery('/staff/blocks', { pollMs: POLL_MS })
+  const scrollRef = useRef(null)
+  const contextRef = useRef({})
+  const drag = useTimelineDrag({ scrollRef, contextRef })
+  // No refetching under the user's finger, while a move waits for Save, or while it saves.
+  const pollMs = drag.state || saving ? null : POLL_MS
+
+  const appointments = useStaffQuery(`/staff/appointments?from=${date}&to=${date}`, { pollMs })
+  const breaks = useStaffQuery(`/staff/breaks?from=${date}&to=${date}`, { pollMs })
+  const blocks = useStaffQuery('/staff/blocks', { pollMs })
   const services = useApi('/services')
+  const offers = useBarberOffers(barbers, account?.is_admin === true)
 
   const { reload: reloadAppointments, setData } = appointments
   const { reload: reloadBreaks } = breaks
@@ -50,7 +70,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
     [all, showCancelled],
   )
 
-  const columns = useMemo(() => {
+  const view = useMemo(() => {
     const active = barbers ?? []
     const known = new Set(active.map((b) => b.id))
     // Barbers who left but still have bookings that day get a read-only column.
@@ -79,8 +99,88 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
     }
   }, [barbers, items, date, barberFilter, breaks.data, blocks.data, services.data, lang, t])
 
+  const rules = useMemo(
+    () => ({
+      account,
+      now: nowLocal,
+      appointments: all ?? [],
+      breaks: breaks.data ?? [],
+      blocks: blocks.data ?? [],
+      services: services.data ?? [],
+      offers,
+      activeBarbers: new Set((barbers ?? []).map((b) => b.id)),
+    }),
+    [account, nowLocal, all, breaks.data, blocks.data, services.data, offers, barbers],
+  )
+
+  // The drag code reads this when a pointer event happens, never during render.
+  useEffect(() => {
+    contextRef.current = {
+      range: view.range,
+      date,
+      canDrop: (appointment, target) => canDrop(appointment, target, rules),
+    }
+  })
+
+  function dragPropsFor(appointment) {
+    if (!canDrag(appointment, account, nowLocal)) return { 'data-draggable': 'false' }
+    const props = drag.dragPropsFor(appointment)
+    return {
+      ...props,
+      onPointerDown: (event) => {
+        setMessage(null)
+        props.onPointerDown(event)
+      },
+    }
+  }
+
+  const dragging = drag.state
+  const highlights = {}
+  if (dragging) for (const id of dropTargets(dragging.appointment, rules)) highlights[id] = 'ok'
+
+  function select(id) {
+    if (!dragging) setSelectedId(id)
+  }
+
+  function cancelMove() {
+    drag.cancel()
+    setSaveError(null)
+  }
+
+  async function saveMove() {
+    const { appointment, target } = dragging
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const updated = await request(`/staff/appointments/${encodeURIComponent(appointment.id)}/move`, {
+        method: 'POST',
+        body: {
+          target: { barber_id: target.barberId, date: target.date, time: toTime(target.minute) },
+          expected: { barber_id: appointment.barber_id, date: appointment.date, time: appointment.time },
+        },
+      })
+      setData((list) => list.map((x) => (x.id === updated.id ? updated : x)))
+      setMessage({ tone: 'success', key: updated.customer_email ? 'appointments.move.doneEmail' : 'appointments.move.done' })
+      drag.cancel()
+    } catch (error) {
+      if (STALE_STATUSES.includes(error.status)) {
+        // Somebody changed things (or the rights changed): show what is really there.
+        reloadAppointments()
+        reloadBreaks()
+        reloadBlocks()
+        setMessage({ tone: 'error', key: errorKey(error) })
+        drag.cancel()
+      } else {
+        setSaveError(errorKey(error)) // e.g. no connection: the bar stays for a retry
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const selected = all?.find((item) => item.id === selectedId) ?? null
   const nowMinute = nowLocal.date === date ? toMinutes(nowLocal.time) : null
+  const barberName = dragging ? view.list.find((c) => c.barber.id === dragging.target.barberId)?.barber.name : ''
 
   return (
     <div className="space-y-3">
@@ -89,18 +189,36 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
         <ErrorState error={appointments.error} onRetry={reloadAppointments} />
       )}
       {all && appointments.error && <Notice tone="error">{t(errorKey(appointments.error))}</Notice>}
+      {message && !dragging && <Notice tone={message.tone}>{t(message.key)}</Notice>}
       {all && items.length === 0 && <Notice>{t('appointments.empty.day')}</Notice>}
 
       {all && (
         <TimelineGrid
           key={date}
           date={date}
-          range={columns.range}
-          columns={columns.list}
+          range={view.range}
+          columns={view.list}
           now={nowLocal}
           nowMinute={nowMinute}
           selectedId={selectedId}
-          onSelect={setSelectedId}
+          liftedId={dragging?.appointment.id}
+          dragPropsFor={dragPropsFor}
+          ghost={dragging}
+          highlights={highlights}
+          scrollRef={scrollRef}
+          onSelect={select}
+        />
+      )}
+      {all && <p className="text-xs text-wall/60">{t('appointments.move.hint')}</p>}
+
+      {dragging?.phase === 'confirm' && (
+        <MoveConfirmBar
+          time={toTime(dragging.target.minute)}
+          barber={barberName}
+          saving={saving}
+          error={saveError}
+          onSave={saveMove}
+          onCancel={cancelMove}
         />
       )}
 
