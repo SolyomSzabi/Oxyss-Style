@@ -25,7 +25,7 @@ export default function HomePrices() {
         <div aria-live="polite" aria-busy={loading}>
           {loading && <p className="text-vein">{t('common.loading')}</p>}
           {error && <p>{t('home.prices.error')}</p>}
-          {data && <PriceBoard services={data.slice(0, SHOWN)} wood />}
+          {data && <PriceBoard services={data.slice(0, SHOWN)} />}
         </div>
       </div>
     </section>
