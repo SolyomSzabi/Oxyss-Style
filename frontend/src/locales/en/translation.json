@@ -304,7 +304,11 @@
         "customer": "Customer",
         "contact": "Contact",
         "bookAnother": "Book Another Appointment"
-      }
+      },
+      "barber": "Barber",
+      "service": "Service",
+      "time": "Day and time",
+      "details": "Your details"
     },
     "navigation": {
       "previous": "Previous",
@@ -316,7 +320,71 @@
       "badge": "AFTER HOURS",
       "noteSelected": "{{window}} – bookable with a surcharge",
       "slotsHeader": "{{window}} – bookable with a surcharge"
-    }
+    },
+    "page": {
+      "title": "Book an appointment",
+      "intro": "Four short steps. Your booking is confirmed straight away and you get an email.",
+      "progress": "Booking steps"
+    },
+    "titles": {
+      "barber": "Choose your barber",
+      "service": "Choose a service",
+      "time": "Choose a day and time",
+      "details": "Your details"
+    },
+    "barber": {
+      "none": "Online booking is not available right now. Call us and we’ll book you in."
+    },
+    "service": {
+      "none": "This barber has no services to book online. Choose another barber or call us."
+    },
+    "time": {
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "noDaysThisMonth": "No free days left this month. Try the next one.",
+      "pickDayFirst": "Choose a day in the calendar",
+      "dayFull": "This day is fully booked. Choose another day.",
+      "afterHours": "after hours, {{price}}"
+    },
+    "details": {
+      "name": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "emailHint": "We send your confirmation here.",
+      "note": "Notes",
+      "optional": "(optional)",
+      "legalBefore": "By booking you accept the",
+      "legalAnd": " and the ",
+      "legalAfter": ".",
+      "submit": "Confirm booking",
+      "sending": "Sending…"
+    },
+    "summary": {
+      "title": "Your booking",
+      "barber": "Barber",
+      "service": "Service",
+      "when": "When",
+      "price": "Price",
+      "change": "Change",
+      "payAtShop": "You pay at the shop, after the service."
+    },
+    "done": {
+      "title": "See you soon!",
+      "text": "Your booking is confirmed. We’ve also sent the details by email.",
+      "change": "To change or cancel, call us:",
+      "home": "Back to the home page"
+    },
+    "errors": {
+      "slotTaken": "Someone booked this time in the meantime. Please choose another.",
+      "name": "Enter your name (at least 2 characters).",
+      "phone": "That phone number doesn’t look right. Example: 0741 161 016.",
+      "email": "That email address doesn’t look right.",
+      "note": "The note is too long (300 characters at most).",
+      "tooMany": "Too many attempts in a short time. Wait a minute and try again.",
+      "generic": "The booking could not be sent. Try again or call us."
+    },
+    "loadError": "We couldn’t load the data. Reload the page or call us:",
+    "loadErrorShort": "We couldn’t load the free times. Reload the page."
   },
   "common": {
     "loading": "Loading...",

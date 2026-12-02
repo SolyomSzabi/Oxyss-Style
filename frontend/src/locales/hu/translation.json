@@ -304,7 +304,11 @@
         "customer": "Ügyfél",
         "contact": "Elérhetőség",
         "bookAnother": "Újabb Időpont Foglalása"
-      }
+      },
+      "barber": "Fodrász",
+      "service": "Szolgáltatás",
+      "time": "Nap és időpont",
+      "details": "Adataid"
     },
     "navigation": {
       "previous": "Előző",
@@ -316,7 +320,71 @@
       "badge": "PROGRAM UTÁNI",
       "noteSelected": "{{window}} – felárral foglalható",
       "slotsHeader": "{{window}} – felárral foglalható"
-    }
+    },
+    "page": {
+      "title": "Időpontfoglalás",
+      "intro": "Négy rövid lépés. A foglalást azonnal visszaigazoljuk, és emailt is kapsz.",
+      "progress": "A foglalás lépései"
+    },
+    "titles": {
+      "barber": "Válassz fodrászt",
+      "service": "Válassz szolgáltatást",
+      "time": "Válassz napot és időpontot",
+      "details": "Adataid"
+    },
+    "barber": {
+      "none": "Most nem lehet online foglalni. Hívj minket, és mi beírunk."
+    },
+    "service": {
+      "none": "Ennél a fodrásznál nincs online foglalható szolgáltatás. Válassz mást, vagy hívj minket."
+    },
+    "time": {
+      "prevMonth": "Előző hónap",
+      "nextMonth": "Következő hónap",
+      "noDaysThisMonth": "Ebben a hónapban már nincs szabad nap. Nézd meg a következőt.",
+      "pickDayFirst": "Válassz egy napot a naptárban",
+      "dayFull": "Ez a nap betelt. Válassz másik napot.",
+      "afterHours": "zárás után, {{price}}"
+    },
+    "details": {
+      "name": "Név",
+      "phone": "Telefonszám",
+      "email": "Email",
+      "emailHint": "Ide küldjük a visszaigazolást.",
+      "note": "Megjegyzés",
+      "optional": "(nem kötelező)",
+      "legalBefore": "A foglalás elküldésével elfogadod az",
+      "legalAnd": " és az ",
+      "legalAfter": " tartalmát.",
+      "submit": "Foglalás megerősítése",
+      "sending": "Küldés…"
+    },
+    "summary": {
+      "title": "A foglalásod",
+      "barber": "Fodrász",
+      "service": "Szolgáltatás",
+      "when": "Mikor",
+      "price": "Ár",
+      "change": "Módosítás",
+      "payAtShop": "Fizetni a szalonban kell, a szolgáltatás után."
+    },
+    "done": {
+      "title": "Várunk!",
+      "text": "A foglalásodat megerősítettük. A részleteket emailben is elküldtük.",
+      "change": "Ha módosítanád vagy lemondanád, hívj minket:",
+      "home": "Vissza a főoldalra"
+    },
+    "errors": {
+      "slotTaken": "Közben valaki lefoglalta ezt az időpontot. Kérlek, válassz másikat.",
+      "name": "Add meg a neved (legalább 2 karakter).",
+      "phone": "A telefonszám nem tűnik helyesnek. Példa: 0741 161 016.",
+      "email": "Az email cím nem tűnik helyesnek.",
+      "note": "A megjegyzés túl hosszú (legfeljebb 300 karakter).",
+      "tooMany": "Túl sok próbálkozás rövid idő alatt. Várj egy percet, és próbáld újra.",
+      "generic": "A foglalást nem sikerült elküldeni. Próbáld újra, vagy hívj minket."
+    },
+    "loadError": "Nem sikerült betölteni az adatokat. Frissítsd az oldalt, vagy hívj minket:",
+    "loadErrorShort": "Nem sikerült betölteni a szabad időpontokat. Frissítsd az oldalt."
   },
   "common": {
     "loading": "Betöltés...",

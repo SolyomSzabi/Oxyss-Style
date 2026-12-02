@@ -304,7 +304,11 @@
         "customer": "Client",
         "contact": "Contact",
         "bookAnother": "Programează Altă Întâlnire"
-      }
+      },
+      "barber": "Frizer",
+      "service": "Serviciu",
+      "time": "Ziua și ora",
+      "details": "Datele tale"
     },
     "navigation": {
       "previous": "Anterior",
@@ -316,7 +320,71 @@
       "badge": "DUPĂ PROGRAM",
       "noteSelected": "{{window}} – disponibil cu taxă suplimentară",
       "slotsHeader": "{{window}} – disponibil cu taxă suplimentară"
-    }
+    },
+    "page": {
+      "title": "Programare",
+      "intro": "Patru pași scurți. Programarea e confirmată pe loc și primești un email.",
+      "progress": "Pașii programării"
+    },
+    "titles": {
+      "barber": "Alege frizerul",
+      "service": "Alege serviciul",
+      "time": "Alege ziua și ora",
+      "details": "Datele tale"
+    },
+    "barber": {
+      "none": "Momentan nu se pot face programări online. Sună-ne și te programăm noi."
+    },
+    "service": {
+      "none": "Acest frizer nu are servicii disponibile online. Alege alt frizer sau sună-ne."
+    },
+    "time": {
+      "prevMonth": "Luna anterioară",
+      "nextMonth": "Luna următoare",
+      "noDaysThisMonth": "Nu mai sunt zile libere luna aceasta. Încearcă luna următoare.",
+      "pickDayFirst": "Alege o zi din calendar",
+      "dayFull": "Ziua aceasta e plină. Alege altă zi.",
+      "afterHours": "după program, {{price}}"
+    },
+    "details": {
+      "name": "Nume și prenume",
+      "phone": "Telefon",
+      "email": "Email",
+      "emailHint": "Aici primești confirmarea.",
+      "note": "Observații",
+      "optional": "(opțional)",
+      "legalBefore": "Trimițând programarea accepți",
+      "legalAnd": " și ",
+      "legalAfter": ".",
+      "submit": "Confirmă programarea",
+      "sending": "Se trimite…"
+    },
+    "summary": {
+      "title": "Programarea ta",
+      "barber": "Frizer",
+      "service": "Serviciu",
+      "when": "Când",
+      "price": "Preț",
+      "change": "Schimbă",
+      "payAtShop": "Plătești la salon, după serviciu."
+    },
+    "done": {
+      "title": "Te așteptăm!",
+      "text": "Programarea e confirmată. Ți-am trimis detaliile și pe email.",
+      "change": "Dacă vrei să schimbi sau să anulezi, sună-ne:",
+      "home": "Înapoi la pagina principală"
+    },
+    "errors": {
+      "slotTaken": "Între timp cineva a rezervat această oră. Alege alta, te rog.",
+      "name": "Scrie numele (cel puțin 2 caractere).",
+      "phone": "Numărul de telefon nu pare corect. Exemplu: 0741 161 016.",
+      "email": "Adresa de email nu pare corectă.",
+      "note": "Observația e prea lungă (maximum 300 de caractere).",
+      "tooMany": "Prea multe încercări într-un timp scurt. Așteaptă un minut și încearcă din nou.",
+      "generic": "Programarea nu a putut fi trimisă. Încearcă din nou sau sună-ne."
+    },
+    "loadError": "Nu am putut încărca datele. Reîncarcă pagina sau sună-ne:",
+    "loadErrorShort": "Nu am putut încărca disponibilitatea. Reîncarcă pagina."
   },
   "common": {
     "loading": "Se încarcă...",

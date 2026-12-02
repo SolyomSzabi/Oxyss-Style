@@ -1,0 +1,210 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
+
+import PageHeader from '../../components/PageHeader.jsx'
+import { ApiError, api } from '../../lib/api.js'
+import { useApi } from '../../lib/useApi.js'
+import BarberStep from './BarberStep.jsx'
+import BookingDone from './BookingDone.jsx'
+import BookingSummary from './BookingSummary.jsx'
+import DetailsStep from './DetailsStep.jsx'
+import ServiceStep from './ServiceStep.jsx'
+import TimeStep from './TimeStep.jsx'
+
+const STEPS = ['barber', 'service', 'time', 'details']
+const EMPTY_FORM = { name: '', phone: '', email: '', note: '' }
+// Server field names -> form field names, for 422 messages.
+const FIELD_OF = { customer_name: 'name', customer_phone: 'phone', customer_email: 'email', note: 'note' }
+
+/*
+  Barber, service and day live in the URL, so links like /booking?barber=x work and the
+  back button behaves. The time stays in memory: after a reload it must be picked again,
+  because it may have been taken meanwhile.
+*/
+export default function Booking() {
+  const { t, i18n } = useTranslation()
+  const [params, setParams] = useSearchParams()
+  const [time, setTime] = useState(null)
+  const [slotPrice, setSlotPrice] = useState(null)
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [done, setDone] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const stepRef = useRef(null)
+
+  const barbers = useApi('/barbers')
+  const barber = barbers.data?.find((b) => b.id === params.get('barber')) ?? null
+  const services = useApi(barber ? `/barbers/${encodeURIComponent(barber.id)}/services` : null)
+  const service = services.data?.find((s) => s.id === params.get('service')) ?? null
+  const date = barber && service ? params.get('date') : null
+
+  const step = !barber ? 'barber' : !service ? 'service' : !date || !time ? 'time' : 'details'
+  const stepIndex = STEPS.indexOf(step)
+
+  // Bring the next step into view (and to screen readers) after the user's own choice;
+  // not when data finishes loading on a deep link like /booking?barber=x.
+  const userMoved = useRef(false)
+  useEffect(() => {
+    if (!userMoved.current) return
+    userMoved.current = false
+    stepRef.current?.focus({ preventScroll: true })
+    stepRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [step])
+
+  function choose(next) {
+    userMoved.current = true
+    // Changing an earlier choice clears the ones after it.
+    const updated = new URLSearchParams(params)
+    for (const [key, value] of Object.entries(next)) {
+      if (value === null) updated.delete(key)
+      else updated.set(key, value)
+    }
+    setParams(updated)
+    setTime(null)
+    setSlotPrice(null)
+  }
+
+  function edit(target) {
+    if (target === 'barber') choose({ barber: null, service: null, date: null })
+    if (target === 'service') choose({ service: null, date: null })
+    if (target === 'time') choose({ date: null })
+  }
+
+  async function submit() {
+    setSubmitting(true)
+    setErrors({})
+    try {
+      const appointment = await api('/appointments', {
+        method: 'POST',
+        body: {
+          barber_id: barber.id,
+          service_id: service.id,
+          date,
+          time,
+          customer_name: form.name.trim(),
+          customer_phone: form.phone.trim(),
+          customer_email: form.email.trim(),
+          note: form.note.trim() || null,
+          lang: i18n.resolvedLanguage,
+        },
+      })
+      setDone(appointment)
+      setForm(EMPTY_FORM)
+      window.scrollTo({ top: 0 })
+    } catch (error) {
+      handleError(error)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  function handleError(error) {
+    const status = error instanceof ApiError ? error.status : 0
+    if (status === 409) {
+      // Someone else took the slot: back to the times, with fresh availability.
+      userMoved.current = true
+      setTime(null)
+      setSlotPrice(null)
+      setReloadKey((k) => k + 1)
+      setErrors({ form: t('booking.errors.slotTaken') })
+    } else if (status === 422 && Array.isArray(error.detail)) {
+      const fieldErrors = {}
+      for (const item of error.detail) {
+        const field = FIELD_OF[item.loc?.at(-1)]
+        if (field) fieldErrors[field] = t(`booking.errors.${field}`)
+      }
+      setErrors(Object.keys(fieldErrors).length ? fieldErrors : { form: t('booking.errors.generic') })
+    } else if (status === 429) {
+      setErrors({ form: t('booking.errors.tooMany') })
+    } else {
+      setErrors({ form: t('booking.errors.generic') })
+    }
+  }
+
+  if (done) {
+    return (
+      <>
+        <PageHeader title={t('booking.page.title')} />
+        <div className="site-container py-14 md:py-20">
+          <BookingDone appointment={done} />
+        </div>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <PageHeader title={t('booking.page.title')} intro={t('booking.page.intro')} />
+
+      <div className="site-container grid gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:gap-14">
+        <div>
+          <ol className="flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label={t('booking.page.progress')}>
+            {STEPS.map((name, index) => (
+              <li
+                key={name}
+                aria-current={index === stepIndex ? 'step' : undefined}
+                className={`flex items-center gap-2 ${index === stepIndex ? 'font-semibold text-wall' : 'text-vein'}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`flex h-7 w-7 items-center justify-center text-sm tabular-nums ${
+                    index < stepIndex ? 'bg-wall text-bone' : index === stepIndex ? 'bg-neon text-white' : 'border border-vein/40'
+                  }`}
+                >
+                  {index + 1}
+                </span>
+                {t(`booking.steps.${name}`)}
+              </li>
+            ))}
+          </ol>
+
+          <section aria-labelledby="step-title" className="mt-8">
+            <h2 id="step-title" ref={stepRef} tabIndex={-1} className="scroll-mt-24 text-3xl font-bold focus:outline-none md:text-4xl">
+              {t(`booking.titles.${step}`)}
+            </h2>
+            {errors.form && step === 'time' && (
+              <p role="alert" className="mt-4 border-l-2 border-neon pl-3 text-lg">{errors.form}</p>
+            )}
+            <div className="mt-6">
+              {step === 'barber' && (
+                <BarberStep barbers={barbers} selectedId={barber?.id} onSelect={(id) => choose({ barber: id, service: null, date: null })} />
+              )}
+              {step === 'service' && (
+                <ServiceStep services={services} selectedId={service?.id} onSelect={(id) => choose({ service: id, date: null })} />
+              )}
+              {step === 'time' && (
+                <TimeStep
+                  barberId={barber.id}
+                  serviceId={service.id}
+                  date={date}
+                  time={time}
+                  reloadKey={reloadKey}
+                  onSelectDate={(day) => choose({ date: day })}
+                  onSelectTime={(slot, price) => {
+                    userMoved.current = true
+                    setTime(slot)
+                    setSlotPrice(price)
+                    setErrors({})
+                  }}
+                />
+              )}
+              {step === 'details' && (
+                <DetailsStep
+                  values={form}
+                  errors={errors}
+                  submitting={submitting}
+                  onChange={(name, value) => setForm((f) => ({ ...f, [name]: value }))}
+                  onSubmit={submit}
+                />
+              )}
+            </div>
+          </section>
+        </div>
+
+        <BookingSummary barber={barber} service={service} date={date} time={time} slotPrice={slotPrice} onEdit={edit} />
+      </div>
+    </>
+  )
+}
