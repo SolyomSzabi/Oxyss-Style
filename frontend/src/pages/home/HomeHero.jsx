@@ -22,7 +22,7 @@ export default function HomeHero() {
   const { t } = useTranslation()
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-wall text-led">
+    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-wall text-bone">
       <img
         src={heroImage}
         alt=""
@@ -36,7 +36,7 @@ export default function HomeHero() {
           <LedBars bars={BARS} switchOn clip={false} />
         </div>
         <h1 className="max-w-[12ch] text-5xl font-bold sm:text-6xl lg:text-7xl 2xl:text-8xl">{t('home.hero.title')}</h1>
-        <p className="mt-6 max-w-[38ch] text-lg text-led-dim sm:text-xl 2xl:text-2xl">{t('home.hero.subtitle')}</p>
+        <p className="mt-6 max-w-[38ch] text-lg text-bone-dim sm:text-xl 2xl:text-2xl">{t('home.hero.subtitle')}</p>
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
             to="/booking"
@@ -46,7 +46,7 @@ export default function HomeHero() {
           </Link>
           <a
             href="#prices"
-            className="inline-flex min-h-12 items-center px-2 text-lg text-led underline decoration-led-dim underline-offset-4 hover:decoration-led"
+            className="inline-flex min-h-12 items-center px-2 text-lg text-bone underline decoration-bone-dim underline-offset-4 hover:decoration-bone"
           >
             {t('home.hero.seePrices')}
           </a>
@@ -61,11 +61,11 @@ export default function HomeHero() {
             href={SHOP.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-led-dim transition-colors hover:text-led"
+            className="text-bone-dim transition-colors hover:text-bone"
           >
             {t('home.hero.address')}
           </a>
-          <a href={SHOP.phoneHref} className="font-semibold text-led tabular-nums sm:justify-self-end">
+          <a href={SHOP.phoneHref} className="font-semibold text-bone tabular-nums sm:justify-self-end">
             {SHOP.phoneDisplay}
           </a>
         </div>

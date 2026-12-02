@@ -28,7 +28,7 @@ export default function LanguageSwitcher({ className = '' }) {
             aria-pressed={active}
             onClick={() => i18n.changeLanguage(code)}
             className={`min-h-11 min-w-11 px-2 font-medium tracking-wide transition-colors ${
-              active ? 'text-led' : 'text-led-dim hover:text-led'
+              active ? 'text-bone' : 'text-bone-dim hover:text-bone'
             }`}
           >
             <span className={active ? 'border-b-2 border-neon pb-0.5' : ''}>{label}</span>

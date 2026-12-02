@@ -10,8 +10,8 @@ function navClass({ isActive }) {
   return [
     'relative py-2 transition-colors',
     isActive
-      ? 'text-led after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:-skew-x-[24deg] after:bg-neon'
-      : 'text-led-dim hover:text-led',
+      ? 'text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:-skew-x-[24deg] after:bg-neon'
+      : 'text-bone-dim hover:text-bone',
   ].join(' ')
 }
 
@@ -23,9 +23,9 @@ export default function SiteHeader() {
   const menuOpen = openOn === pathname
 
   return (
-    <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-led">
+    <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-bone">
       <div className="site-container flex h-16 items-center gap-6">
-        <Link to="/" className="flex items-center text-led" aria-label={t('nav.homeLabel')}>
+        <Link to="/" className="flex items-center text-bone" aria-label={t('nav.homeLabel')}>
           <Logo className="h-11" label={null} />
         </Link>
 
@@ -68,7 +68,7 @@ export default function SiteHeader() {
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end className={({ isActive }) =>
-                  `flex min-h-12 items-center ${isActive ? 'text-led' : 'text-led-dim'}`
+                  `flex min-h-12 items-center ${isActive ? 'text-bone' : 'text-bone-dim'}`
                 }>
                   {t(link.key)}
                 </NavLink>

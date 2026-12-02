@@ -32,7 +32,7 @@ export default function OpenStatus({ className = '' }) {
       <span
         aria-hidden="true"
         className={`inline-block h-2.5 w-2.5 rounded-full ${
-          status.open ? 'bg-neon shadow-[0_0_10px_rgb(227_22_91/0.9)]' : 'bg-led-dim'
+          status.open ? 'bg-neon shadow-[0_0_10px_rgb(227_22_91/0.9)]' : 'bg-bone-dim'
         }`}
       />
       {text}

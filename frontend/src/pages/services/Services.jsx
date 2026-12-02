@@ -39,7 +39,7 @@ export default function Services() {
                       {t(`services.page.categories.${category}`)}
                     </h2>
                     <div className="mt-4">
-                      <PriceBoard services={services} withDescriptions />
+                      <PriceBoard services={services} withDescriptions wood />
                     </div>
                   </section>
                 )

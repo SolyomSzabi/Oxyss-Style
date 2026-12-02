@@ -74,12 +74,12 @@ export default function Gallery() {
         {open && (
           <figure className="flex flex-col">
             <img src={open.src} alt={t(`gallery.photos.${open.key}`)} className="max-h-[82svh] w-auto object-contain" />
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-led">
+            <figcaption className="mt-3 flex items-center justify-between gap-4 text-bone">
               <span>{t(`gallery.photos.${open.key}`)}</span>
               <button
                 type="button"
                 onClick={() => dialogRef.current.close()}
-                className="min-h-11 border border-led-dim px-4 font-semibold hover:border-led"
+                className="min-h-11 border border-bone-dim px-4 font-semibold hover:border-bone"
               >
                 {t('common.close')}
               </button>

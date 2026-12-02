@@ -9,11 +9,11 @@ const BARS = [
 /** The dark band at the top of inner pages: title, optional intro, three light bars. */
 export default function PageHeader({ title, intro }) {
   return (
-    <header className="relative overflow-hidden bg-wall text-led">
+    <header className="relative overflow-hidden bg-wall text-bone">
       <LedBars bars={BARS} />
       <div className="relative site-container pt-16 pb-14 md:pt-24 md:pb-20">
         <h1 className="text-5xl font-bold md:text-6xl">{title}</h1>
-        {intro && <p className="mt-5 max-w-[52ch] text-lg text-led-dim">{intro}</p>}
+        {intro && <p className="mt-5 max-w-[52ch] text-lg text-bone-dim">{intro}</p>}
       </div>
     </header>
   )

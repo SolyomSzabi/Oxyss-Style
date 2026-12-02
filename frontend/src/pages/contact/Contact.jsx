@@ -73,7 +73,7 @@ function MapPanel() {
           <button
             type="button"
             onClick={() => choose(true)}
-            className="min-h-11 bg-wall px-5 font-semibold text-led transition-colors hover:bg-wall-deep"
+            className="min-h-11 bg-wall px-5 font-semibold text-bone transition-colors hover:bg-wall-deep"
           >
             {t('contact.page.showMap')}
           </button>

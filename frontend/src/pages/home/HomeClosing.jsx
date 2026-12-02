@@ -2,19 +2,17 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import bikeImage from '../../assets/hero.jpg'
-import LonghornSkull from '../../components/LonghornSkull.jsx'
 import { SHOP } from '../../lib/shop.js'
 
 /*
-  The page ends where the shop's character is: the longhorn skull from the reception
-  desk as a neon sign, and the custom bike against the stone wall. Mirrors the hero:
+  The page ends on the shop's custom bike against the stone wall. Mirrors the hero:
   photo on the left here, text on the right.
 */
 export default function HomeClosing() {
   const { t } = useTranslation()
 
   return (
-    <section aria-labelledby="closing-title" className="relative isolate overflow-hidden bg-wall text-led">
+    <section aria-labelledby="closing-title" className="relative isolate overflow-hidden bg-wall text-bone">
       <img
         src={bikeImage}
         alt=""
@@ -25,11 +23,10 @@ export default function HomeClosing() {
 
       <div className="site-container grid py-20 md:min-h-[38rem] md:grid-cols-2 md:py-28">
         <div className="md:col-start-2 md:self-center md:pl-8">
-          <LonghornSkull className="w-40 md:w-52" />
-          <h2 id="closing-title" className="mt-8 max-w-[14ch] text-4xl font-bold md:text-6xl">
+          <h2 id="closing-title" className="max-w-[14ch] text-4xl font-bold md:text-6xl">
             {t('home.closing.title')}
           </h2>
-          <p className="mt-4 max-w-[40ch] text-lg text-led-dim">{t('home.closing.text')}</p>
+          <p className="mt-4 max-w-[40ch] text-lg text-bone-dim">{t('home.closing.text')}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link
               to="/booking"
@@ -37,11 +34,11 @@ export default function HomeClosing() {
             >
               {t('home.hero.bookNow')}
             </Link>
-            <p className="text-led-dim">
+            <p className="text-bone-dim">
               {t('home.closing.call')}{' '}
               <a
                 href={SHOP.phoneHref}
-                className="font-semibold whitespace-nowrap text-led tabular-nums underline decoration-led-dim underline-offset-4 hover:decoration-led"
+                className="font-semibold whitespace-nowrap text-bone tabular-nums underline decoration-bone-dim underline-offset-4 hover:decoration-bone"
               >
                 {SHOP.phoneDisplay}
               </a>

@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { useConsent } from '../lib/consent.jsx'
 import { NAV_LINKS, SHOP } from '../lib/shop.js'
 import Logo from './Logo.jsx'
-import LonghornSkull from './LonghornSkull.jsx'
 
 const LEGAL_LINKS = [
   { to: '/privacy', key: 'footer.legal.privacy' },
@@ -12,21 +11,18 @@ const LEGAL_LINKS = [
   { to: '/terms', key: 'footer.legal.terms' },
 ]
 
-const linkClass = 'text-led-dim transition-colors hover:text-led'
+const linkClass = 'text-bone-dim transition-colors hover:text-bone'
 
 export default function SiteFooter() {
   const { t } = useTranslation()
   const { openSettings } = useConsent()
 
   return (
-    <footer className="bg-wall-deep text-led">
+    <footer className="bg-wall-deep text-bone">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-end gap-4">
-            <Logo className="h-16" />
-            <LonghornSkull tone="led" className="mb-1 w-16" />
-          </div>
-          <p className="mt-2 text-led-dim">{t('footer.brand.tagline')}</p>
+          <Logo className="h-16" />
+          <p className="mt-2 text-bone-dim">{t('footer.brand.tagline')}</p>
           <ul className="mt-5 flex gap-4 text-sm">
             {SHOP.social.map((s) => (
               <li key={s.name}>
@@ -40,7 +36,7 @@ export default function SiteFooter() {
 
         <div>
           <h2 className="text-lg font-semibold">{t('footer.contactInfo.title')}</h2>
-          <address className="mt-3 space-y-2 text-sm not-italic text-led-dim">
+          <address className="mt-3 space-y-2 text-sm not-italic text-bone-dim">
             <p>
               <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
                 {t('footer.contactInfo.address')}
@@ -61,7 +57,7 @@ export default function SiteFooter() {
 
         <div>
           <h2 className="text-lg font-semibold">{t('footer.hoursTitle')}</h2>
-          <ul className="mt-3 space-y-2 text-sm text-led-dim tabular-nums">
+          <ul className="mt-3 space-y-2 text-sm text-bone-dim tabular-nums">
             <li>{t('footer.contactInfo.hours.weekdays')}</li>
             <li>{t('footer.contactInfo.hours.saturday')}</li>
             <li>{t('footer.closedSunday')}</li>
@@ -83,7 +79,7 @@ export default function SiteFooter() {
       </div>
 
       <div className="border-t border-wall-line">
-        <div className="site-container flex flex-col gap-4 py-6 text-xs text-led-dim lg:flex-row lg:items-center lg:justify-between">
+        <div className="site-container flex flex-col gap-4 py-6 text-xs text-bone-dim lg:flex-row lg:items-center lg:justify-between">
           <p>{t('footer.bottom.copyright')}</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL_LINKS.map((link) => (
@@ -110,7 +106,7 @@ export default function SiteFooter() {
             </li>
           </ul>
         </div>
-        <p className="site-container pb-6 text-xs text-led-dim">
+        <p className="site-container pb-6 text-xs text-bone-dim">
           {t('footer.developer.madeBy')} {SHOP.developer.name},{' '}
           <a href={SHOP.developer.phoneHref} className={linkClass}>
             {SHOP.developer.phoneDisplay}

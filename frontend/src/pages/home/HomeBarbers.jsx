@@ -11,7 +11,7 @@ export default function HomeBarbers() {
   if (!data?.length) return null
 
   return (
-    <section aria-labelledby="barbers-title" className="bg-wall text-led">
+    <section aria-labelledby="barbers-title" className="bg-wall text-bone">
       <div className="site-container py-20">
         <h2 id="barbers-title" className="text-4xl font-bold md:text-5xl">
           {t('home.barbers.title')}
@@ -33,7 +33,7 @@ export default function HomeBarbers() {
               )}
               <Link
                 to={`/booking?barber=${encodeURIComponent(barber.id)}`}
-                className="mt-3 inline-flex min-h-11 items-center self-start text-led underline decoration-neon decoration-2 underline-offset-4"
+                className="mt-3 inline-flex min-h-11 items-center self-start text-bone underline decoration-neon decoration-2 underline-offset-4"
               >
                 {t('home.barbers.book', { name: barber.name })}
               </Link>
