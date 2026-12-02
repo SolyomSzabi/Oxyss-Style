@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     email_username: str | None = None
     email_password: SecretStr | None = None
     email_from: str | None = None
+    # IMAP access to the same Gmail account (same username and password), used only to move
+    # the app's sent emails to the trash when customer data is purged or erased.
+    email_imap_host: str = "imap.gmail.com"
+    email_imap_port: int = Field(default=993, gt=0, lt=65536)
     # Shown in confirmation emails so customers can call to change a booking.
     shop_phone: str | None = None
     # Daily caps on customer emails (shop-local day), kept in MongoDB; see email_quota.py.

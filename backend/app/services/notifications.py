@@ -75,6 +75,8 @@ def _build(
     msg["Subject"] = subjects[lang]
     msg["From"] = sender
     msg["To"] = doc["customer_email"]
+    # Lets the mailbox cleanup (services/mailbox.py) recognise emails this app sent.
+    msg["X-Oxyss-Mail"] = "booking"
     msg.set_content(
         bodies[lang].format(
             service=doc["service_name"][lang],

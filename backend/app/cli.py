@@ -25,7 +25,7 @@ from app.models.availability import BlockCreate, BreakCreate
 from app.models.barbers import BarberAdmin, BarberCreate, BarberUpdate
 from app.models.common import from_minor
 from app.models.services import OfferSet, ServiceCategory, ServiceCreate, ServiceUpdate
-from app.services import accounts, appointments, availability, catalog
+from app.services import accounts, appointments, availability, catalog, mailbox
 from app.services import barbers as barber_service
 from app.services.schedule import SHOP_TZ, day_bounds, shop_today
 
@@ -391,7 +391,14 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
             get_settings().customer_data_retention_days,
             dry_run=args.dry_run,
         )
-        return str(count) if args.dry_run else f"anonymized {count}"
+        mail = await mailbox.purge_old_mail(
+            get_settings(),
+            now,
+            get_settings().customer_data_retention_days,
+            dry_run=args.dry_run,
+        )
+        head = str(count) if args.dry_run else f"anonymized {count}"
+        return _with_mailbox(head, mail, args.dry_run)
     if args.command == "erase":
         try:
             result = await appointments.erase_customer_data(
@@ -400,10 +407,17 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
         except ValueError as exc:  # no phone/email given, or an invalid phone number
             raise CliError(str(exc)) from exc
         verb = "would anonymize" if args.dry_run else "anonymized"
-        return (
+        head = (
             f"{verb} {result.anonymized} appointment(s); "
             f"{result.cancelled} upcoming one(s) {'would be ' if args.dry_run else ''}cancelled"
         )
+        # Addresses typed by the operator and those found on the appointments (an erase by
+        # phone number still has to clean the mailbox). Only counts are printed.
+        addresses = {*result.emails, *([args.email.strip().lower()] if args.email else [])}
+        mail = mailbox.MailboxResult()
+        for address in sorted(addresses):
+            mail += await mailbox.erase_mail_to(get_settings(), address, dry_run=args.dry_run)
+        return _with_mailbox(head, mail, args.dry_run)
     start, end = day_bounds(args.date or shop_today(now))
     lines = []
     for a in await appointments.list_appointments(db, args.barber_id, start, end):
@@ -419,6 +433,21 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
         )
         lines.append("\t".join(fields))
     return "\n".join(lines)
+
+
+def _with_mailbox(head: str, mail: mailbox.MailboxResult, dry_run: bool) -> str:
+    """Add the mailbox counts to the output. A failed cleanup prints the database result
+    first, then fails the command, so a scheduled job notices and the next run retries."""
+    if mail.skipped:
+        line = f"mailbox: skipped ({mail.skipped})"
+    elif mail.error:
+        print(f"{head}\nmailbox: FAILED ({mail.error}) after {mail.moved} moved to the trash")
+        raise CliError("mailbox cleanup failed; run the command again")
+    elif dry_run:
+        line = f"mailbox: {mail.found} email(s) would be moved to the trash"
+    else:
+        line = f"mailbox: {mail.moved} email(s) moved to the trash"
+    return f"{head}\n{line}"
 
 
 async def _accounts(db: AsyncDatabase, args: argparse.Namespace) -> str:

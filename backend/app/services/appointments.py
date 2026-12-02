@@ -369,6 +369,9 @@ async def purge_customer_data(
 class ErasureResult:
     anonymized: int  # appointments whose contact details were erased
     cancelled: int  # of those, upcoming ones that were also cancelled
+    # Addresses stored on the matched appointments, so the caller can also clean the mailbox.
+    # Personal data: use it, never print or log it.
+    emails: tuple[str, ...] = ()
 
 
 async def erase_customer_data(
@@ -398,16 +401,24 @@ async def erase_customer_data(
         "status": {"$in": [Status.PENDING.value, Status.CONFIRMED.value]},
     }
 
+    emails = sorted(
+        {e.strip().lower() for e in await db.appointments.distinct("customer_email", query) if e}
+    )
     if dry_run:
         return ErasureResult(
             anonymized=await db.appointments.count_documents(query),
             cancelled=await db.appointments.count_documents(upcoming),
+            emails=tuple(emails),
         )
     cancelled = await db.appointments.update_many(
         upcoming, {"$set": {"status": Status.CANCELLED.value, "updated_at": now}}
     )
     anonymized = await db.appointments.update_many(query, {"$set": _anonymized(now)})
-    return ErasureResult(anonymized=anonymized.modified_count, cancelled=cancelled.modified_count)
+    return ErasureResult(
+        anonymized=anonymized.modified_count,
+        cancelled=cancelled.modified_count,
+        emails=tuple(emails),
+    )
 
 
 def _anonymized(now: datetime) -> dict[str, Any]:
