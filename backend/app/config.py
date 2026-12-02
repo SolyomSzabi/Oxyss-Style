@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     def email_enabled(self) -> bool:
         return bool(self.email_username and self.email_password and self.email_from)
 
+    @property
+    def google_reviews_enabled(self) -> bool:
+        return bool(self.google_api_key and self.google_place_id)
+
 
 @lru_cache
 def get_settings() -> Settings:

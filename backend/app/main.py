@@ -18,6 +18,7 @@ from app.routers import (
     availability,
     barbers,
     health,
+    reviews,
     services,
     staff_appointments,
     staff_catalog,
@@ -25,6 +26,7 @@ from app.routers import (
 )
 from app.services import accounts
 from app.services.notifications import Mailer, NullMailer, SmtpMailer
+from app.services.reviews import GoogleReviews, ReviewsSource
 
 
 async def _validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -34,7 +36,11 @@ async def _validation_error_handler(request: Request, exc: RequestValidationErro
 
 
 def create_app(
-    settings: Settings | None = None, *, connect_db: bool = True, mailer: Mailer | None = None
+    settings: Settings | None = None,
+    *,
+    connect_db: bool = True,
+    mailer: Mailer | None = None,
+    reviews_source: ReviewsSource | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
 
@@ -55,6 +61,9 @@ def create_app(
     app = FastAPI(title="Oxyss API", lifespan=lifespan)
     app.state.settings = settings
     app.state.mailer = mailer or (SmtpMailer(settings) if settings.email_enabled else NullMailer())
+    app.state.reviews = reviews_source or (
+        GoogleReviews(settings) if settings.google_reviews_enabled else None
+    )
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     app.add_exception_handler(RequestValidationError, _validation_error_handler)
@@ -81,6 +90,7 @@ def create_app(
     app.include_router(services.router, prefix="/api")
     app.include_router(availability.router, prefix="/api")
     app.include_router(appointments.router, prefix="/api")
+    app.include_router(reviews.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
     app.include_router(staff_appointments.router, prefix="/api")
     app.include_router(staff_catalog.router, prefix="/api")
