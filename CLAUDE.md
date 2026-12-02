@@ -23,7 +23,7 @@ ruff check . && ruff format --check . && pytest
 # frontend (from frontend/)
 npm install
 npm run dev
-npm run lint && npm run build
+npm run lint && npm test && npm run build
 ```
 
 ## Backend conventions
