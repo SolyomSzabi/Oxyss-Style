@@ -22,7 +22,8 @@
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
       "hours": "Open 9AM - 7PM",
       "rating": "5/5 Rating",
-      "seePrices": "See prices"
+      "seePrices": "See prices",
+      "address": "Str. Ratinului 959, Crasna"
     },
     "services": {
       "title": "Our Services",
@@ -78,6 +79,14 @@
     "barbers": {
       "title": "Our barbers",
       "book": "Book with {{name}}"
+    },
+    "work": {
+      "title": "From our chair",
+      "all": "Full gallery"
+    },
+    "closing": {
+      "title": "Save your place in the chair",
+      "call": "Rather call? Phone us:"
     }
   },
   "services": {
@@ -386,5 +395,11 @@
     "title": "This page doesn’t exist",
     "text": "The link may be wrong, or the page has moved.",
     "home": "Go to the home page"
+  },
+  "hours": {
+    "openUntil": "Open until {{time}}",
+    "opensToday": "Closed now, opens today at {{time}}",
+    "opensTomorrow": "Closed now, opens tomorrow at {{time}}",
+    "opensOn": "Closed now, opens {{day}} at {{time}}"
   }
 }

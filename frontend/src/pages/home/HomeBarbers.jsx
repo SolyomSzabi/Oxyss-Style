@@ -16,22 +16,24 @@ export default function HomeBarbers() {
         <h2 id="barbers-title" className="text-4xl font-bold md:text-5xl">
           {t('home.barbers.title')}
         </h2>
-        <ul className="mt-10 grid gap-x-8 gap-y-12 grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
           {data.map((barber) => (
-            <li key={barber.id}>
-              <div className="aspect-[4/5] overflow-hidden bg-wall-deep">
-                {barber.image_url ? (
-                  <img src={barber.image_url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                ) : (
-                  <span aria-hidden="true" className="flex h-full items-center justify-center font-display text-7xl text-wall-line">
-                    {barber.name.charAt(0)}
-                  </span>
-                )}
-              </div>
-              <h3 className="mt-4 text-xl font-semibold md:text-2xl">{barber.name}</h3>
+            <li key={barber.id} className="flex flex-col">
+              {barber.image_url ? (
+                <>
+                  <img src={barber.image_url} alt="" loading="lazy" className="aspect-[4/5] w-full bg-wall-deep object-cover" />
+                  <h3 className="mt-4 text-2xl font-semibold">{barber.name}</h3>
+                </>
+              ) : (
+                // No photo yet: the name itself is the card, lit by one ceiling bar.
+                <div className="relative flex aspect-[4/3] flex-col justify-end overflow-hidden border border-wall-line bg-wall-deep p-4 sm:p-5">
+                  <span aria-hidden="true" className="led-bar top-10 right-[-12%] w-1/2" />
+                  <h3 className="text-xl font-bold sm:text-3xl">{barber.name}</h3>
+                </div>
+              )}
               <Link
                 to={`/booking?barber=${encodeURIComponent(barber.id)}`}
-                className="mt-2 inline-flex min-h-11 items-center text-led underline decoration-neon decoration-2 underline-offset-4"
+                className="mt-3 inline-flex min-h-11 items-center self-start text-led underline decoration-neon decoration-2 underline-offset-4"
               >
                 {t('home.barbers.book', { name: barber.name })}
               </Link>

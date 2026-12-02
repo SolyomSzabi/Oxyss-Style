@@ -22,7 +22,8 @@
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
       "hours": "Nyitva 9:00 - 19:00",
       "rating": "5/5 Értékelés",
-      "seePrices": "Árak"
+      "seePrices": "Árak",
+      "address": "Str. Ratinului 959, Kraszna"
     },
     "services": {
       "title": "Szolgáltatásaink",
@@ -78,6 +79,14 @@
     "barbers": {
       "title": "Fodrászaink",
       "book": "Foglalás hozzá: {{name}}"
+    },
+    "work": {
+      "title": "A székünkből",
+      "all": "Teljes galéria"
+    },
+    "closing": {
+      "title": "Foglald le a helyed a székben",
+      "call": "Inkább telefonon? Hívj minket:"
     }
   },
   "services": {
@@ -386,5 +395,11 @@
     "title": "Ez az oldal nem létezik",
     "text": "Lehet, hogy hibás a link, vagy az oldal máshova került.",
     "home": "Vissza a főoldalra"
+  },
+  "hours": {
+    "openUntil": "Nyitva {{time}}-ig",
+    "opensToday": "Most zárva, ma {{time}}-kor nyitunk",
+    "opensTomorrow": "Most zárva, holnap {{time}}-kor nyitunk",
+    "opensOn": "Most zárva, {{day}} {{time}}-kor nyitunk"
   }
 }

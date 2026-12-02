@@ -22,7 +22,8 @@
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, România",
       "hours": "Deschis 9:00 - 19:00",
       "rating": "Rating 5/5",
-      "seePrices": "Vezi prețurile"
+      "seePrices": "Vezi prețurile",
+      "address": "Str. Ratinului 959, Crasna"
     },
     "services": {
       "title": "Serviciile Noastre",
@@ -78,6 +79,14 @@
     "barbers": {
       "title": "Frizerii",
       "book": "Programare la {{name}}"
+    },
+    "work": {
+      "title": "Din scaunul nostru",
+      "all": "Toată galeria"
+    },
+    "closing": {
+      "title": "Rezervă-ți locul în scaun",
+      "call": "Preferi la telefon? Sună-ne:"
     }
   },
   "services": {
@@ -388,5 +397,11 @@
     "title": "Pagina nu există",
     "text": "Linkul poate fi greșit sau pagina a fost mutată.",
     "home": "Mergi la pagina principală"
+  },
+  "hours": {
+    "openUntil": "Deschis până la {{time}}",
+    "opensToday": "Închis acum, deschidem azi la {{time}}",
+    "opensTomorrow": "Închis acum, deschidem mâine la {{time}}",
+    "opensOn": "Închis acum, deschidem {{day}} la {{time}}"
   }
 }
