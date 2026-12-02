@@ -4,6 +4,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
 from app.services import login_attempts
+from app.services.availability import BUSY_STATUSES
 
 
 def create_client(settings: Settings) -> AsyncMongoClient:
@@ -13,16 +14,33 @@ def create_client(settings: Settings) -> AsyncMongoClient:
     return AsyncMongoClient(settings.mongo_url.get_secret_value(), tz_aware=True, timeoutMS=5000)
 
 
+_SLOT_INDEX = "uniq_barber_slot"
+
+
+async def _ensure_slot_index(db: AsyncDatabase) -> None:
+    """Create the double-booking index; rebuild it if the busy statuses changed.
+
+    MongoDB refuses to create an index under an existing name with other options, so a
+    database built before `no_show` existed needs the old index dropped first.
+    """
+    wanted = {"status": {"$in": BUSY_STATUSES}}
+    existing = await db.appointments.index_information()
+    current = existing.get(_SLOT_INDEX)
+    if current is not None and current.get("partialFilterExpression") != wanted:
+        await db.appointments.drop_index(_SLOT_INDEX)
+    await db.appointments.create_index(
+        [("barber_id", ASCENDING), ("start", ASCENDING)],
+        unique=True,
+        partialFilterExpression=wanted,
+        name=_SLOT_INDEX,
+    )
+
+
 async def ensure_indexes(db: AsyncDatabase) -> None:
     """Create the indexes the app relies on. Safe to run on every startup."""
     # Blocks double booking at the database level. Cancelled appointments are
     # excluded so their slot can be booked again.
-    await db.appointments.create_index(
-        [("barber_id", ASCENDING), ("start", ASCENDING)],
-        unique=True,
-        partialFilterExpression={"status": {"$in": ["pending", "confirmed", "completed"]}},
-        name="uniq_barber_slot",
-    )
+    await _ensure_slot_index(db)
     await db.appointments.create_index(
         [("barber_id", ASCENDING), ("start", ASCENDING)], name="appointments_by_barber"
     )

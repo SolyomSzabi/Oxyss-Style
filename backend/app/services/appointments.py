@@ -39,8 +39,9 @@ ONLINE_BOOKING_STATUS = Status.CONFIRMED  # Status.PENDING would require barber 
 
 _TRANSITIONS: dict[Status, set[Status]] = {
     Status.PENDING: {Status.CONFIRMED, Status.CANCELLED},
-    Status.CONFIRMED: {Status.COMPLETED, Status.CANCELLED},
+    Status.CONFIRMED: {Status.COMPLETED, Status.NO_SHOW, Status.CANCELLED},
     Status.COMPLETED: set(),
+    Status.NO_SHOW: set(),
     Status.CANCELLED: set(),
 }
 
@@ -169,7 +170,7 @@ async def update_appointment(
     if data.status is not None and data.status != current:
         if data.status not in _TRANSITIONS[current]:
             raise InvalidTransitionError(f"{current.value} -> {data.status.value}")
-        if data.status == Status.COMPLETED and doc["start"] > now:
+        if data.status in (Status.COMPLETED, Status.NO_SHOW) and doc["start"] > now:
             raise InvalidTransitionError("appointment has not started yet")
         changes["status"] = data.status.value
 

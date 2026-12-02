@@ -21,10 +21,11 @@ MAX_BOOKING_DATE_DISTANCE = timedelta(days=366)
 
 
 class Status(StrEnum):
-    # The first three must match availability.BUSY_STATUSES.
+    # The first four must match availability.BUSY_STATUSES.
     PENDING = "pending"
     CONFIRMED = "confirmed"
     COMPLETED = "completed"
+    NO_SHOW = "no_show"  # the customer did not come
     CANCELLED = "cancelled"
 
 

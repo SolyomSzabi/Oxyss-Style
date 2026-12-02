@@ -141,6 +141,29 @@ async def test_ensure_indexes_idempotent(mongo_db: AsyncDatabase):
     assert "barbers_listing" in names
 
 
+async def test_slot_index_covers_every_busy_status_and_is_rebuilt_when_outdated(
+    mongo_db: AsyncDatabase,
+):
+    def wanted_statuses(info):
+        return info["uniq_barber_slot"]["partialFilterExpression"]["status"]["$in"]
+
+    # A database created before no_show existed has the old filter under the same name.
+    await mongo_db.appointments.drop_index("uniq_barber_slot")
+    await mongo_db.appointments.create_index(
+        [("barber_id", 1), ("start", 1)],
+        unique=True,
+        partialFilterExpression={"status": {"$in": ["pending", "confirmed", "completed"]}},
+        name="uniq_barber_slot",
+    )
+
+    await ensure_indexes(mongo_db)
+
+    info = await mongo_db.appointments.index_information()
+    assert "no_show" in wanted_statuses(info)
+    assert info["uniq_barber_slot"]["unique"] is True
+    await ensure_indexes(mongo_db)  # unchanged index: nothing to rebuild
+
+
 def test_cli_parser():
     args = build_parser().parse_args(
         ["barbers", "update", "amy", "--no-active", "--sort-order", "3"]

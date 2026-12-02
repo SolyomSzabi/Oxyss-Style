@@ -151,7 +151,9 @@ async def test_patch_errors(staff: Staff):
     extended = await staff.client.patch(
         f"{API}/{mine}", json={"duration_minutes": 60}, headers=auth
     )
+    no_show = await staff.client.patch(f"{API}/{mine}", json={"status": "no_show"}, headers=auth)
     assert completed.status_code == 409 and extended.status_code == 409
+    assert no_show.status_code == 409  # the appointment has not started yet
     await staff.client.patch(f"{API}/{mine}", json={"status": "cancelled"}, headers=auth)
     revived = await staff.client.patch(f"{API}/{mine}", json={"status": "confirmed"}, headers=auth)
     assert revived.status_code == 409

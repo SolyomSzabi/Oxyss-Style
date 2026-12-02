@@ -30,7 +30,7 @@ from app.services.schedule import (
 )
 
 # Statuses that occupy a slot; must match the uniq_barber_slot index in app/db.py.
-BUSY_STATUSES = ["pending", "confirmed", "completed"]
+BUSY_STATUSES = ["pending", "confirmed", "completed", "no_show"]
 
 
 class OfferNotFoundError(Exception):

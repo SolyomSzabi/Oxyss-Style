@@ -83,6 +83,15 @@ async def test_appointments_and_breaks_make_slots_busy(mongo_db: AsyncDatabase):
     assert "12:00" not in available and "13:00" in available
 
 
+async def test_no_show_appointment_keeps_its_slot_busy(mongo_db: AsyncDatabase):
+    await seed(mongo_db)
+    await book(mongo_db, "amy", time(9), 30, status="no_show")
+
+    _, slots = await av.get_day_slots(mongo_db, "amy", "cut", MONDAY, NOW)
+
+    assert "09:00" not in free(slots)
+
+
 async def test_after_hours_slot_uses_after_hours_price(mongo_db: AsyncDatabase):
     await seed(mongo_db)
 
