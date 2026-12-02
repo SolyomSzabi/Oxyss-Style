@@ -10,6 +10,7 @@ import { isIsoDate, shopToday } from '../../../lib/dates.js'
 import { errorKey } from '../../../lib/staffErrors.js'
 import { useApi } from '../../../lib/useApi.js'
 import { useStaffQuery } from '../../../lib/useStaffQuery.js'
+import AppointmentActions from './AppointmentActions.jsx'
 import AppointmentFilters from './AppointmentFilters.jsx'
 import AppointmentList from './AppointmentList.jsx'
 import DayStrip from './DayStrip.jsx'
@@ -48,13 +49,23 @@ export default function Appointments() {
   const barbers = useApi('/barbers')
   const range = `from=${params.date}&to=${params.date}`
   const barberQuery = params.barber ? `&barber_id=${encodeURIComponent(params.barber)}` : ''
-  const { data, error, loading, reload } = useStaffQuery(`/staff/appointments?${range}${barberQuery}`, {
+  const { data, error, loading, reload, setData } = useStaffQuery(`/staff/appointments?${range}${barberQuery}`, {
     pollMs: POLL_MS,
   })
 
   const items = data
     ? sortAppointments(filterAppointments(data, { status: params.status, showCancelled: params.showCancelled }))
     : []
+
+  function renderActions(item) {
+    return (
+      <AppointmentActions
+        appointment={item}
+        onChanged={(updated) => setData((list) => list.map((x) => (x.id === updated.id ? updated : x)))}
+        onStale={reload}
+      />
+    )
+  }
 
   return (
     <section className="space-y-5">
@@ -74,7 +85,7 @@ export default function Appointments() {
       {data && items.length === 0 && (
         <EmptyState>{data.length === 0 ? t('appointments.empty.day') : t('appointments.empty.filtered')}</EmptyState>
       )}
-      {data && items.length > 0 && <AppointmentList items={items} />}
+      {data && items.length > 0 && <AppointmentList items={items} renderActions={renderActions} />}
     </section>
   )
 }

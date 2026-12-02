@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from './staffAuth.jsx'
 
 /**
- * GET `path` as the signed-in staff member. Returns { data, error, loading, reload }.
+ * GET `path` as the signed-in staff member. Returns { data, error, loading, reload, setData }.
  *
  * - `path` null: nothing is fetched.
  * - A new path reads as loading; a reload or a poll keeps showing the old data.
  * - Answers of requests that were replaced or whose component is gone are ignored.
+ * - `setData(updater)` swaps the current data (e.g. an item from a PATCH response).
  * - `pollMs`: refetch on that interval while the tab is visible, and when it comes back
  *   to the foreground.
  */
@@ -53,11 +54,18 @@ export function useStaffQuery(path, { pollMs } = {}) {
     }
   }, [path, pollMs, reload])
 
+  const setData = useCallback(
+    (updater) =>
+      setResult((previous) => (previous.path === path ? { ...previous, data: updater(previous.data) } : previous)),
+    [path],
+  )
+
   const current = result.path === path
   return {
     data: current ? result.data : null,
     error: current ? result.error : null,
     loading: Boolean(path) && !current,
     reload,
+    setData,
   }
 }

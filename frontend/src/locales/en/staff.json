@@ -97,6 +97,16 @@
     "week": {
       "prev": "Previous week",
       "next": "Next week"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "complete": "Complete",
+      "no_show": "No-show",
+      "cancel": "Cancel",
+      "shortenTo": "Shorten to",
+      "shortenPick": "Duration",
+      "shortenApply": "Apply",
+      "label": "Actions for the {{time}} appointment"
     }
   }
 }

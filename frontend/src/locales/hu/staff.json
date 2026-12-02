@@ -97,6 +97,16 @@
     "week": {
       "prev": "Előző hét",
       "next": "Következő hét"
+    },
+    "actions": {
+      "confirm": "Megerősítés",
+      "complete": "Teljesült",
+      "no_show": "Nem jött el",
+      "cancel": "Lemondás",
+      "shortenTo": "Rövidítés erre",
+      "shortenPick": "Időtartam",
+      "shortenApply": "Alkalmaz",
+      "label": "Műveletek a {{time}}-i foglaláshoz"
     }
   }
 }

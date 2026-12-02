@@ -97,6 +97,16 @@
     "week": {
       "prev": "Săptămâna precedentă",
       "next": "Săptămâna următoare"
+    },
+    "actions": {
+      "confirm": "Confirmă",
+      "complete": "Finalizează",
+      "no_show": "Nu a venit",
+      "cancel": "Anulează",
+      "shortenTo": "Scurtează la",
+      "shortenPick": "Durată",
+      "shortenApply": "Aplică",
+      "label": "Acțiuni pentru programarea de la {{time}}"
     }
   }
 }
