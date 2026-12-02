@@ -87,6 +87,21 @@
       "ownBarber": "You cannot deactivate your own barber: you would lock yourself out of administration.",
       "empty": "There are no barbers.",
       "save": "Save barber"
+    },
+    "services": {
+      "title": "Services",
+      "new": "New service",
+      "empty": "There are no services.",
+      "name": "Name ({{lang}})",
+      "description": "Description ({{lang}}, optional)",
+      "descriptionAll": "Fill in the description in all three languages, or in none.",
+      "category": "Category",
+      "duration": "Duration (minutes, in steps of 5)",
+      "basePrice": "Base price (RON)",
+      "afterHoursPrice": "After-hours price (RON, optional)",
+      "invalidNumbers": "Check the duration (5 to 480, in steps of 5) and the prices (0 to 10000, at most 2 decimals).",
+      "save": "Save service",
+      "nameRequired": "The name is required in all languages."
     }
   },
   "notFound": {

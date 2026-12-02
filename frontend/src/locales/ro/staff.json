@@ -87,6 +87,21 @@
       "ownBarber": "Nu îți poți dezactiva propriul frizer: ai rămâne fără acces la administrare.",
       "empty": "Nu există frizeri.",
       "save": "Salvează frizerul"
+    },
+    "services": {
+      "title": "Servicii",
+      "new": "Serviciu nou",
+      "empty": "Nu există servicii.",
+      "name": "Denumire ({{lang}})",
+      "description": "Descriere ({{lang}}, opțional)",
+      "descriptionAll": "Descrierea se completează în toate cele trei limbi sau deloc.",
+      "category": "Categorie",
+      "duration": "Durată (minute, din 5 în 5)",
+      "basePrice": "Preț de bază (RON)",
+      "afterHoursPrice": "Preț după program (RON, opțional)",
+      "invalidNumbers": "Verifică durata (5–480, din 5 în 5) și prețurile (0–10000, cel mult 2 zecimale).",
+      "save": "Salvează serviciul",
+      "nameRequired": "Denumirea este obligatorie în toate limbile."
     }
   },
   "notFound": {

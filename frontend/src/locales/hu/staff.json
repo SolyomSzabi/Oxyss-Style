@@ -87,6 +87,21 @@
       "ownBarber": "A saját fodrász-profilodat nem tilthatod le, mert kizárnád magad az adminisztrációból.",
       "empty": "Nincs fodrász.",
       "save": "Fodrász mentése"
+    },
+    "services": {
+      "title": "Szolgáltatások",
+      "new": "Új szolgáltatás",
+      "empty": "Nincsenek szolgáltatások.",
+      "name": "Név ({{lang}})",
+      "description": "Leírás ({{lang}}, nem kötelező)",
+      "descriptionAll": "A leírást mindhárom nyelven kell megadni, vagy sehogy.",
+      "category": "Kategória",
+      "duration": "Időtartam (perc, 5-ös lépésekkel)",
+      "basePrice": "Alapár (RON)",
+      "afterHoursPrice": "Munkaidőn túli ár (RON, nem kötelező)",
+      "invalidNumbers": "Ellenőrizd az időtartamot (5–480, 5-ös lépésekkel) és az árakat (0–10000, legfeljebb 2 tizedes).",
+      "save": "Szolgáltatás mentése",
+      "nameRequired": "A név mindhárom nyelven kötelező."
     }
   },
   "notFound": {
