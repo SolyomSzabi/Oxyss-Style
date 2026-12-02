@@ -63,7 +63,7 @@ describe('AuthProvider', () => {
     mount()
     expect(screen.getByTestId('status')).toHaveTextContent('checking')
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent(/^in$/))
-    expect(held.auth.account.barber_name).toBe('Renamed')
+    await waitFor(() => expect(held.auth.account.barber_name).toBe('Renamed'))
     expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer tok')
   })
 
