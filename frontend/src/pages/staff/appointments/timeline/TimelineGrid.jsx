@@ -37,11 +37,23 @@ export default function TimelineGrid({
   // Where to start: a bit before "now" today, otherwise at the first booking or opening.
   useLayoutEffect(() => {
     const element = scrollRef.current
-    if (!element) return
+    if (!element) return undefined
     let target = range.hours?.open ?? range.start
     if (nowMinute != null) target = nowMinute - 30
     else if (Number.isFinite(firstBooking)) target = Math.min(target, firstBooking - 15)
-    element.scrollTop = Math.max(0, minuteToPx(target, range.start))
+    const top = Math.max(0, minuteToPx(target, range.start))
+    // The flex layout may give the container its final height only after this first paint;
+    // until it can scroll, scrollTop would stay 0. Apply it once it can.
+    const apply = () => {
+      if (element.scrollHeight <= element.clientHeight) return false
+      element.scrollTop = top
+      return true
+    }
+    if (apply() || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(() => apply() && observer.disconnect())
+    observer.observe(element)
+    if (element.firstElementChild) observer.observe(element.firstElementChild)
+    return () => observer.disconnect()
     // Only once per shown day: the grid is keyed by date, polling must not move the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

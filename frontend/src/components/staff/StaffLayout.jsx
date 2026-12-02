@@ -60,7 +60,7 @@ export default function StaffLayout() {
         tabIndex={-1}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto focus:outline-none"
       >
-        <div className="site-container flex flex-1 flex-col pt-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:py-6 md:pb-10">
+        <div className="site-container flex min-h-0 flex-1 flex-col pt-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:py-6 md:pb-10">
           <Outlet />
         </div>
       </main>

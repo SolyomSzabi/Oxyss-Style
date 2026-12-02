@@ -47,7 +47,7 @@ export default function AppointmentFilters({
             {b.name}
           </button>
         ))}
-        <label className={`${chip(showCancelled)} cursor-pointer gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-neon`}>
+        <label className={`${chip(showCancelled)} relative cursor-pointer gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-neon`}>
           <input
             type="checkbox"
             checked={showCancelled}

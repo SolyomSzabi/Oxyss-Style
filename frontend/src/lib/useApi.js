@@ -2,28 +2,31 @@ import { useEffect, useState } from 'react'
 
 import { api } from './api.js'
 
-/** GET `path` on mount (and when it changes). Returns { data, error, loading }. */
+/** GET `path` on mount (and when it changes). Returns { data, error, loading, reload }. */
 export function useApi(path) {
-  // The result remembers which path it belongs to, so a new path reads as loading
-  // without resetting state inside the effect.
-  const [result, setResult] = useState({ path: null, data: null, error: null })
+  // The result remembers which request it belongs to, so a new path (or a reload) reads
+  // as loading without resetting state inside the effect.
+  const [attempt, setAttempt] = useState(0)
+  const key = path ? `${attempt}:${path}` : null
+  const [result, setResult] = useState({ key: null, data: null, error: null })
 
   useEffect(() => {
-    if (!path) return undefined
+    if (!key) return undefined
     let cancelled = false
     api(path).then(
-      (data) => !cancelled && setResult({ path, data, error: null }),
-      (error) => !cancelled && setResult({ path, data: null, error }),
+      (data) => !cancelled && setResult({ key, data, error: null }),
+      (error) => !cancelled && setResult({ key, data: null, error }),
     )
     return () => {
       cancelled = true
     }
-  }, [path])
+  }, [key, path])
 
-  const current = result.path === path
+  const current = result.key === key
   return {
     data: current ? result.data : null,
     error: current ? result.error : null,
     loading: Boolean(path) && !current,
+    reload: () => setAttempt((n) => n + 1),
   }
 }

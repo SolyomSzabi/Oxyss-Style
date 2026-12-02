@@ -21,7 +21,11 @@ export default function DayBar({ date, onChange, className = '' }) {
         ‹
       </button>
       <label className="relative flex min-h-11 min-w-0 flex-1 items-center justify-center border border-greige bg-white px-2">
-        <span className="truncate text-center text-base font-bold first-letter:uppercase md:text-xl">
+        {/* Short on phones ("sze, dec. 2."), long from md up. */}
+        <span className="truncate text-center text-base font-bold first-letter:uppercase md:hidden">
+          {formatDay(date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}
+        </span>
+        <span className="hidden truncate text-center text-xl font-bold first-letter:uppercase md:inline">
           {formatDay(date, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
         </span>
         <input

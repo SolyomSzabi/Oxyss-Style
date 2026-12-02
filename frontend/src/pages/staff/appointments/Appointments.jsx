@@ -109,7 +109,7 @@ export default function Appointments() {
   )
 
   return (
-    <section className="flex flex-1 flex-col gap-2 md:gap-4">
+    <section className="flex min-h-0 flex-1 flex-col gap-2 md:gap-4">
       {created && <Toast key="created" tone="success">{t('appointments.created')}</Toast>}
 
       {week ? (
@@ -136,10 +136,13 @@ export default function Appointments() {
         </>
       )}
 
-      {!week && !barbers.loading && (
+      {/* Without the barber list every column would look inactive and nothing could move. */}
+      {!week && barbers.loading && <p role="status">{t('common.loading')}</p>}
+      {!week && barbers.error && <ErrorState error={barbers.error} onRetry={barbers.reload} />}
+      {!week && barbers.data && (
         <DayTimeline
           date={params.date}
-          barbers={barbers.data ?? []}
+          barbers={barbers.data}
           barberFilter={params.barber}
           showCancelled={params.showCancelled}
           reloadToken={reloadToken}
