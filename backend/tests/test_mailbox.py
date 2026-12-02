@@ -1,6 +1,7 @@
 """Moving the app's sent emails to the mailbox trash. A fake IMAP session, no network."""
 
 import logging
+import time as clock
 from datetime import UTC, date, datetime, time
 
 import pytest
@@ -234,7 +235,7 @@ def cmd(*words: str):
     return cli.build_parser().parse_args(["appointments", *words])
 
 
-async def test_cli_erase_cleans_the_mailbox_for_the_emails_found_by_phone(
+async def test_cli_erase_by_phone_cleans_the_mailbox_only_with_include_mail(
     mongo_db: AsyncDatabase, mail_settings: Settings, monkeypatch: pytest.MonkeyPatch, capsys
 ):
     await seed(mongo_db)
@@ -242,10 +243,15 @@ async def test_cli_erase_cleans_the_mailbox_for_the_emails_found_by_phone(
     session = FakeSession({1: headers(), 2: headers(to="other@example.com")})
     install(monkeypatch, mail_settings, session)
 
-    dry = await cli._appointments(mongo_db, cmd("erase", "--phone", "0700 000 101", "--dry-run"))
+    plain = await cli._appointments(mongo_db, cmd("erase", "--phone", "0700 000 101", "--dry-run"))
+    assert "addresses on the matched appointments: 1" in plain
+    assert "not cleaned" in plain and session.moves == []
+
+    flags = ["erase", "--phone", "0700 000 101", "--include-mail"]
+    dry = await cli._appointments(mongo_db, cmd(*flags, "--dry-run"))
     assert "mailbox: 1 email(s) would be moved" in dry and session.moves == []
 
-    out = await cli._appointments(mongo_db, cmd("erase", "--phone", "0700 000 101"))
+    out = await cli._appointments(mongo_db, cmd(*flags))
 
     assert "mailbox: 1 email(s) moved to the trash" in out
     assert session.moves == [([1], "[Gmail]/Kuka")]
@@ -299,12 +305,19 @@ async def test_cli_purge_fails_after_the_database_work_when_the_mailbox_fails(
 
 
 class FakeConn:
-    def __init__(self, capabilities: tuple[str, ...]) -> None:
-        self.capabilities = capabilities
+    def __init__(self, capabilities: str, fail_on: int | None = None) -> None:
+        self.capabilities = ("IMAP4REV1",)  # what imaplib read before login
+        self._advertised = capabilities
+        self.fail_on = fail_on
         self.calls: list[tuple] = []
+
+    def capability(self):
+        return "OK", [self._advertised.encode()]
 
     def uid(self, *args: str):
         self.calls.append(args)
+        if self.fail_on is not None and len(self.calls) == self.fail_on:
+            return "NO", [b"nope"]
         if args[0] == "SEARCH":
             return "OK", [b"3 7"]
         return "OK", [None]
@@ -313,20 +326,29 @@ class FakeConn:
         self.calls.append(("SELECT", name))
         return "OK", [b"2"]
 
-    def expunge(self):
-        self.calls.append(("EXPUNGE",))
-        return "OK", [None]
+    def expunge(self):  # must never be used: it would purge every \\Deleted mail
+        raise AssertionError("plain EXPUNGE")
 
 
-def adapter(capabilities: tuple[str, ...]) -> tuple[mailbox.ImapLibSession, FakeConn]:
+def adapter(
+    capabilities: str, fail_on: int | None = None
+) -> tuple[mailbox.ImapLibSession, FakeConn]:
     session = mailbox.ImapLibSession.__new__(mailbox.ImapLibSession)
-    conn = FakeConn(capabilities)
+    conn = FakeConn(capabilities, fail_on)
     session._conn = conn  # type: ignore[attr-defined]
+    session._deadline = clock.monotonic() + 60
+    session._refresh_capabilities()
     return session, conn
 
 
+def test_capabilities_are_read_again_after_login():
+    session, _ = adapter("IMAP4rev1 move UIDPLUS")
+
+    assert session._caps == {"IMAP4REV1", "MOVE", "UIDPLUS"}
+
+
 def test_adapter_quotes_names_and_searches_with_plain_ascii_criteria():
-    session, conn = adapter(("IMAP4REV1", "MOVE"))
+    session, conn = adapter("IMAP4rev1 MOVE")
 
     session.select('[Gmail]/Sent "Mail"')
     found = session.search(Search(sender=SHOP, before=date(2026, 3, 5), to="ion@example.com"))
@@ -338,21 +360,74 @@ def test_adapter_quotes_names_and_searches_with_plain_ascii_criteria():
     )  # fmt: skip
 
 
-def test_adapter_uses_move_when_the_server_has_it():
-    session, conn = adapter(("IMAP4REV1", "MOVE"))
+def test_adapter_prefers_move():
+    session, conn = adapter("IMAP4rev1 MOVE UIDPLUS")
 
     session.move([3, 7], "[Gmail]/Bin")
 
     assert conn.calls == [("MOVE", "3,7", '"[Gmail]/Bin"')]
 
 
-def test_adapter_falls_back_to_copy_then_delete():
-    session, conn = adapter(("IMAP4REV1",))
+def test_adapter_without_move_expunges_only_its_own_uids():
+    session, conn = adapter("IMAP4rev1 UIDPLUS")
 
     session.move([3, 7], "[Gmail]/Bin")
 
     assert conn.calls == [
         ("COPY", "3,7", '"[Gmail]/Bin"'),
         ("STORE", "3,7", "+FLAGS.SILENT", r"(\Deleted)"),
-        ("EXPUNGE",),
+        ("EXPUNGE", "3,7"),
     ]
+
+
+def test_adapter_refuses_a_server_with_neither_move_nor_uidplus():
+    session, conn = adapter("IMAP4rev1")
+
+    with pytest.raises(mailbox.UnsupportedServerError):
+        session.move([3, 7], "[Gmail]/Bin")
+
+    assert conn.calls == []  # nothing was copied
+
+
+def test_a_failing_later_batch_keeps_the_count_of_the_earlier_ones(monkeypatch):
+    monkeypatch.setattr(mailbox, "BATCH", 2)
+    session, _ = adapter("IMAP4rev1 MOVE", fail_on=3)
+
+    with pytest.raises(mailbox.MoveError) as info:
+        session.move([1, 2, 3, 4, 5, 6], "Bin")
+
+    assert info.value.moved == 4 and info.value.cause == "error"
+
+
+async def test_partial_progress_is_reported_with_the_error(mail_settings: Settings):
+    class Stops(FakeSession):
+        def move(self, uids: list[int], destination: str) -> None:
+            raise mailbox.MoveError(1, "error")
+
+    session = Stops({1: headers(), 2: headers()})
+
+    result = await mailbox.erase_mail_to(
+        mail_settings, "ion@example.com", factory=run_with(session)
+    )
+
+    assert result == MailboxResult(found=2, moved=1, error="error")
+
+
+async def test_a_trickling_server_cannot_hang_the_cleanup(
+    mail_settings: Settings, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(mailbox, "OVERALL_TIMEOUT_SECONDS", 0.2)
+
+    def slow(_settings: Settings):
+        clock.sleep(1)
+        raise OSError
+
+    result = await mailbox.purge_old_mail(mail_settings, NOW, 365, factory=slow)
+
+    assert result.error == "TimeoutError"
+
+
+def test_only_plain_addresses_go_into_the_search():
+    assert mailbox._SAFE_CRITERION.fullmatch("ion@example.com")
+    assert not mailbox._SAFE_CRITERION.fullmatch('ion"@example.com')
+    assert not mailbox._SAFE_CRITERION.fullmatch("ion@example.com\n")

@@ -16,9 +16,11 @@ How emails are found (nothing else may ever be touched):
    our fixed subjects (all languages), be From our own address, and, for erasure, be
    addressed To the customer. All of it must hold; a mail written by hand in Gmail has
    no marker header.
-4. Matches are moved with UID MOVE, or COPY + \\Deleted + EXPUNGE when MOVE is missing.
-   (\\Deleted + EXPUNGE alone would only remove Gmail's "Sent" label; the mail would stay
-   in "All Mail".)
+4. Matches are moved with UID MOVE, or COPY + \\Deleted + UID EXPUNGE <uids> when the
+   server has UIDPLUS (capabilities are re-read after login: Gmail only lists them then).
+   Never a plain EXPUNGE, which would purge every \\Deleted mail in the folder; a server
+   with neither MOVE nor UIDPLUS is an error. (\\Deleted + EXPUNGE alone would only remove
+   Gmail's "Sent" label; the mail would stay in "All Mail".)
 
 Failures never raise: the result says what happened, with the error type only (an IMAP
 error text must never end up in logs next to credentials or addresses).
@@ -29,6 +31,7 @@ import imaplib
 import logging
 import re
 import ssl
+import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -47,9 +50,25 @@ MARKER_VALUE = "booking"
 APP_SUBJECTS = frozenset(SUBJECTS.values()) | frozenset(CHANGE_SUBJECTS.values())
 
 IMAP_TIMEOUT_SECONDS = 30
+# Whole cleanup: a server that trickles data must not hang a scheduled purge. The session
+# stops itself a little earlier, so its thread ends before the outer wait gives up.
+OVERALL_TIMEOUT_SECONDS = 300
+SESSION_DEADLINE_SECONDS = 270
 BATCH = 100
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-_SAFE_CRITERION = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~@-]{1,254}$")
+_SAFE_CRITERION = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~@-]{1,254}")
+
+
+class UnsupportedServerError(Exception):
+    """The server can neither MOVE nor safely expunge single messages (UIDPLUS)."""
+
+
+class MoveError(Exception):
+    """A move stopped part way: `moved` messages are already in the trash."""
+
+    def __init__(self, moved: int, cause: str) -> None:
+        super().__init__(cause)
+        self.moved, self.cause = moved, cause
 
 
 @dataclass(frozen=True)
@@ -127,10 +146,22 @@ class ImapLibSession:
             ssl_context=ssl.create_default_context(),
             timeout=IMAP_TIMEOUT_SECONDS,
         )
+        self._deadline = time.monotonic() + SESSION_DEADLINE_SECONDS
         self._conn.login(settings.email_username, settings.email_password.get_secret_value())
+        self._refresh_capabilities()
 
-    @staticmethod
-    def _ok(result: tuple[str, list]) -> list:
+    def _refresh_capabilities(self) -> None:
+        # imaplib keeps the list from before login; Gmail only advertises MOVE and UIDPLUS after.
+        data = self._ok(self._conn.capability())
+        self._caps = (
+            frozenset(data[0].decode("ascii", "replace").upper().split())
+            if data and data[0]
+            else frozenset()
+        )
+
+    def _ok(self, result: tuple[str, list]) -> list:
+        if time.monotonic() > self._deadline:
+            raise TimeoutError("mailbox cleanup took too long")
         if result[0] != "OK":
             raise imaplib.IMAP4.error("command refused")
         return result[1]
@@ -163,16 +194,25 @@ class ImapLibSession:
         return found
 
     def move(self, uids: list[int], destination: str) -> None:
-        move_supported = "MOVE" in self._conn.capabilities
+        use_move = "MOVE" in self._caps
+        if not use_move and "UIDPLUS" not in self._caps:
+            # Without UIDPLUS only a plain EXPUNGE exists, which would purge every
+            # \\Deleted mail of the folder, not just ours.
+            raise UnsupportedServerError("neither MOVE nor UIDPLUS")
+        moved = 0
         for i in range(0, len(uids), BATCH):
-            ids = ",".join(map(str, uids[i : i + BATCH]))
-            if move_supported:
-                self._ok(self._conn.uid("MOVE", ids, _quote(destination)))
-                continue
-            self._ok(self._conn.uid("COPY", ids, _quote(destination)))
-            self._ok(self._conn.uid("STORE", ids, "+FLAGS.SILENT", r"(\Deleted)"))
-        if not move_supported:
-            self._ok(self._conn.expunge())
+            batch = uids[i : i + BATCH]
+            ids = ",".join(map(str, batch))
+            try:
+                if use_move:
+                    self._ok(self._conn.uid("MOVE", ids, _quote(destination)))
+                else:
+                    self._ok(self._conn.uid("COPY", ids, _quote(destination)))
+                    self._ok(self._conn.uid("STORE", ids, "+FLAGS.SILENT", r"(\Deleted)"))
+                    self._ok(self._conn.uid("EXPUNGE", ids))
+            except Exception as exc:
+                raise MoveError(moved, type(exc).__name__) from exc
+            moved += len(batch)
 
     def close(self) -> None:
         try:
@@ -220,7 +260,10 @@ def _run(
         uid for uid, raw in headers.items() if is_app_mail(raw, sender=sender, recipient=recipient)
     )
     if matches and not dry_run:
-        session.move(matches, trash)
+        try:
+            session.move(matches, trash)
+        except MoveError as exc:  # keep what was moved so far
+            return MailboxResult(found=len(matches), moved=exc.moved, error=exc.cause)
     return MailboxResult(found=len(matches), moved=0 if dry_run else len(matches))
 
 
@@ -248,10 +291,13 @@ async def _clean(
             session.close()
 
     try:
-        return await asyncio.to_thread(work)
+        result = await asyncio.wait_for(asyncio.to_thread(work), OVERALL_TIMEOUT_SECONDS)
     except Exception as exc:  # imaplib/ssl/socket errors; never log their text
         logger.error("mailbox cleanup failed (%s)", type(exc).__name__)
         return MailboxResult(error=type(exc).__name__)
+    if result.error:
+        logger.error("mailbox cleanup failed (%s) after %d moved", result.error, result.moved)
+    return result
 
 
 async def purge_old_mail(
@@ -281,7 +327,7 @@ async def erase_mail_to(
     address = address.strip().lower()
     # Only plain, quote-free addresses go into the server-side search; the exact check
     # happens on the headers either way.
-    to = address if _SAFE_CRITERION.match(address) else None
+    to = address if _SAFE_CRITERION.fullmatch(address) else None
     return await _clean(
         settings, lambda s: Search(sender=s, to=to), address, dry_run=dry_run, factory=factory
     )

@@ -167,10 +167,19 @@ def _add_appointment_commands(group: argparse.ArgumentParser) -> None:
 
     erase = cmds.add_parser(
         "erase",
-        help="GDPR request: anonymize all appointments of one customer, cancel upcoming ones",
+        help="GDPR request: anonymize all appointments of one customer, cancel upcoming ones. "
+        "Verify the requester's identity first: anyone can book with someone else's phone "
+        "number or email.",
     )
     erase.add_argument("--phone")
     erase.add_argument("--email")
+    erase.add_argument(
+        "--include-mail",
+        action="store_true",
+        help="also move sent emails to every address stored on the matched appointments to "
+        "the mailbox trash (an erase by --email always cleans the mail to that address). "
+        "Only after verifying that the requester owns those appointments.",
+    )
     erase.add_argument("--dry-run", action="store_true", help="only print what would change")
 
 
@@ -411,9 +420,15 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
             f"{verb} {result.anonymized} appointment(s); "
             f"{result.cancelled} upcoming one(s) {'would be ' if args.dry_run else ''}cancelled"
         )
-        # Addresses typed by the operator and those found on the appointments (an erase by
-        # phone number still has to clean the mailbox). Only counts are printed.
-        addresses = {*result.emails, *([args.email.strip().lower()] if args.email else [])}
+        # The typed address is always cleaned. The addresses found on the appointments only
+        # with --include-mail (someone may have booked with a stranger's email and their own
+        # phone). Only counts are printed, never addresses.
+        head += f"\naddresses on the matched appointments: {len(result.emails)}"
+        addresses = {args.email.strip().lower()} if args.email else set()
+        if args.include_mail:
+            addresses |= set(result.emails)
+        if not addresses:
+            return head + "\nmailbox: not cleaned (add --include-mail after verifying identity)"
         mail = mailbox.MailboxResult()
         for address in sorted(addresses):
             mail += await mailbox.erase_mail_to(get_settings(), address, dry_run=args.dry_run)

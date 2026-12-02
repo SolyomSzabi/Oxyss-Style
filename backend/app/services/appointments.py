@@ -1,6 +1,6 @@
 """Creating, listing and updating appointments."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, time, timedelta
 from typing import Any
 
@@ -371,7 +371,7 @@ class ErasureResult:
     cancelled: int  # of those, upcoming ones that were also cancelled
     # Addresses stored on the matched appointments, so the caller can also clean the mailbox.
     # Personal data: use it, never print or log it.
-    emails: tuple[str, ...] = ()
+    emails: tuple[str, ...] = field(default=(), repr=False)
 
 
 async def erase_customer_data(
