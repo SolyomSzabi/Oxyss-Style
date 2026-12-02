@@ -4,6 +4,7 @@ import { useLocation, useSearchParams } from 'react-router'
 
 import EmptyState from '../../../components/staff/EmptyState.jsx'
 import ErrorState from '../../../components/staff/ErrorState.jsx'
+import Toast from '../../../components/staff/Toast.jsx'
 import Notice from '../../../components/staff/Notice.jsx'
 import { secondaryButton } from '../../../components/staff/styles.js'
 import { filterAppointments, sortAppointments } from '../../../lib/appointmentList.js'
@@ -77,38 +78,63 @@ export default function Appointments() {
     )
   }
 
-  return (
-    <section className="space-y-3 md:space-y-5">
-      <div className="flex items-center gap-2 md:flex-wrap md:justify-between md:gap-3">
-        <h1 className="sr-only text-3xl font-bold md:not-sr-only">{t('appointments.title')}</h1>
-        <div role="group" aria-label={t('appointments.view.label')} className="flex flex-1 md:order-last md:flex-none">
-          {['day', 'week'].map((view) => (
-            <button
-              key={view}
-              type="button"
-              aria-pressed={params.view === view}
-              onClick={() => update({ view })}
-              className={`min-h-11 flex-1 border border-wall px-5 font-medium transition-colors md:flex-none ${
-                params.view === view ? 'bg-wall text-bone' : 'bg-white hover:bg-marble-shade'
-              }`}
-            >
-              {t(`appointments.view.${view}`)}
-            </button>
-          ))}
-        </div>
-        <button type="button" className={secondaryButton} onClick={week ? reload : () => setReloadToken((n) => n + 1)}>
-          {t('common.refresh')}
+  const refresh = (
+    <button
+      type="button"
+      className={`${secondaryButton} min-w-11 shrink-0 px-0 text-xl`}
+      aria-label={t('common.refresh')}
+      title={t('common.refresh')}
+      onClick={week ? reload : () => setReloadToken((n) => n + 1)}
+    >
+      <span aria-hidden="true">↻</span>
+    </button>
+  )
+  const title = <h1 className="sr-only text-3xl font-bold md:not-sr-only md:mr-auto">{t('appointments.title')}</h1>
+  const views = (
+    <div role="group" aria-label={t('appointments.view.label')} className="flex shrink-0">
+      {['day', 'week'].map((view) => (
+        <button
+          key={view}
+          type="button"
+          aria-pressed={params.view === view}
+          onClick={() => update({ view })}
+          className={`min-h-11 border border-wall px-4 font-medium transition-colors ${
+            params.view === view ? 'bg-wall text-bone' : 'bg-white hover:bg-marble-shade'
+          }`}
+        >
+          {t(`appointments.view.${view}`)}
         </button>
-      </div>
+      ))}
+    </div>
+  )
+
+  return (
+    <section className="flex flex-1 flex-col gap-2 md:gap-4">
+      {created && <Toast key="created" tone="success">{t('appointments.created')}</Toast>}
 
       {week ? (
-        <DayStrip date={params.date} step={7} onChange={(date) => update({ date })} onPick={(date) => update({ date, view: 'day' })} />
+        <>
+          <div className="flex shrink-0 items-center gap-2">
+            {title}
+            {refresh}
+          </div>
+          <DayStrip date={params.date} step={7} onChange={(date) => update({ date })} onPick={(date) => update({ date, view: 'day' })} />
+          {views}
+          <AppointmentFilters barbers={barbers.data} {...params} showStatus onChange={update} />
+        </>
       ) : (
-        <DayBar date={params.date} onChange={(date) => update({ date })} />
+        <>
+          <div className="flex shrink-0 items-center gap-2">
+            {title}
+            <DayBar className="min-w-0 flex-1" date={params.date} onChange={(date) => update({ date })} />
+            {refresh}
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {views}
+            <AppointmentFilters compact barbers={barbers.data} {...params} showStatus={false} onChange={update} />
+          </div>
+        </>
       )}
-      <AppointmentFilters barbers={barbers.data} {...params} showStatus={week} onChange={update} />
-
-      {created && <Notice tone="success">{t('appointments.created')}</Notice>}
 
       {!week && !barbers.loading && (
         <DayTimeline
@@ -122,7 +148,7 @@ export default function Appointments() {
 
       {week && loading && <p role="status">{t('common.loading')}</p>}
       {week && !loading && error && !data && <ErrorState error={error} onRetry={reload} />}
-      {week && data && error && <Notice tone="error">{t(errorKey(error))}</Notice>}
+      {week && data && error && <Toast key={String(error.status)} tone="error">{t(errorKey(error))}</Toast>}
       {week && data && items.length === 0 && (
         <EmptyState>{data.length === 0 ? t('appointments.empty.week') : t('appointments.empty.filtered')}</EmptyState>
       )}

@@ -10,13 +10,13 @@ const arrow =
  * The day view header in one row: previous, the date (tap it to pick another with the
  * browser's own date picker), next and "today".
  */
-export default function DayBar({ date, onChange }) {
+export default function DayBar({ date, onChange, className = '' }) {
   const { t, i18n } = useTranslation('staff')
   const locale = localeFor(i18n.resolvedLanguage)
   const today = shopToday()
 
   return (
-    <div className="flex items-center gap-2">
+    <div className={`flex items-center gap-2 ${className}`}>
       <button type="button" className={arrow} aria-label={t('appointments.day.prev')} onClick={() => onChange(addDays(date, -1))}>
         ‹
       </button>

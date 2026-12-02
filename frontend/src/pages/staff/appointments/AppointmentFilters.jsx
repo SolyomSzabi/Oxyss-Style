@@ -14,12 +14,51 @@ function chip(active) {
  * All / Mine / one chip per barber, a status select and the "show cancelled" toggle.
  * `barber` is '' for everyone, otherwise a barber id. `onChange` gets the changed part.
  * The day view has no status filter (`showStatus` false): it shows the day as it is.
+ * `compact` puts everything, "show cancelled" as a chip, in one row that scrolls sideways
+ * without a visible scrollbar (phones).
  */
-export default function AppointmentFilters({ barbers, barber, status = '', showCancelled, showStatus = true, onChange }) {
+export default function AppointmentFilters({
+  barbers,
+  barber,
+  status = '',
+  showCancelled,
+  showStatus = true,
+  compact = false,
+  onChange,
+}) {
   const { t } = useTranslation('staff')
   const { account } = useAuth()
   const own = account?.barber_id
   const others = (barbers ?? []).filter((b) => b.id !== own)
+
+  if (compact) {
+    return (
+      <div role="group" aria-label={t('appointments.filters.barber')} className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+        <button type="button" aria-pressed={barber === ''} className={chip(barber === '')} onClick={() => onChange({ barber: '' })}>
+          {t('appointments.filters.all')}
+        </button>
+        {own && (
+          <button type="button" aria-pressed={barber === own} className={chip(barber === own)} onClick={() => onChange({ barber: own })}>
+            {t('appointments.filters.mine')}
+          </button>
+        )}
+        {others.map((b) => (
+          <button key={b.id} type="button" aria-pressed={barber === b.id} className={chip(barber === b.id)} onClick={() => onChange({ barber: b.id })}>
+            {b.name}
+          </button>
+        ))}
+        <label className={`${chip(showCancelled)} cursor-pointer gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-neon`}>
+          <input
+            type="checkbox"
+            checked={showCancelled}
+            onChange={(event) => onChange({ showCancelled: event.target.checked })}
+            className="sr-only"
+          />
+          {t('appointments.filters.showCancelled')}
+        </label>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-3">

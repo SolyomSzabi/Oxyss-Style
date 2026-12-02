@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ErrorState from '../../../../components/staff/ErrorState.jsx'
-import Notice from '../../../../components/staff/Notice.jsx'
+import Toast from '../../../../components/staff/Toast.jsx'
 import { shopNowTime, shopToday } from '../../../../lib/dates.js'
 import { localized } from '../../../../lib/format.js'
 import { postMove } from '../../../../lib/moveRequest.js'
@@ -25,6 +25,8 @@ const POLL_MS = 60_000
 // A failed save keeps the bar open for a retry only when nothing says the data is outdated.
 const STALE_STATUSES = [403, 404, 409]
 const MOVE_LIMIT = 'errors.moveLimit'
+// The drag hint is shown until the first successful drag in this tab (not personal data).
+const HINT_KEY = 'oxyss_staff_move_hint_done'
 
 /** Whether the booking's service has an after-hours price (falls back to how it was booked). */
 function afterHoursAllowed(appointment, services) {
@@ -50,6 +52,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
   const [message, setMessage] = useState(null)
+  const [hintDone, setHintDone] = useState(() => sessionStorage.getItem(HINT_KEY) === '1')
 
   const scrollRef = useRef(null)
   const contextRef = useRef({})
@@ -147,6 +150,8 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
   const highlights = {}
   if (dragging) for (const id of dropTargets(dragging.appointment, rules)) highlights[id] = 'ok'
 
+  const say = (tone, key) => setMessage({ tone, key, id: Date.now() })
+
   function select(id) {
     if (!dragging) setSelectedId(id)
   }
@@ -156,7 +161,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
     setData((list) =>
       updated.date === date ? list.map((x) => (x.id === updated.id ? updated : x)) : list.filter((x) => x.id !== updated.id),
     )
-    setMessage({ tone: 'success', key: updated.customer_email ? 'appointments.move.doneEmail' : 'appointments.move.done' })
+    say('success', updated.customer_email ? 'appointments.move.doneEmail' : 'appointments.move.done')
     setSelectedId(null)
   }
 
@@ -176,6 +181,8 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
         time: toTime(target.minute),
       })
       applyMoved(updated)
+      sessionStorage.setItem(HINT_KEY, '1')
+      setHintDone(true)
       drag.cancel()
     } catch (error) {
       if (STALE_STATUSES.includes(error.status)) {
@@ -183,11 +190,11 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
         reloadAppointments()
         reloadBreaks()
         reloadBlocks()
-        setMessage({ tone: 'error', key: errorKey(error) })
+        say('error', errorKey(error))
         drag.cancel()
       } else if (moveErrorKey(error) === MOVE_LIMIT) {
         // Trying again is pointless for an hour: put the booking back and say why.
-        setMessage({ tone: 'error', key: MOVE_LIMIT })
+        say('error', MOVE_LIMIT)
         drag.cancel()
       } else {
         setSaveError(errorKey(error)) // e.g. no connection: the bar stays for a retry
@@ -202,14 +209,22 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
   const barberName = dragging ? view.list.find((c) => c.barber.id === dragging.target.barberId)?.barber.name : ''
 
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {appointments.loading && <p role="status">{t('common.loading')}</p>}
       {!appointments.loading && appointments.error && !all && (
         <ErrorState error={appointments.error} onRetry={reloadAppointments} />
       )}
-      {all && appointments.error && <Notice tone="error">{t(errorKey(appointments.error))}</Notice>}
-      {message && !dragging && <Notice tone={message.tone}>{t(message.key)}</Notice>}
-      {all && items.length === 0 && <Notice>{t('appointments.empty.day')}</Notice>}
+      {all && appointments.error && (
+        <Toast key={String(appointments.error.status)} tone="error">
+          {t(errorKey(appointments.error))}
+        </Toast>
+      )}
+      {message && !dragging && (
+        <Toast key={message.id} tone={message.tone}>
+          {t(message.key)}
+        </Toast>
+      )}
+      {all && items.length === 0 && <Toast key={date}>{t('appointments.empty.day')}</Toast>}
 
       {all && (
         <TimelineGrid
@@ -228,7 +243,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           onSelect={select}
         />
       )}
-      {all && <p className="text-xs text-wall/60">{t('appointments.move.hint')}</p>}
+      {all && !hintDone && <p className="shrink-0 truncate text-xs text-wall/60">{t('appointments.move.hint')}</p>}
 
       {dragging?.phase === 'confirm' && (
         <MoveConfirmBar

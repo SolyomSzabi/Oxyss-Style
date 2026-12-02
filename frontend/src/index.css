@@ -137,3 +137,11 @@
     scroll-behavior: auto;
   }
 }
+
+/* Scrollable, but without a visible scrollbar (e.g. the barber chips on a phone). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

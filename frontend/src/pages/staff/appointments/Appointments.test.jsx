@@ -84,6 +84,15 @@ describe('Appointments (day view)', () => {
     expect(await screen.findByRole('button', { name: /Bela Cancelled/ })).toBeInTheDocument()
   })
 
+  it('keeps the day controls compact: one chip row with the cancelled toggle in it', async () => {
+    mount([appointment()])
+    await screen.findByRole('button', { name: /Ana Test/ })
+    const chips = screen.getByRole('group', { name: 'Barber' })
+    expect(chips).toHaveClass('no-scrollbar')
+    expect(within(chips).getByLabelText('Show cancelled ones too')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
+  })
+
   it('has no status filter in the day view', async () => {
     mount([appointment()])
     await screen.findByRole('button', { name: /Ana Test/ })

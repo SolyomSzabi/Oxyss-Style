@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router'
 
@@ -13,9 +13,11 @@ export default function StaffLayout() {
   const { account, logout } = useAuth()
   const { pathname } = useLocation()
   const [signingOut, setSigningOut] = useState(false)
+  const mainRef = useRef(null)
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
+    mainRef.current?.scrollTo(0, 0)
   }, [pathname])
 
   async function signOut() {
@@ -24,14 +26,14 @@ export default function StaffLayout() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="flex h-dvh flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-neon focus:px-4 focus:py-2 focus:text-white"
       >
         {t('layout.skip')}
       </a>
-      <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-bone">
+      <header className="z-40 shrink-0 border-b border-wall-line bg-wall text-bone">
         <div className="site-container flex min-h-14 items-center gap-3 md:gap-6">
           <Link to="/staff/appointments" className="flex items-center text-bone" aria-label="Oxyss">
             <Logo className="h-9" label={null} />
@@ -51,8 +53,16 @@ export default function StaffLayout() {
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="site-container flex-1 py-6 pb-24 focus:outline-none md:pb-10">
-        <Outlet />
+      {/* Only this area scrolls, so a page can fill the screen (the day timeline does). */}
+      <main
+        id="main"
+        ref={mainRef}
+        tabIndex={-1}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto focus:outline-none"
+      >
+        <div className="site-container flex flex-1 flex-col pt-3 pb-[calc(4rem+env(safe-area-inset-bottom))] md:py-6 md:pb-10">
+          <Outlet />
+        </div>
       </main>
       <StaffNav variant="bar" />
     </div>

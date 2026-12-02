@@ -123,6 +123,23 @@ describe('drag to move', () => {
     expect(screen.getByRole('button', { name: /^09:30–10:00, Ana Test/ })).toBeInTheDocument()
   })
 
+  it('shows the drag hint until the first successful move, and the notice fades by itself', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    mount([booking()], { move: () => jsonResponse(200, booking({ time: '09:30', end_time: '10:00' })) })
+    dragMouse(await screen.findByRole('button', { name: /Ana Test/ }), '09:30')
+    expect(screen.getByText('Drag a booking to move it. On a phone, touch and hold it first.')).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
+
+    const notice = await screen.findByText('Moved, the customer gets an email.')
+    expect(notice.closest('[aria-live]')).toHaveAttribute('aria-live', 'polite')
+    expect(screen.queryByText('Drag a booking to move it. On a phone, touch and hold it first.')).toBeNull()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4500)
+    })
+    expect(screen.queryByText('Moved, the customer gets an email.')).toBeNull()
+  })
+
   it('says only "Moved." when the customer has no email address', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     mount([booking({ customer_email: null })], {
