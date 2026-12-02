@@ -44,10 +44,19 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 cp .env.example .env             # then fill in the values
-uvicorn app.main:app --reload --port 8001
+uvicorn app.main:create_app --factory --reload --port 8001
 ```
 
-API docs are served at <http://localhost:8001/docs>.
+API docs are served at <http://localhost:8001/docs> when `EXPOSE_API_DOCS=true` (the
+`.env.example` default for local work; production keeps them off).
+
+Production installs dependencies from the hash-locked `requirements.lock`. After
+changing dependencies in `pyproject.toml`, regenerate it on Python 3.13 (the image's
+version), for example:
+
+```bash
+docker run --rm -v "$PWD:/src" -w /src python:3.13-slim sh -c \n  "pip install pip-tools && pip-compile --generate-hashes --strip-extras --allow-unsafe \n   --output-file requirements.lock pyproject.toml"
+```
 
 ### Frontend
 
