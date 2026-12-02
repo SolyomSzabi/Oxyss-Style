@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     # True only on Fly.io, where Fly's proxy sets the Fly-Client-IP header itself.
     behind_fly_proxy: bool = False
+    # /docs, /redoc and /openapi.json map the whole staff API; off unless asked for.
+    expose_api_docs: bool = False
 
     google_api_key: SecretStr | None = None
     google_place_id: str | None = None

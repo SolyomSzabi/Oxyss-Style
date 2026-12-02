@@ -58,7 +58,14 @@ def create_app(
         finally:
             await client.close()
 
-    app = FastAPI(title="Oxyss API", lifespan=lifespan)
+    docs = settings.expose_api_docs
+    app = FastAPI(
+        title="Oxyss API",
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
+    )
     app.state.settings = settings
     app.state.mailer = mailer or (SmtpMailer(settings) if settings.email_enabled else NullMailer())
     app.state.reviews = reviews_source or (
