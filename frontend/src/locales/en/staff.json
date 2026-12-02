@@ -197,5 +197,17 @@
     "men": "Men",
     "women": "Women",
     "children": "Children"
+  },
+  "offers": {
+    "title": "My services and prices",
+    "intro": "Tick the services you do. Leave the price or duration empty to use the standard value.",
+    "barber": "Barber",
+    "empty": "There are no services.",
+    "offered": "I offer this service",
+    "price": "Price (RON)",
+    "duration": "Duration (minutes)",
+    "save": "Save",
+    "invalid": "Price: 0 to 10000, at most 2 decimals. Duration: 5 to 480 minutes, in steps of 5.",
+    "default": "standard: {{value}}"
   }
 }

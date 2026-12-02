@@ -197,5 +197,17 @@
     "men": "Bărbați",
     "women": "Femei",
     "children": "Copii"
+  },
+  "offers": {
+    "title": "Serviciile și prețurile mele",
+    "intro": "Bifează serviciile pe care le faci. Lasă prețul sau durata goale ca să folosești valoarea standard.",
+    "barber": "Frizer",
+    "empty": "Nu există servicii.",
+    "offered": "Fac acest serviciu",
+    "price": "Preț (RON)",
+    "duration": "Durată (minute)",
+    "save": "Salvează",
+    "invalid": "Preț: 0–10000, cel mult 2 zecimale. Durată: 5–480 minute, din 5 în 5.",
+    "default": "standard: {{value}}"
   }
 }

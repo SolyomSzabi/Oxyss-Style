@@ -197,5 +197,17 @@
     "men": "Férfi",
     "women": "Női",
     "children": "Gyerek"
+  },
+  "offers": {
+    "title": "Szolgáltatásaim és áraim",
+    "intro": "Jelöld be, mely szolgáltatásokat végzed. Az ár vagy az időtartam üresen hagyva a szokásos értéket jelenti.",
+    "barber": "Fodrász",
+    "empty": "Nincsenek szolgáltatások.",
+    "offered": "Végzem ezt a szolgáltatást",
+    "price": "Ár (RON)",
+    "duration": "Időtartam (perc)",
+    "save": "Mentés",
+    "invalid": "Ár: 0–10000, legfeljebb 2 tizedes. Időtartam: 5–480 perc, 5-ös lépésekben.",
+    "default": "szokásos: {{value}}"
   }
 }

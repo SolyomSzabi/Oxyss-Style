@@ -9,6 +9,7 @@ import hu from '../../locales/hu/staff.json'
 import ro from '../../locales/ro/staff.json'
 import Appointments from './appointments/Appointments.jsx'
 import ManualBooking from './appointments/new/ManualBooking.jsx'
+import Offers from './offers/Offers.jsx'
 import Schedule from './schedule/Schedule.jsx'
 import StaffLogin from './login/StaffLogin.jsx'
 import StaffNotFound from './StaffNotFound.jsx'
@@ -36,6 +37,7 @@ export default function StaffApp() {
           <Route index element={<Navigate to="appointments" replace />} />
           <Route path="appointments" element={<Appointments />} />
           <Route path="appointments/new" element={<ManualBooking />} />
+          <Route path="offers" element={<Offers />} />
           <Route path="schedule" element={<Schedule />} />
           <Route path="*" element={<StaffNotFound />} />
         </Route>
