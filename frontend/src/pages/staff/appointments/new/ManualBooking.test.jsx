@@ -46,7 +46,7 @@ async function fillAndPick(user) {
   await user.click(await screen.findByRole('button', { name: /3 December/ }))
   await user.click(await screen.findByRole('button', { name: '10:30' }))
   await user.type(screen.getByLabelText('Name'), 'Ion Popescu')
-  await user.type(screen.getByLabelText('Phone'), '0712 345 678')
+  await user.type(screen.getByLabelText('Phone'), '0700 000 102')
 }
 
 const posts = (fetchMock) => fetchMock.mock.calls.filter((c) => c[1]?.method === 'POST')
@@ -75,7 +75,7 @@ describe('ManualBooking', () => {
       date: '2026-12-03',
       time: '10:30',
       customer_name: 'Ion Popescu',
-      customer_phone: '0712 345 678',
+      customer_phone: '0700 000 102',
       customer_email: null,
       note: null,
       lang: 'ro',
@@ -112,7 +112,7 @@ describe('ManualBooking', () => {
     await user.click(await screen.findByRole('button', { name: /3 December/ }))
     await user.click(await screen.findByRole('button', { name: '10:00' }))
     await user.type(screen.getByLabelText('Name'), 'Ion')
-    await user.type(screen.getByLabelText('Phone'), '0712345678')
+    await user.type(screen.getByLabelText('Phone'), '0700000102')
     await user.selectOptions(select, '20')
     await user.click(screen.getByRole('button', { name: 'Add appointment' }))
     await waitFor(() => expect(posts(fetchMock)).toHaveLength(1))

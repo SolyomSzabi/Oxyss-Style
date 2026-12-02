@@ -39,12 +39,12 @@ describe('Appointments (day view)', () => {
 
     const block = await screen.findByRole('button', { name: /^10:00–10:30, Ana Test, Haircut, Confirmed/ })
     expect(within(block).getByText('10:00')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: '+40712345678' })).toBeNull()
+    expect(screen.queryByRole('link', { name: '+40700000102' })).toBeNull()
 
     await user.click(block)
 
     const sheet = await screen.findByRole('dialog')
-    expect(within(sheet).getByRole('link', { name: '+40712345678' })).toHaveAttribute('href', 'tel:+40712345678')
+    expect(within(sheet).getByRole('link', { name: '+40700000102' })).toHaveAttribute('href', 'tel:+40700000102')
     expect(within(sheet).getByRole('link', { name: 'ana@example.com' })).toHaveAttribute('href', 'mailto:ana@example.com')
     expect(within(sheet).getByText(/use the clipper/)).toHaveClass('whitespace-pre-line')
   })

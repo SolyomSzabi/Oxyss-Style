@@ -91,7 +91,7 @@ def payload(**over: object) -> dict:
         "date": MONDAY.isoformat(),
         "time": "10:00",
         "customer_name": "Ion Popescu",
-        "customer_phone": "0741 123 456",
+        "customer_phone": "0700 000 101",
         "customer_email": "Ion@Example.com",
         "lang": "ro",
         **over,
@@ -123,7 +123,7 @@ async def test_booking_computes_everything_on_the_server(api: AsyncClient, mongo
     doc = await mongo_db.appointments.find_one()
     assert doc["start"].utcoffset() == timedelta(0)
     assert doc["start"] == datetime(2026, 12, 7, 8, 0, tzinfo=UTC)  # 10:00 in Bucharest
-    assert doc["customer_phone"] == "+40741123456"
+    assert doc["customer_phone"] == "+40700000101"
     assert doc["customer_email"] == "ion@example.com"
     assert doc["source"] == "online" and doc["price_minor"] == 6000
 
@@ -258,11 +258,11 @@ async def test_invalid_input_is_422(api: AsyncClient, extra):
 async def test_note_may_contain_newlines_and_phones_are_normalized(api: AsyncClient, mongo_db):
     resp = await api.post(
         "/api/appointments",
-        json=payload(note="line1\nline2", customer_phone="0040 (741) 123-456"),
+        json=payload(note="line1\nline2", customer_phone="0040 (700) 000-101"),
     )
     assert resp.status_code == 201
     doc = await mongo_db.appointments.find_one()
-    assert doc["note"] == "line1\nline2" and doc["customer_phone"] == "+40741123456"
+    assert doc["note"] == "line1\nline2" and doc["customer_phone"] == "+40700000101"
 
 
 async def test_booking_rate_limit(api: AsyncClient):
@@ -308,7 +308,7 @@ async def _race(db: AsyncDatabase, monkeypatch: pytest.MonkeyPatch, no_lock: boo
     times = ["10:00", "10:15", "10:30", "10:00", "10:15"]
     results = await asyncio.gather(
         *(
-            make(db, service_id="beard", time=t, customer_phone=f"07411234{i:02}")
+            make(db, service_id="beard", time=t, customer_phone=f"07000001{i:02}")
             for i, t in enumerate(times)
         ),
         return_exceptions=True,
@@ -594,7 +594,7 @@ async def test_barber_booking_allows_no_email_shorter_duration_and_ignores_limit
         mongo_db, "amy", *av.day_bounds(MONDAY), status=Status.CONFIRMED
     )
     assert [d["start"] for d in listed] == sorted(d["start"] for d in listed) and len(listed) == 2
-    assert AppointmentBarber.from_doc(listed[0]).customer_phone == "+40741123456"
+    assert AppointmentBarber.from_doc(listed[0]).customer_phone == "+40700000101"
 
 
 async def test_purge_anonymizes_old_appointments_only(mongo_db: AsyncDatabase):
@@ -709,18 +709,18 @@ def test_login_counters_group_ipv6_by_48(header, key):
 
 async def test_erase_customer_data_on_request(mongo_db: AsyncDatabase):
     await seed(mongo_db)
-    past = await make(mongo_db)  # 0741 123 456 / ion@example.com, Monday 10:00
+    past = await make(mongo_db)  # 0700 000 101 / ion@example.com, Monday 10:00
     upcoming = await make(mongo_db, date="2026-12-21")
     other = await make(
         mongo_db, time="12:00", customer_phone="0722 000 000", customer_email="ana@example.com"
     )
     now = local(MONDAY, time(12))  # after the first booking, before the second
 
-    dry = await svc.erase_customer_data(mongo_db, now, phone="+40741123456", dry_run=True)
+    dry = await svc.erase_customer_data(mongo_db, now, phone="+40700000101", dry_run=True)
     assert (dry.anonymized, dry.cancelled) == (2, 1)
     assert (await mongo_db.appointments.find_one({"_id": past["_id"]}))["customer_phone"]
 
-    result = await svc.erase_customer_data(mongo_db, now, phone="0741-123-456")
+    result = await svc.erase_customer_data(mongo_db, now, phone="0700-000-101")
 
     assert (result.anonymized, result.cancelled) == (2, 1)
     gone = await mongo_db.appointments.find_one({"_id": past["_id"]})
@@ -729,7 +729,7 @@ async def test_erase_customer_data_on_request(mongo_db: AsyncDatabase):
     assert (await mongo_db.appointments.find_one({"_id": upcoming["_id"]}))["status"] == "cancelled"
     kept = await mongo_db.appointments.find_one({"_id": other["_id"]})
     assert kept["customer_email"] == "ana@example.com" and "anonymized_at" not in kept
-    again = await svc.erase_customer_data(mongo_db, now, phone="0741123456")
+    again = await svc.erase_customer_data(mongo_db, now, phone="0700000101")
     assert (again.anonymized, again.cancelled) == (0, 0)
 
 
@@ -750,12 +750,12 @@ async def test_erase_requires_a_valid_identifier(mongo_db: AsyncDatabase, kwargs
 
 def test_cli_erase_parser():
     args = build_parser().parse_args(
-        ["appointments", "erase", "--phone", "0741 123 456", "--dry-run"]
+        ["appointments", "erase", "--phone", "0700 000 101", "--dry-run"]
     )
 
     assert (args.command, args.phone, args.email, args.dry_run) == (
         "erase",
-        "0741 123 456",
+        "0700 000 101",
         None,
         True,
     )
@@ -764,9 +764,9 @@ def test_cli_erase_parser():
 async def test_cli_list_shows_anonymized_appointments(mongo_db: AsyncDatabase):
     await seed(mongo_db)
     await make(mongo_db)
-    await svc.erase_customer_data(mongo_db, NOW, phone="0741 123 456")
+    await svc.erase_customer_data(mongo_db, NOW, phone="0700 000 101")
     args = build_parser().parse_args(["appointments", "list", "amy", "--date", "2026-12-07"])
 
     out = await _appointments(mongo_db, args)
 
-    assert "(anonymized)" in out and "+40741123456" not in out
+    assert "(anonymized)" in out and "+40700000101" not in out

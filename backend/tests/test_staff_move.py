@@ -60,7 +60,7 @@ async def test_barber_moves_own_booking_thirty_minutes_earlier(staff: Staff):
     out = response.json()
     assert out["time"] == "09:30" and out["end_time"] == "10:00"
     assert out["duration_minutes"] == 30 and out["price"] == 60.0 and out["status"] == "confirmed"
-    assert out["customer_phone"] == "+40741123456" and out["moved_at"] is not None
+    assert out["customer_phone"] == "+40700000101" and out["moved_at"] is not None
     after = await stored(staff, id_)
     assert after["start"] == local(MONDAY, time(9, 30)) and after["end"] == local(MONDAY, time(10))
     assert after["price_minor"] == before["price_minor"] == 6000

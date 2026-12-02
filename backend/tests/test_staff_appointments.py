@@ -27,13 +27,14 @@ def body(**over: object) -> dict:
         "date": MONDAY.isoformat(),
         "time": "10:00",
         "customer_name": "Ion Popescu",
-        "customer_phone": "0741 123 456",
+        "customer_phone": "0700 000 101",
         **over,
     }
 
 
 async def online(staff: Staff, barber_id: str, at: str = "10:00") -> str:
-    data = AppointmentCreate(**{**body(barber_id=barber_id, time=at), "customer_email": "a@b.ro"})
+    fields = {**body(barber_id=barber_id, time=at), "customer_email": "a@example.com"}
+    data = AppointmentCreate(**fields)
     doc = await svc.create_booking(staff.db, data, NOW, source=Source.ONLINE)
     return str(doc["_id"])
 
@@ -54,8 +55,9 @@ async def test_every_barber_sees_all_appointments_with_contacts(staff: Staff):
     assert response.status_code == 200
     rows = response.json()
     assert [(r["barber_id"], r["time"]) for r in rows] == [("amy", "10:00"), ("bob", "11:00")]
-    assert rows[1]["customer_phone"] == "+40741123456"
-    assert rows[1]["customer_email"] == "a@b.ro" and rows[1]["customer_name"] == "Ion Popescu"
+    assert rows[1]["customer_phone"] == "+40700000101"
+    assert rows[1]["customer_email"] == "a@example.com"
+    assert rows[1]["customer_name"] == "Ion Popescu"
     assert response.headers["cache-control"] == "no-store"
     assert "created_by" not in response.text
 
@@ -171,7 +173,7 @@ async def test_barber_books_for_self(staff: Staff):
     assert response.status_code == 201
     out = response.json()
     assert out["source"] == "barber" and out["status"] == "confirmed"
-    assert out["customer_phone"] == "+40741123456" and out["customer_email"] is None
+    assert out["customer_phone"] == "+40700000101" and out["customer_email"] is None
     assert out["time"] == "10:00" and out["price"] == 60.0
     doc = await staff.db.appointments.find_one({"_id": ObjectId(out["id"])})
     assert doc["created_by"] == staff.accounts["amy"].id and doc["source"] == "barber"
@@ -256,7 +258,7 @@ async def test_public_endpoints_never_return_contact_details(staff: Staff, monke
     ):
         texts.append((await staff.client.get(path)).text)
     for text in texts:
-        for needle in ("741123456", "secret.person", "other.person", "Popescu"):
+        for needle in ("700000101", "secret.person", "other.person", "Popescu"):
             assert needle not in text
 
 

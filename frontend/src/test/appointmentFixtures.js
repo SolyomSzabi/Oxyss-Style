@@ -14,7 +14,7 @@ export function appointment(overrides = {}) {
     after_hours: false,
     status: 'confirmed',
     customer_name: 'Ana Test',
-    customer_phone: '+40712345678',
+    customer_phone: '+40700000102',
     customer_email: 'ana@example.com',
     note: null,
     source: 'online',
