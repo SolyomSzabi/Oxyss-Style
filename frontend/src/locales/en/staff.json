@@ -81,7 +81,8 @@
     },
     "empty": {
       "day": "No appointments on this day.",
-      "filtered": "No appointments match these filters."
+      "filtered": "No appointments match these filters.",
+      "week": "No appointments this week."
     },
     "card": {
       "afterHours": "After hours",
@@ -96,7 +97,8 @@
     },
     "week": {
       "prev": "Previous week",
-      "next": "Next week"
+      "next": "Next week",
+      "noneDay": "—"
     },
     "actions": {
       "confirm": "Confirm",
@@ -107,6 +109,11 @@
       "shortenPick": "Duration",
       "shortenApply": "Apply",
       "label": "Actions for the {{time}} appointment"
+    },
+    "view": {
+      "label": "View",
+      "day": "Day",
+      "week": "Week"
     }
   }
 }

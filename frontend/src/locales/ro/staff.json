@@ -81,7 +81,8 @@
     },
     "empty": {
       "day": "Nicio programare în această zi.",
-      "filtered": "Nicio programare cu aceste filtre."
+      "filtered": "Nicio programare cu aceste filtre.",
+      "week": "Nicio programare în această săptămână."
     },
     "card": {
       "afterHours": "După program",
@@ -96,7 +97,8 @@
     },
     "week": {
       "prev": "Săptămâna precedentă",
-      "next": "Săptămâna următoare"
+      "next": "Săptămâna următoare",
+      "noneDay": "—"
     },
     "actions": {
       "confirm": "Confirmă",
@@ -107,6 +109,11 @@
       "shortenPick": "Durată",
       "shortenApply": "Aplică",
       "label": "Acțiuni pentru programarea de la {{time}}"
+    },
+    "view": {
+      "label": "Mod de afișare",
+      "day": "Zi",
+      "week": "Săptămână"
     }
   }
 }

@@ -8,9 +8,10 @@ const arrow =
 
 /**
  * Previous/next, "today" and the week of the chosen day as a strip of buttons.
- * `step` is how many days the arrows move (1 for the day view, 7 for the week view).
+ * `step` is how many days the arrows move (1 for the day view, 7 for the week view);
+ * `onPick` is what tapping a day of the strip does (default: same as the arrows).
  */
-export default function DayStrip({ date, onChange, step = 1 }) {
+export default function DayStrip({ date, onChange, onPick = onChange, step = 1 }) {
   const { t, i18n } = useTranslation('staff')
   const locale = localeFor(i18n.resolvedLanguage)
   const today = shopToday()
@@ -59,7 +60,7 @@ export default function DayStrip({ date, onChange, step = 1 }) {
                 type="button"
                 aria-pressed={selected}
                 aria-current={day === today ? 'date' : undefined}
-                onClick={() => onChange(day)}
+                onClick={() => onPick(day)}
                 className={`flex min-h-14 w-full flex-col items-center justify-center border text-sm leading-tight transition-colors ${
                   selected ? 'border-wall bg-wall text-bone' : 'border-greige bg-white hover:border-wall'
                 } ${day === today && !selected ? 'border-b-2 border-b-neon' : ''}`}
