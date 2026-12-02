@@ -61,5 +61,42 @@
   "notFound": {
     "title": "Page not found",
     "back": "Back to appointments"
+  },
+  "appointments": {
+    "title": "Appointments",
+    "updating": "Updating…",
+    "day": {
+      "prev": "Previous day",
+      "next": "Next day",
+      "today": "Today",
+      "pick": "Pick a day"
+    },
+    "filters": {
+      "barber": "Barber",
+      "all": "All",
+      "mine": "Mine",
+      "status": "Status",
+      "anyStatus": "All",
+      "showCancelled": "Show cancelled ones too"
+    },
+    "empty": {
+      "day": "No appointments on this day.",
+      "filtered": "No appointments match these filters."
+    },
+    "card": {
+      "afterHours": "After hours",
+      "minutes": "{{count}} min",
+      "sourceOnline": "Online",
+      "sourceBarber": "Added by a barber",
+      "phone": "Phone",
+      "email": "Email",
+      "note": "Note",
+      "removed": "Customer details were erased",
+      "barber": "Barber: {{name}}"
+    },
+    "week": {
+      "prev": "Previous week",
+      "next": "Next week"
+    }
   }
 }

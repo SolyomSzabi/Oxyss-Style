@@ -61,5 +61,42 @@
   "notFound": {
     "title": "Az oldal nem található",
     "back": "Vissza a foglalásokhoz"
+  },
+  "appointments": {
+    "title": "Foglalások",
+    "updating": "Frissítés…",
+    "day": {
+      "prev": "Előző nap",
+      "next": "Következő nap",
+      "today": "Ma",
+      "pick": "Válassz napot"
+    },
+    "filters": {
+      "barber": "Fodrász",
+      "all": "Mindenki",
+      "mine": "Az enyéim",
+      "status": "Állapot",
+      "anyStatus": "Mind",
+      "showCancelled": "Lemondott foglalások megjelenítése"
+    },
+    "empty": {
+      "day": "Ezen a napon nincs foglalás.",
+      "filtered": "Nincs foglalás ezekkel a szűrőkkel."
+    },
+    "card": {
+      "afterHours": "Munkaidőn túl",
+      "minutes": "{{count}} perc",
+      "sourceOnline": "Online",
+      "sourceBarber": "Fodrász rögzítette",
+      "phone": "Telefon",
+      "email": "E-mail",
+      "note": "Megjegyzés",
+      "removed": "Az ügyfél adatait törölték",
+      "barber": "Fodrász: {{name}}"
+    },
+    "week": {
+      "prev": "Előző hét",
+      "next": "Következő hét"
+    }
   }
 }

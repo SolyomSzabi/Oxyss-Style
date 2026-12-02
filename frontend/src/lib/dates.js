@@ -64,3 +64,24 @@ export function shopNowTime(now = new Date()) {
     hourCycle: 'h23',
   }).format(now)
 }
+
+/** The Monday of the week that contains `isoDate`. */
+export function weekStart(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  const weekday = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7
+  return addDays(isoDate, -weekday)
+}
+
+/** The seven days (Monday first) of the week that contains `isoDate`. */
+export function weekDays(isoDate) {
+  const monday = weekStart(isoDate)
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+}
+
+/** Whether `value` is a real YYYY-MM-DD calendar date. */
+export function isIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(y, m - 1, d))
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d
+}
