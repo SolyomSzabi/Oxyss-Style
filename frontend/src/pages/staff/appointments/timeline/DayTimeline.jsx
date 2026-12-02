@@ -25,8 +25,8 @@ const POLL_MS = 60_000
 // A failed save keeps the bar open for a retry only when nothing says the data is outdated.
 const STALE_STATUSES = [403, 404, 409]
 const MOVE_LIMIT = 'errors.moveLimit'
-// The drag hint is shown until the first successful drag in this tab (not personal data).
-const HINT_KEY = 'oxyss_staff_move_hint_done'
+// The drag hint is shown until the first successful drag on this view. Kept in component
+// state on purpose: the cookie policy lists everything the site stores in the browser.
 
 /** Whether the booking's service has an after-hours price (falls back to how it was booked). */
 function afterHoursAllowed(appointment, services) {
@@ -52,7 +52,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
   const [message, setMessage] = useState(null)
-  const [hintDone, setHintDone] = useState(() => sessionStorage.getItem(HINT_KEY) === '1')
+  const [hintDone, setHintDone] = useState(false)
 
   const scrollRef = useRef(null)
   const contextRef = useRef({})
@@ -181,7 +181,6 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
         time: toTime(target.minute),
       })
       applyMoved(updated)
-      sessionStorage.setItem(HINT_KEY, '1')
       setHintDone(true)
       drag.cancel()
     } catch (error) {
