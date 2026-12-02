@@ -5,7 +5,7 @@ import { useAuth } from '../../../lib/staffAuth.jsx'
 const STATUSES = ['pending', 'confirmed', 'completed', 'no_show', 'cancelled']
 
 function chip(active) {
-  return `inline-flex min-h-11 items-center border px-4 font-medium transition-colors ${
+  return `inline-flex min-h-11 shrink-0 items-center border px-4 font-medium whitespace-nowrap transition-colors ${
     active ? 'border-wall bg-wall text-bone' : 'border-wall/40 bg-white hover:border-wall'
   }`
 }
@@ -13,8 +13,9 @@ function chip(active) {
 /**
  * All / Mine / one chip per barber, a status select and the "show cancelled" toggle.
  * `barber` is '' for everyone, otherwise a barber id. `onChange` gets the changed part.
+ * The day view has no status filter (`showStatus` false): it shows the day as it is.
  */
-export default function AppointmentFilters({ barbers, barber, status, showCancelled, onChange }) {
+export default function AppointmentFilters({ barbers, barber, status = '', showCancelled, showStatus = true, onChange }) {
   const { t } = useTranslation('staff')
   const { account } = useAuth()
   const own = account?.barber_id
@@ -22,7 +23,7 @@ export default function AppointmentFilters({ barbers, barber, status, showCancel
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label={t('appointments.filters.barber')} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('appointments.filters.barber')} className="flex gap-2 overflow-x-auto sm:flex-wrap">
         <button type="button" aria-pressed={barber === ''} className={chip(barber === '')} onClick={() => onChange({ barber: '' })}>
           {t('appointments.filters.all')}
         </button>
@@ -39,21 +40,23 @@ export default function AppointmentFilters({ barbers, barber, status, showCancel
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <label className="flex items-center gap-2">
-          <span className="font-medium">{t('appointments.filters.status')}</span>
-          <select
-            value={status}
-            onChange={(event) => onChange({ status: event.target.value })}
-            className="min-h-11 border border-vein/40 bg-white px-2"
-          >
-            <option value="">{t('appointments.filters.anyStatus')}</option>
-            {STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {t(`status.${value}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {showStatus && (
+          <label className="flex items-center gap-2">
+            <span className="font-medium">{t('appointments.filters.status')}</span>
+            <select
+              value={status}
+              onChange={(event) => onChange({ status: event.target.value })}
+              className="min-h-11 border border-vein/40 bg-white px-2"
+            >
+              <option value="">{t('appointments.filters.anyStatus')}</option>
+              {STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`status.${value}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { appointment, BARBERS } from '../../../test/appointmentFixtures.js'
+import { appointment, BARBERS, SERVICES } from '../../../test/appointmentFixtures.js'
 import { barberAccount, jsonResponse, renderStaff, signedIn, stubFetch } from '../../../test/staffTestUtils.jsx'
 import Appointments from './Appointments.jsx'
 
@@ -16,6 +16,9 @@ function mount(items, patch = (url, options) => jsonResponse(200, { ...items[0],
   const fetchMock = stubFetch({
     'GET /auth/me': [200, barberAccount],
     'GET /barbers': [200, BARBERS],
+    'GET /services': [200, SERVICES],
+    'GET /staff/breaks': [200, []],
+    'GET /staff/blocks': [200, []],
     'GET /staff/appointments?': () => [200, state.items],
     'PATCH /staff/appointments/': patch,
   })
@@ -27,6 +30,9 @@ function mount(items, patch = (url, options) => jsonResponse(200, { ...items[0],
   )
   return { fetchMock, state }
 }
+
+/** Taps the booking block to open its sheet, where the actions are. */
+const openSheet = async (user) => user.click(await screen.findByRole('button', { name: /Ana Test/ }))
 
 const patches = (fetchMock) => fetchMock.mock.calls.filter((c) => c[1]?.method === 'PATCH')
 
@@ -43,6 +49,7 @@ describe('AppointmentActions', () => {
   it('confirms a pending appointment and shows the answer from the server', async () => {
     const user = userEvent.setup()
     const { fetchMock } = mount([appointment({ status: 'pending', time: '15:00', end_time: '15:30' })])
+    await openSheet(user)
     await user.click(await screen.findByRole('button', { name: 'Confirm' }))
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull())
@@ -54,6 +61,7 @@ describe('AppointmentActions', () => {
   it('needs a second tap to cancel', async () => {
     const user = userEvent.setup()
     const { fetchMock } = mount([appointment({ time: '15:00', end_time: '15:30' })])
+    await openSheet(user)
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
     expect(patches(fetchMock)).toHaveLength(0)
 
@@ -63,8 +71,10 @@ describe('AppointmentActions', () => {
   })
 
   it('offers complete and no-show only once the appointment has started', async () => {
+    const user = userEvent.setup()
     mount([appointment({ time: '15:00', end_time: '15:30' })])
-    await screen.findByText('Ana Test')
+    await openSheet(user)
+    await screen.findByRole('button', { name: 'Cancel' })
     expect(screen.queryByRole('button', { name: 'Complete' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'No-show' })).toBeNull()
   })
@@ -72,6 +82,7 @@ describe('AppointmentActions', () => {
   it('offers complete and no-show for a started appointment', async () => {
     const user = userEvent.setup()
     const { fetchMock } = mount([appointment({ time: '09:30', end_time: '10:00' })])
+    await openSheet(user)
     await user.click(await screen.findByRole('button', { name: 'No-show' }))
     expect(screen.getByRole('button', { name: 'Complete' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }))
@@ -83,6 +94,7 @@ describe('AppointmentActions', () => {
   it('shortens to a chosen duration (15 up to current minus 5)', async () => {
     const user = userEvent.setup()
     const { fetchMock } = mount([appointment({ time: '15:00', end_time: '15:30', duration_minutes: 30 })])
+    await openSheet(user)
     const select = await screen.findByRole('combobox', { name: 'Shorten to' })
     expect(within(select).getAllByRole('option').map((o) => o.value)).toEqual(['', '15', '20', '25'])
     expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
@@ -106,6 +118,7 @@ describe('AppointmentActions', () => {
       [appointment({ status: 'pending', time: '15:00', end_time: '15:30' })],
       () => jsonResponse(409, { detail: 'confirmed -> confirmed is not allowed' }),
     )
+    await openSheet(user)
     await user.click(await screen.findByRole('button', { name: 'Confirm' }))
 
     expect(await screen.findByText(/Something changed in the meantime/)).toBeInTheDocument()

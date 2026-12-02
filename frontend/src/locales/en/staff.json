@@ -115,7 +115,8 @@
       "prev": "Previous day",
       "next": "Next day",
       "today": "Today",
-      "pick": "Pick a day"
+      "pick": "Pick a day",
+      "date": "Date"
     },
     "filters": {
       "barber": "Barber",
@@ -161,7 +162,18 @@
       "day": "Day",
       "week": "Week"
     },
-    "created": "Appointment added."
+    "created": "Appointment added.",
+    "timeline": {
+      "label": "Day schedule",
+      "past": "Past",
+      "afterHours": "After hours",
+      "blockShop": "Shop closed",
+      "blockBarber": "Not available",
+      "inactive": "No longer active",
+      "hint": "Not bookable: {{what}}",
+      "sheet": "Appointment at {{time}}",
+      "close": "Close"
+    }
   },
   "manual": {
     "title": "New appointment",

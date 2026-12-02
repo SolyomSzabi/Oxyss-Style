@@ -115,7 +115,8 @@
       "prev": "Előző nap",
       "next": "Következő nap",
       "today": "Ma",
-      "pick": "Válassz napot"
+      "pick": "Válassz napot",
+      "date": "Dátum"
     },
     "filters": {
       "barber": "Fodrász",
@@ -161,7 +162,18 @@
       "day": "Nap",
       "week": "Hét"
     },
-    "created": "A foglalás rögzítve."
+    "created": "A foglalás rögzítve.",
+    "timeline": {
+      "label": "A nap beosztása",
+      "past": "Elmúlt",
+      "afterHours": "Nyitvatartás után",
+      "blockShop": "A szalon zárva",
+      "blockBarber": "Nem elérhető",
+      "inactive": "Már nem aktív",
+      "hint": "Nem foglalható: {{what}}",
+      "sheet": "Foglalás {{time}}-kor",
+      "close": "Bezár"
+    }
   },
   "manual": {
     "title": "Új foglalás",

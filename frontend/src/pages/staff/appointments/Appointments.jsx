@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router'
 
@@ -12,9 +13,10 @@ import { useApi } from '../../../lib/useApi.js'
 import { useStaffQuery } from '../../../lib/useStaffQuery.js'
 import AppointmentActions from './AppointmentActions.jsx'
 import AppointmentFilters from './AppointmentFilters.jsx'
-import AppointmentList from './AppointmentList.jsx'
 import AppointmentWeek from './AppointmentWeek.jsx'
+import DayBar from './DayBar.jsx'
 import DayStrip from './DayStrip.jsx'
+import DayTimeline from './timeline/DayTimeline.jsx'
 
 const POLL_MS = 60_000
 const SLUG = /^[a-z0-9-]{2,32}$/
@@ -51,12 +53,15 @@ export default function Appointments() {
   }
 
   const barbers = useApi('/barbers')
-  const days = params.view === 'week' ? weekDays(params.date) : [params.date]
-  const range = `from=${days[0]}&to=${days[days.length - 1]}`
+  const [reloadToken, setReloadToken] = useState(0)
+  const week = params.view === 'week'
+  const days = weekDays(params.date)
   const barberQuery = params.barber ? `&barber_id=${encodeURIComponent(params.barber)}` : ''
-  const { data, error, loading, reload, setData } = useStaffQuery(`/staff/appointments?${range}${barberQuery}`, {
-    pollMs: POLL_MS,
-  })
+  // The day view loads its own data (DayTimeline); only the week view is fetched here.
+  const { data, error, loading, reload, setData } = useStaffQuery(
+    week ? `/staff/appointments?from=${days[0]}&to=${days[6]}${barberQuery}` : null,
+    { pollMs: POLL_MS },
+  )
 
   const items = data
     ? sortAppointments(filterAppointments(data, { status: params.status, showCancelled: params.showCancelled }))
@@ -73,54 +78,55 @@ export default function Appointments() {
   }
 
   return (
-    <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('appointments.title')}</h1>
-        <button type="button" className={secondaryButton} onClick={reload}>
+    <section className="space-y-3 md:space-y-5">
+      <div className="flex items-center gap-2 md:flex-wrap md:justify-between md:gap-3">
+        <h1 className="sr-only text-3xl font-bold md:not-sr-only">{t('appointments.title')}</h1>
+        <div role="group" aria-label={t('appointments.view.label')} className="flex flex-1 md:order-last md:flex-none">
+          {['day', 'week'].map((view) => (
+            <button
+              key={view}
+              type="button"
+              aria-pressed={params.view === view}
+              onClick={() => update({ view })}
+              className={`min-h-11 flex-1 border border-wall px-5 font-medium transition-colors md:flex-none ${
+                params.view === view ? 'bg-wall text-bone' : 'bg-white hover:bg-marble-shade'
+              }`}
+            >
+              {t(`appointments.view.${view}`)}
+            </button>
+          ))}
+        </div>
+        <button type="button" className={secondaryButton} onClick={week ? reload : () => setReloadToken((n) => n + 1)}>
           {t('common.refresh')}
         </button>
       </div>
 
-      <div role="group" aria-label={t('appointments.view.label')} className="flex">
-        {['day', 'week'].map((view) => (
-          <button
-            key={view}
-            type="button"
-            aria-pressed={params.view === view}
-            onClick={() => update({ view })}
-            className={`min-h-11 flex-1 border border-wall px-5 font-medium transition-colors sm:flex-none ${
-              params.view === view ? 'bg-wall text-bone' : 'bg-white hover:bg-marble-shade'
-            }`}
-          >
-            {t(`appointments.view.${view}`)}
-          </button>
-        ))}
-      </div>
-      <DayStrip
-        date={params.date}
-        step={params.view === 'week' ? 7 : 1}
-        onChange={(date) => update({ date })}
-        onPick={(date) => update({ date, view: 'day' })}
-      />
-      <AppointmentFilters barbers={barbers.data} {...params} onChange={update} />
+      {week ? (
+        <DayStrip date={params.date} step={7} onChange={(date) => update({ date })} onPick={(date) => update({ date, view: 'day' })} />
+      ) : (
+        <DayBar date={params.date} onChange={(date) => update({ date })} />
+      )}
+      <AppointmentFilters barbers={barbers.data} {...params} showStatus={week} onChange={update} />
 
       {created && <Notice tone="success">{t('appointments.created')}</Notice>}
-      {loading && <p role="status">{t('common.loading')}</p>}
-      {!loading && error && !data && <ErrorState error={error} onRetry={reload} />}
-      {data && error && <Notice tone="error">{t(errorKey(error))}</Notice>}
-      {data && items.length === 0 && (
-        <EmptyState>
-          {data.length === 0
-            ? t(params.view === 'week' ? 'appointments.empty.week' : 'appointments.empty.day')
-            : t('appointments.empty.filtered')}
-        </EmptyState>
+
+      {!week && !barbers.loading && (
+        <DayTimeline
+          date={params.date}
+          barbers={barbers.data ?? []}
+          barberFilter={params.barber}
+          showCancelled={params.showCancelled}
+          reloadToken={reloadToken}
+        />
       )}
-      {data && items.length > 0 && params.view === 'day' && (
-        <AppointmentList items={items} renderActions={renderActions} />
+
+      {week && loading && <p role="status">{t('common.loading')}</p>}
+      {week && !loading && error && !data && <ErrorState error={error} onRetry={reload} />}
+      {week && data && error && <Notice tone="error">{t(errorKey(error))}</Notice>}
+      {week && data && items.length === 0 && (
+        <EmptyState>{data.length === 0 ? t('appointments.empty.week') : t('appointments.empty.filtered')}</EmptyState>
       )}
-      {data && items.length > 0 && params.view === 'week' && (
-        <AppointmentWeek days={days} items={items} renderActions={renderActions} />
-      )}
+      {week && data && items.length > 0 && <AppointmentWeek days={days} items={items} renderActions={renderActions} />}
     </section>
   )
 }

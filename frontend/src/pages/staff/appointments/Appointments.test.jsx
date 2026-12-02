@@ -1,9 +1,9 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { appointment, BARBERS } from '../../../test/appointmentFixtures.js'
+import { appointment, BARBERS, SERVICES } from '../../../test/appointmentFixtures.js'
 import { barberAccount, renderStaff, signedIn, stubFetch } from '../../../test/staffTestUtils.jsx'
 import Appointments from './Appointments.jsx'
 
@@ -12,6 +12,9 @@ function mount(items, path = '/staff/appointments?date=2026-12-02') {
   const fetchMock = stubFetch({
     'GET /auth/me': [200, barberAccount],
     'GET /barbers': [200, BARBERS],
+    'GET /services': [200, SERVICES],
+    'GET /staff/breaks': [200, []],
+    'GET /staff/blocks': [200, []],
     'GET /staff/appointments': () => [200, items],
   })
   renderStaff(
@@ -30,15 +33,20 @@ afterEach(() => {
 })
 
 describe('Appointments (day view)', () => {
-  it('lists the day with times, service, price and contact links', async () => {
+  it('shows the day as blocks and opens the details with contact links when tapped', async () => {
+    const user = userEvent.setup()
     mount([appointment({ note: 'Please\nuse the clipper' })])
 
-    expect(await screen.findByText('Ana Test')).toBeInTheDocument()
-    expect(screen.getByText(/^10:00/)).toBeInTheDocument()
-    expect(screen.getByText('Haircut')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '+40712345678' })).toHaveAttribute('href', 'tel:+40712345678')
-    expect(screen.getByRole('link', { name: 'ana@example.com' })).toHaveAttribute('href', 'mailto:ana@example.com')
-    expect(screen.getByText(/use the clipper/)).toHaveClass('whitespace-pre-line')
+    const block = await screen.findByRole('button', { name: /^10:00–10:30, Ana Test, Haircut, Confirmed/ })
+    expect(within(block).getByText('10:00')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '+40712345678' })).toBeNull()
+
+    await user.click(block)
+
+    const sheet = await screen.findByRole('dialog')
+    expect(within(sheet).getByRole('link', { name: '+40712345678' })).toHaveAttribute('href', 'tel:+40712345678')
+    expect(within(sheet).getByRole('link', { name: 'ana@example.com' })).toHaveAttribute('href', 'mailto:ana@example.com')
+    expect(within(sheet).getByText(/use the clipper/)).toHaveClass('whitespace-pre-line')
   })
 
   it('asks the API for the day and for all barbers by default', async () => {
@@ -50,14 +58,19 @@ describe('Appointments (day view)', () => {
   })
 
   it('renders customer text as text, never as markup', async () => {
+    const user = userEvent.setup()
     mount([appointment({ customer_name: '<img src=x onerror=alert(1)>', note: '<b>bold</b>' })])
-    expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: /<img src=x onerror=alert\(1\)>/ }))
+    expect(await screen.findAllByText('<img src=x onerror=alert(1)>')).not.toHaveLength(0)
+    expect(await screen.findByText('<b>bold</b>', { exact: false })).toBeInTheDocument()
     expect(document.querySelector('img')).toBeNull()
     expect(document.querySelector('b')).toBeNull()
   })
 
   it('shows a dash instead of links for anonymized appointments', async () => {
+    const user = userEvent.setup()
     mount([appointment({ customer_name: '', customer_phone: null, customer_email: null })])
+    await user.click(await screen.findByRole('button', { name: /^10:00–10:30/ }))
     expect(await screen.findByText('Customer details were erased')).toBeInTheDocument()
     expect(screen.queryByRole('link')).toBeNull()
   })
@@ -65,26 +78,35 @@ describe('Appointments (day view)', () => {
   it('hides cancelled appointments until asked', async () => {
     const user = userEvent.setup()
     mount([appointment(), appointment({ id: 'a2', time: '11:00', end_time: '11:30', customer_name: 'Bela Cancelled', status: 'cancelled' })])
-    await screen.findByText('Ana Test')
-    expect(screen.queryByText('Bela Cancelled')).toBeNull()
+    await screen.findByRole('button', { name: /Ana Test/ })
+    expect(screen.queryByRole('button', { name: /Bela Cancelled/ })).toBeNull()
     await user.click(screen.getByLabelText('Show cancelled ones too'))
-    expect(await screen.findByText('Bela Cancelled')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Bela Cancelled/ })).toBeInTheDocument()
   })
 
-  it('"Mine" asks the API for the own barber only', async () => {
+  it('has no status filter in the day view', async () => {
+    mount([appointment()])
+    await screen.findByRole('button', { name: /Ana Test/ })
+    expect(screen.queryByLabelText('Status')).toBeNull()
+  })
+
+  it('"Mine" hides the other barbers columns without asking the API again', async () => {
     const user = userEvent.setup()
-    const fetchMock = mount([appointment()])
-    await screen.findByText('Ana Test')
+    const fetchMock = mount([appointment(), appointment({ id: 'b1', barber_id: 'demo-2', barber_name: 'Boss', customer_name: 'Boss Customer' })])
+    await screen.findByRole('button', { name: /Ana Test/ })
+    expect(screen.getByRole('group', { name: 'Boss' })).toBeInTheDocument()
+
     await user.click(screen.getByRole('button', { name: 'Mine' }))
-    await waitFor(() =>
-      expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('barber_id=demo-1'))).toBe(true),
-    )
+
+    expect(screen.queryByRole('group', { name: 'Boss' })).toBeNull()
+    expect(screen.getByRole('group', { name: 'Demo' })).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('barber_id='))).toBe(false)
   })
 
   it('refetches every 60 seconds while the tab is visible', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const fetchMock = mount([appointment()])
-    await screen.findByText('Ana Test')
+    await screen.findByRole('button', { name: /Ana Test/ })
     const count = () => fetchMock.mock.calls.filter((c) => String(c[0]).includes('/staff/appointments')).length
     expect(count()).toBe(1)
     await act(async () => {

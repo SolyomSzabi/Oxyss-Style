@@ -115,7 +115,8 @@
       "prev": "Ziua precedentă",
       "next": "Ziua următoare",
       "today": "Azi",
-      "pick": "Alege ziua"
+      "pick": "Alege ziua",
+      "date": "Data"
     },
     "filters": {
       "barber": "Frizer",
@@ -161,7 +162,18 @@
       "day": "Zi",
       "week": "Săptămână"
     },
-    "created": "Programarea a fost adăugată."
+    "created": "Programarea a fost adăugată.",
+    "timeline": {
+      "label": "Programul zilei",
+      "past": "Trecut",
+      "afterHours": "După program",
+      "blockShop": "Salon închis",
+      "blockBarber": "Indisponibil",
+      "inactive": "Nu mai este activ",
+      "hint": "Nu se poate rezerva: {{what}}",
+      "sheet": "Programare la {{time}}",
+      "close": "Închide"
+    }
   },
   "manual": {
     "title": "Programare nouă",
