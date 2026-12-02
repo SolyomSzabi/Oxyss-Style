@@ -94,6 +94,11 @@ export default function PrivacyPolicy() {
           <strong>12 luni de la data programării</strong>. Rămân doar datele fără caracter personal
           (serviciul, frizerul, data), pentru evidența internă.
         </li>
+        <li>
+          Emailurile de confirmare trimise clienților se șterg din căsuța de email a salonului în
+          același termen (sau la cererea ta de ștergere); după mutarea în coșul de gunoi, ele mai
+          rămân cel mult 30 de zile, până când coșul se golește automat.
+        </li>
         <li>Încercările eșuate de autentificare: maximum 15 minute.</li>
         <li>Jurnalele tehnice ale serverului: maximum 90 de zile.</li>
         <li>
