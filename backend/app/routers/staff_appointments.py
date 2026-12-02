@@ -14,6 +14,7 @@ from app.models.appointments import (
     BarberBookingCreate,
     Source,
     Status,
+    check_near_date,
 )
 from app.models.common import SLUG_PATTERN
 from app.ratelimit import limiter
@@ -34,6 +35,15 @@ MOVE_RATE_LIMIT = "60/hour"  # per account; a busy day of drag and drop stays we
 Db = Annotated[AsyncDatabase, Depends(get_db)]
 
 
+def _near_or_422(*days: date) -> None:
+    """Dates far from today would overflow datetime arithmetic further down (a 500)."""
+    try:
+        for day in days:
+            check_near_date(day)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @router.get("/appointments", response_model=list[AppointmentBarber])
 async def list_appointments(
     db: Db,
@@ -48,6 +58,7 @@ async def list_appointments(
         raise HTTPException(
             status_code=422, detail=f"'to' must not be before 'from', at most {MAX_RANGE_DAYS} days"
         )
+    _near_or_422(first, last)
     start, end = day_bounds(first)[0], day_bounds(last)[1]
     docs = await appointments.list_appointments(db, barber_id, start, end, status)
     return [AppointmentBarber.from_doc(doc) for doc in docs]

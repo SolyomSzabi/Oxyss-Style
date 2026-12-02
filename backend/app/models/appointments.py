@@ -68,7 +68,7 @@ def normalize_phone(value: str) -> str:
     return phone
 
 
-def _check_near_date(value: date) -> date:
+def check_near_date(value: date) -> date:
     # The booking horizon is checked later (409); this only rejects absurd dates.
     today = datetime.now(SHOP_TZ).date()
     if abs(value - today) > MAX_BOOKING_DATE_DISTANCE:
@@ -89,7 +89,7 @@ class _BookingFields(StrictModel):
     @field_validator("date")
     @classmethod
     def _near_date(cls, value: date) -> date:
-        return _check_near_date(value)
+        return check_near_date(value)
 
     @field_validator("customer_name")
     @classmethod
@@ -149,7 +149,7 @@ class Position(StrictModel):
     @field_validator("date")
     @classmethod
     def _near_date(cls, value: date) -> date:
-        return _check_near_date(value)
+        return check_near_date(value)
 
 
 class AppointmentMove(StrictModel):

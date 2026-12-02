@@ -91,6 +91,9 @@ async def test_list_filters_and_range(staff: Staff):
         {"from": "garbage", "to": "2026-12-01"},
         {"from": "2026-12-01", "to": "2026-12-02", "status": "bogus"},
         {"from": "2026-12-01", "to": "2026-12-02", "barber_id": "NOT A SLUG"},
+        {"from": "9999-12-30", "to": "9999-12-31"},  # would overflow, not a 500
+        {"from": "0001-01-01", "to": "0001-01-02"},
+        {"from": "2026-12-01", "to": "2028-01-01"},  # too far ahead (and too long)
     ],
 )
 async def test_list_rejects_bad_queries(staff: Staff, query: dict):

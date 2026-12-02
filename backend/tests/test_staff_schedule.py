@@ -151,6 +151,9 @@ async def test_break_range_query_is_validated(staff: Staff):
         {"from": "2026-12-07"},  # only one end
         {"to": "2026-12-07"},
         {"from": "garbage", "to": "2026-12-07"},
+        {"from": "9999-12-30", "to": "9999-12-31"},  # would overflow, not a 500
+        {"from": "0001-01-01", "to": "0001-01-02"},
+        {"from": "2028-01-01", "to": "2028-01-02"},  # more than 366 days away
     ):
         assert (await staff.client.get(BREAKS, params=bad, headers=auth)).status_code == 422
     assert (await staff.client.get(BREAKS, params=ok)).status_code == 401

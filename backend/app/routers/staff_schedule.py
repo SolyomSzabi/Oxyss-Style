@@ -8,6 +8,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import get_db
 from app.deps import CurrentAccount, current_account
+from app.models.appointments import check_near_date
 from app.models.availability import BlockCreate, BlockOut, BreakCreate, BreakOut
 from app.models.common import SLUG_PATTERN
 from app.services import availability
@@ -40,6 +41,11 @@ async def list_breaks(
                 status_code=422,
                 detail=f"'to' must not be before 'from', at most {MAX_RANGE_DAYS} days",
             )
+        try:
+            check_near_date(first)
+            check_near_date(last)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         start, end = day_bounds(first)[0], day_bounds(last)[1]
         docs = await availability.list_breaks(db, barber_id, start, end)
     return [BreakOut.from_doc(doc) for doc in docs]
