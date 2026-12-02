@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { useConsent } from '../lib/consent.jsx'
 import { NAV_LINKS, SHOP } from '../lib/shop.js'
+import LonghornSkull from './LonghornSkull.jsx'
 
 const LEGAL_LINKS = [
   { to: '/privacy', key: 'footer.legal.privacy' },
@@ -20,6 +21,7 @@ export default function SiteFooter() {
     <footer className="bg-wall-deep text-led">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
+          <LonghornSkull tone="led" className="mb-3 w-24" />
           <p className="wordmark text-3xl">OXYSS</p>
           <p className="mt-2 text-led-dim">{t('footer.brand.tagline')}</p>
           <ul className="mt-5 flex gap-4 text-sm">

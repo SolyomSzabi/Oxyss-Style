@@ -86,7 +86,8 @@
     },
     "closing": {
       "title": "Foglald le a helyed a székben",
-      "call": "Inkább telefonon? Hívj minket:"
+      "call": "Inkább telefonon? Hívj minket:",
+      "text": "A bicikli a kőfalnak támaszkodik, a pultot bikakoponya őrzi. Neked csak az időpontot kell kiválasztanod."
     }
   },
   "services": {

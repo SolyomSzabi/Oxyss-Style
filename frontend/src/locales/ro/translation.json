@@ -86,7 +86,8 @@
     },
     "closing": {
       "title": "Rezervă-ți locul în scaun",
-      "call": "Preferi la telefon? Sună-ne:"
+      "call": "Preferi la telefon? Sună-ne:",
+      "text": "Bicicleta stă rezemată de peretele de piatră, iar craniul de longhorn păzește recepția. Tu alegi doar ora."
     }
   },
   "services": {

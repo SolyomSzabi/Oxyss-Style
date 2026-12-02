@@ -86,7 +86,8 @@
     },
     "closing": {
       "title": "Save your place in the chair",
-      "call": "Rather call? Phone us:"
+      "call": "Rather call? Phone us:",
+      "text": "The bike leans on the stone wall and a longhorn skull keeps watch over the desk. All you pick is the time."
     }
   },
   "services": {
