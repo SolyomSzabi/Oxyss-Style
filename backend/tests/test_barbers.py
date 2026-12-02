@@ -1,12 +1,14 @@
 import pytest
 from httpx import AsyncClient
 from pydantic import ValidationError
+from pymongo.asynchronous.collection import AsyncCollection
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.cli import build_parser
-from app.db import ensure_indexes
+from app.db import ensure_indexes, slot_index_name
 from app.models.barbers import BarberCreate, BarberUpdate
 from app.services import barbers as svc
+from app.services.availability import BUSY_STATUSES
 
 
 def make(id: str, name: str, sort_order: int = 0, **extra: object) -> BarberCreate:
@@ -141,27 +143,65 @@ async def test_ensure_indexes_idempotent(mongo_db: AsyncDatabase):
     assert "barbers_listing" in names
 
 
-async def test_slot_index_covers_every_busy_status_and_is_rebuilt_when_outdated(
-    mongo_db: AsyncDatabase,
-):
-    def wanted_statuses(info):
-        return info["uniq_barber_slot"]["partialFilterExpression"]["status"]["$in"]
+OLD_STATUSES = ["pending", "confirmed", "completed"]
 
-    # A database created before no_show existed has the old filter under the same name.
-    await mongo_db.appointments.drop_index("uniq_barber_slot")
-    await mongo_db.appointments.create_index(
+
+async def _create_legacy_slot_index(db: AsyncDatabase) -> None:
+    # What a database built before no_show existed has (and what a rolled-back release creates).
+    await db.appointments.create_index(
         [("barber_id", 1), ("start", 1)],
         unique=True,
-        partialFilterExpression={"status": {"$in": ["pending", "confirmed", "completed"]}},
+        partialFilterExpression={"status": {"$in": OLD_STATUSES}},
         name="uniq_barber_slot",
     )
 
+
+def _slot_indexes(info: dict) -> dict:
+    return {name: spec for name, spec in info.items() if name.startswith("uniq_barber_slot")}
+
+
+async def test_slot_index_covers_every_busy_status_and_replaces_outdated_ones(
+    mongo_db: AsyncDatabase,
+):
+    current = slot_index_name(BUSY_STATUSES)
+    await mongo_db.appointments.drop_index(current)
+    await _create_legacy_slot_index(mongo_db)
+
     await ensure_indexes(mongo_db)
 
-    info = await mongo_db.appointments.index_information()
-    assert "no_show" in wanted_statuses(info)
-    assert info["uniq_barber_slot"]["unique"] is True
-    await ensure_indexes(mongo_db)  # unchanged index: nothing to rebuild
+    indexes = _slot_indexes(await mongo_db.appointments.index_information())
+    assert list(indexes) == [current]
+    assert indexes[current]["unique"] is True
+    assert "no_show" in indexes[current]["partialFilterExpression"]["status"]["$in"]
+    await ensure_indexes(mongo_db)  # unchanged: nothing to do
+
+
+async def test_rolled_back_release_can_create_its_index_next_to_the_current_one(
+    mongo_db: AsyncDatabase,
+):
+    await _create_legacy_slot_index(mongo_db)  # no IndexOptionsConflict
+
+    indexes = _slot_indexes(await mongo_db.appointments.index_information())
+    assert set(indexes) == {"uniq_barber_slot", slot_index_name(BUSY_STATUSES)}
+
+
+async def test_concurrent_startups_tolerate_an_index_already_dropped(
+    mongo_db: AsyncDatabase, monkeypatch
+):
+    await _create_legacy_slot_index(mongo_db)
+    real_drop = AsyncCollection.drop_index
+
+    async def drop_after_another_machine(self, name, *args, **kwargs):
+        await real_drop(self, name)  # the other machine got there first...
+        await real_drop(self, name)  # ...so this one finds it gone (IndexNotFound)
+
+    monkeypatch.setattr(AsyncCollection, "drop_index", drop_after_another_machine)
+
+    await ensure_indexes(mongo_db)
+
+    assert list(_slot_indexes(await mongo_db.appointments.index_information())) == [
+        slot_index_name(BUSY_STATUSES)
+    ]
 
 
 def test_cli_parser():

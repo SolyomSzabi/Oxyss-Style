@@ -1,6 +1,7 @@
 from fastapi import Request
 from pymongo import ASCENDING, AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
+from pymongo.errors import OperationFailure
 
 from app.config import Settings
 from app.services import login_attempts
@@ -14,26 +15,38 @@ def create_client(settings: Settings) -> AsyncMongoClient:
     return AsyncMongoClient(settings.mongo_url.get_secret_value(), tz_aware=True, timeoutMS=5000)
 
 
-_SLOT_INDEX = "uniq_barber_slot"
+_SLOT_INDEX_PREFIX = "uniq_barber_slot"
+_INDEX_NOT_FOUND = 27
+
+
+def slot_index_name(statuses: list[str]) -> str:
+    """The double-booking index is named after the statuses it covers, so a change of
+    BUSY_STATUSES creates a new index instead of clashing with the old one's options."""
+    return f"{_SLOT_INDEX_PREFIX}_{'_'.join(sorted(statuses))}"
 
 
 async def _ensure_slot_index(db: AsyncDatabase) -> None:
-    """Create the double-booking index; rebuild it if the busy statuses changed.
+    """Create the double-booking index for the current busy statuses, then drop outdated ones.
 
-    MongoDB refuses to create an index under an existing name with other options, so a
-    database built before `no_show` existed needs the old index dropped first.
+    Create first, drop second: there is never a moment without a unique index. Several
+    machines may run this at once; creating an identical index is a no-op and an index
+    another machine already dropped is not an error. An older release rolled back to
+    creates its own (differently named) index next to this one instead of failing.
     """
-    wanted = {"status": {"$in": BUSY_STATUSES}}
-    existing = await db.appointments.index_information()
-    current = existing.get(_SLOT_INDEX)
-    if current is not None and current.get("partialFilterExpression") != wanted:
-        await db.appointments.drop_index(_SLOT_INDEX)
+    name = slot_index_name(BUSY_STATUSES)
     await db.appointments.create_index(
         [("barber_id", ASCENDING), ("start", ASCENDING)],
         unique=True,
-        partialFilterExpression=wanted,
-        name=_SLOT_INDEX,
+        partialFilterExpression={"status": {"$in": BUSY_STATUSES}},
+        name=name,
     )
+    existing = await db.appointments.index_information()
+    for outdated in (n for n in existing if n.startswith(_SLOT_INDEX_PREFIX) and n != name):
+        try:
+            await db.appointments.drop_index(outdated)
+        except OperationFailure as exc:
+            if exc.code != _INDEX_NOT_FOUND:
+                raise
 
 
 async def ensure_indexes(db: AsyncDatabase) -> None:

@@ -29,7 +29,7 @@ from app.services.schedule import (
     shop_today,
 )
 
-# Statuses that occupy a slot; must match the uniq_barber_slot index in app/db.py.
+# Statuses that occupy a slot; the double-booking index in app/db.py is built from this list.
 BUSY_STATUSES = ["pending", "confirmed", "completed", "no_show"]
 
 
