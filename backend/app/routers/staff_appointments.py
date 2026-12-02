@@ -21,7 +21,7 @@ from app.routers.appointments import MailerDep
 from app.services import appointments
 from app.services.availability import OfferNotFoundError
 from app.services.clock import utcnow
-from app.services.notifications import send_booking_confirmation
+from app.services.notifications import send_booking_change, send_booking_confirmation
 from app.services.schedule import day_bounds
 
 router = APIRouter(prefix="/staff", tags=["staff"], dependencies=[Depends(current_account)])
@@ -113,10 +113,13 @@ async def move_appointment(
     appointment_id: Annotated[str, Path(max_length=24)],
     data: AppointmentMove,
     account: CurrentAccount,
+    background: BackgroundTasks,
     db: Db,
+    mailer: MailerDep,
 ) -> AppointmentBarber:
     """Move an upcoming appointment (drag and drop). Barbers move their own within their
-    own column; admins may also move to a colleague who offers the service."""
+    own column; admins may also move to a colleague who offers the service. The customer
+    gets an email about the change when we have an address."""
     try:
         doc = await appointments.move_appointment(
             db,
@@ -136,4 +139,7 @@ async def move_appointment(
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except (appointments.SlotUnavailableError, appointments.BookingBusyError) as exc:
         raise HTTPException(status_code=409, detail="This time slot is not available") from exc
+
+    settings: Settings = request.app.state.settings
+    background.add_task(send_booking_change, mailer, doc, settings)  # no-op without email
     return AppointmentBarber.from_doc(doc)

@@ -7,7 +7,13 @@ from typing import Any, Protocol
 import aiosmtplib
 
 from app.config import Settings
-from app.services.email_templates import BODIES, PHONE_LINES, SUBJECTS
+from app.services.email_templates import (
+    BODIES,
+    CHANGE_BODIES,
+    CHANGE_SUBJECTS,
+    PHONE_LINES,
+    SUBJECTS,
+)
 from app.services.schedule import SHOP_TZ
 
 logger = logging.getLogger(__name__)
@@ -50,16 +56,24 @@ class SmtpMailer:
         )
 
 
-def build_confirmation(doc: dict[str, Any], *, sender: str, shop_phone: str | None) -> EmailMessage:
+def _build(
+    doc: dict[str, Any],
+    *,
+    subjects: dict[str, str],
+    bodies: dict[str, str],
+    sender: str,
+    shop_phone: str | None,
+) -> EmailMessage:
+    """One booking email in the booking's language. Only shop data goes into the text."""
     lang = doc["lang"]
     start = doc["start"].astimezone(SHOP_TZ)
     phone_line = PHONE_LINES[lang].format(phone=shop_phone) if shop_phone else ""
     msg = EmailMessage()
-    msg["Subject"] = SUBJECTS[lang]
+    msg["Subject"] = subjects[lang]
     msg["From"] = sender
     msg["To"] = doc["customer_email"]
     msg.set_content(
-        BODIES[lang].format(
+        bodies[lang].format(
             service=doc["service_name"][lang],
             barber=doc["barber_name"],
             date=start.strftime("%d.%m.%Y"),
@@ -69,6 +83,17 @@ def build_confirmation(doc: dict[str, Any], *, sender: str, shop_phone: str | No
         )
     )
     return msg
+
+
+def build_confirmation(doc: dict[str, Any], *, sender: str, shop_phone: str | None) -> EmailMessage:
+    return _build(doc, subjects=SUBJECTS, bodies=BODIES, sender=sender, shop_phone=shop_phone)
+
+
+def build_change(doc: dict[str, Any], *, sender: str, shop_phone: str | None) -> EmailMessage:
+    """The "your appointment has been changed" email, with the new details."""
+    return _build(
+        doc, subjects=CHANGE_SUBJECTS, bodies=CHANGE_BODIES, sender=sender, shop_phone=shop_phone
+    )
 
 
 async def send_booking_confirmation(
@@ -84,6 +109,22 @@ async def send_booking_confirmation(
         # Never log addresses or names; the exception type is enough to start debugging.
         logger.error(
             "booking confirmation email failed for appointment %s (%s)",
+            doc.get("_id"),
+            type(exc).__name__,
+        )
+
+
+async def send_booking_change(mailer: Mailer, doc: dict[str, Any], settings: Settings) -> None:
+    """Background task after staff moved an appointment. Never raises. Sends nothing without
+    a customer address, once the customer's data was erased, or without a sender."""
+    try:
+        if not doc.get("customer_email") or doc.get("anonymized_at") or not settings.email_from:
+            return
+        msg = build_change(doc, sender=settings.email_from, shop_phone=settings.shop_phone)
+        await mailer.send(msg)
+    except Exception as exc:
+        logger.error(
+            "booking change email failed for appointment %s (%s)",
             doc.get("_id"),
             type(exc).__name__,
         )
