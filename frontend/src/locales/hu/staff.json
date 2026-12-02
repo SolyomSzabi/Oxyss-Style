@@ -60,6 +60,33 @@
     "only": {
       "title": "Csak adminisztrátoroknak",
       "text": "Ez az oldal csak adminisztrátori fiókoknak érhető el."
+    },
+    "nav": "Adminisztráció",
+    "tabs": {
+      "barbers": "Fodrászok",
+      "services": "Szolgáltatások"
+    },
+    "common": {
+      "add": "Hozzáadás",
+      "edit": "Szerkesztés",
+      "cancel": "Mégse",
+      "active": "Aktív",
+      "inactive": "Inaktív",
+      "sortOrder": "Sorrend a listában",
+      "id": "Azonosító (id)",
+      "idHint": "Kisbetű, számjegy és kötőjel, 2–32 karakter. Később nem módosítható.",
+      "noChanges": "Nem módosítottál semmit.",
+      "exists": "Már van ilyen azonosítójú elem."
+    },
+    "barbers": {
+      "title": "Fodrászok",
+      "new": "Új fodrász",
+      "name": "Név",
+      "image": "Kép címe (https)",
+      "imageInvalid": "A címnek https://-sel kell kezdődnie",
+      "ownBarber": "A saját fodrász-profilodat nem tilthatod le, mert kizárnád magad az adminisztrációból.",
+      "empty": "Nincs fodrász.",
+      "save": "Fodrász mentése"
     }
   },
   "notFound": {

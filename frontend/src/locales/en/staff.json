@@ -60,6 +60,33 @@
     "only": {
       "title": "Admin only",
       "text": "This page is only available to admin accounts."
+    },
+    "nav": "Administration",
+    "tabs": {
+      "barbers": "Barbers",
+      "services": "Services"
+    },
+    "common": {
+      "add": "Add",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "active": "Active",
+      "inactive": "Inactive",
+      "sortOrder": "Sort order",
+      "id": "Code (id)",
+      "idHint": "Lowercase letters, digits and hyphens, 2 to 32 characters. It cannot be changed later.",
+      "noChanges": "Nothing was changed.",
+      "exists": "An item with this code already exists."
+    },
+    "barbers": {
+      "title": "Barbers",
+      "new": "New barber",
+      "name": "Name",
+      "image": "Photo address (https)",
+      "imageInvalid": "The address must start with https://",
+      "ownBarber": "You cannot deactivate your own barber: you would lock yourself out of administration.",
+      "empty": "There are no barbers.",
+      "save": "Save barber"
     }
   },
   "notFound": {

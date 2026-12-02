@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
 
+import RequireAdmin from '../../components/staff/RequireAdmin.jsx'
 import RequireStaff from '../../components/staff/RequireStaff.jsx'
 import StaffLayout from '../../components/staff/StaffLayout.jsx'
 import i18n from '../../i18n.js'
@@ -7,6 +8,7 @@ import { AuthProvider } from '../../lib/staffAuth.jsx'
 import en from '../../locales/en/staff.json'
 import hu from '../../locales/hu/staff.json'
 import ro from '../../locales/ro/staff.json'
+import Barbers from './admin/Barbers.jsx'
 import Appointments from './appointments/Appointments.jsx'
 import ManualBooking from './appointments/new/ManualBooking.jsx'
 import Offers from './offers/Offers.jsx'
@@ -38,6 +40,15 @@ export default function StaffApp() {
           <Route path="appointments" element={<Appointments />} />
           <Route path="appointments/new" element={<ManualBooking />} />
           <Route path="offers" element={<Offers />} />
+          <Route path="admin" element={<Navigate to="barbers" replace />} />
+          <Route
+            path="admin/barbers"
+            element={
+              <RequireAdmin>
+                <Barbers />
+              </RequireAdmin>
+            }
+          />
           <Route path="schedule" element={<Schedule />} />
           <Route path="*" element={<StaffNotFound />} />
         </Route>

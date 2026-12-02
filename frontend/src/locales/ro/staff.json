@@ -60,6 +60,33 @@
     "only": {
       "title": "Doar pentru administratori",
       "text": "Această pagină este disponibilă doar conturilor de administrator."
+    },
+    "nav": "Administrare",
+    "tabs": {
+      "barbers": "Frizeri",
+      "services": "Servicii"
+    },
+    "common": {
+      "add": "Adaugă",
+      "edit": "Modifică",
+      "cancel": "Renunță",
+      "active": "Activ",
+      "inactive": "Inactiv",
+      "sortOrder": "Ordine în listă",
+      "id": "Cod (id)",
+      "idHint": "Litere mici, cifre și cratime, 2–32 de caractere. Nu se mai poate schimba.",
+      "noChanges": "Nu ai schimbat nimic.",
+      "exists": "Există deja un element cu acest cod."
+    },
+    "barbers": {
+      "title": "Frizeri",
+      "new": "Frizer nou",
+      "name": "Nume",
+      "image": "Adresa pozei (https)",
+      "imageInvalid": "Adresa trebuie să înceapă cu https://",
+      "ownBarber": "Nu îți poți dezactiva propriul frizer: ai rămâne fără acces la administrare.",
+      "empty": "Nu există frizeri.",
+      "save": "Salvează frizerul"
     }
   },
   "notFound": {
