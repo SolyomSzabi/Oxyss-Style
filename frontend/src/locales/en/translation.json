@@ -29,7 +29,8 @@
         "name": "Crasna",
         "region": "Sălaj county"
       },
-      "photoAlt": "The salon: styling and barber chairs, mirrors and wash basins under LED lights"
+      "photoAlt": "The salon: styling and barber chairs, mirrors and wash basins under LED lights",
+      "directions": "Directions"
     },
     "services": {
       "title": "Our Services",
