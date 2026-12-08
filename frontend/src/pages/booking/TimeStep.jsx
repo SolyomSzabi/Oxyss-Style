@@ -34,7 +34,7 @@ export default function TimeStep({ barberId, serviceId, date, time, onSelectDate
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section aria-labelledby="calendar-title">
         <div className="flex items-center justify-between">
-          <h3 id="calendar-title" className="font-display text-xl font-semibold capitalize" aria-live="polite">
+          <h3 id="calendar-title" className="font-display text-xl capitalize" aria-live="polite">
             {formatDay(`${month}-01`, locale, { month: 'long', year: 'numeric' })}
           </h3>
           <div className="flex gap-1">
@@ -47,7 +47,7 @@ export default function TimeStep({ barberId, serviceId, date, time, onSelectDate
           <thead>
             <tr>
               {weekdayNames(locale).map((name) => (
-                <th key={name} scope="col" className="pb-2 text-xs font-semibold text-muted">
+                <th key={name} scope="col" className="pb-2 label text-xs text-muted">
                   {name}
                 </th>
               ))}
@@ -81,7 +81,7 @@ export default function TimeStep({ barberId, serviceId, date, time, onSelectDate
       </section>
 
       <section aria-labelledby="slots-title">
-        <h3 id="slots-title" className="font-display text-xl font-semibold">
+        <h3 id="slots-title" className="font-display text-xl">
           {date ? formatDay(date, locale) : t('booking.time.pickDayFirst')}
         </h3>
         {date && (
@@ -112,8 +112,8 @@ function DayButton({ day, open, selected, isToday, label, onClick }) {
       aria-label={label}
       onClick={onClick}
       className={`flex aspect-square w-full items-center justify-center text-base font-semibold tabular-nums transition-colors ${
-        selected ? 'bg-ink text-bone' : 'bg-white/70 hover:bg-paper-2'
-      } ${isToday && !selected ? 'ring-1 ring-muted/50 ring-inset' : ''}`}
+        selected ? 'bg-ink text-bone' : 'border border-ink/20 bg-bone hover:bg-paper-2'
+      } ${isToday && !selected ? 'ring-2 ring-oxblood ring-inset' : ''}`}
     >
       {number}
     </button>
@@ -152,7 +152,9 @@ function SlotGrid({ slots, time, onSelect }) {
               aria-pressed={selected}
               onClick={() => onSelect(slot.time, slot.price)}
               className={`w-full min-h-12 px-2 font-semibold tabular-nums transition-colors ${
-                selected ? 'bg-oxblood text-bone' : 'border border-muted/30 bg-white/70 hover:border-ink'
+                selected
+                  ? 'border border-ink bg-ink text-bone shadow-[3px_3px_0_var(--color-mustard)]'
+                  : 'border border-ink/30 bg-bone hover:border-ink'
               }`}
             >
               {slot.time}

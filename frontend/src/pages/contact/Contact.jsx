@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import OpenStatus from '../../components/OpenStatus.jsx'
 import PageHeader from '../../components/PageHeader.jsx'
 import { useConsent } from '../../lib/consent.jsx'
 import { SHOP } from '../../lib/shop.js'
@@ -17,7 +18,7 @@ export default function Contact() {
       <div className="site-container grid gap-14 py-16 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-20">
         <div className="space-y-10">
           <section aria-labelledby="visit-title">
-            <h2 id="visit-title" className="text-2xl font-bold">{t('contact.page.visit')}</h2>
+            <h2 id="visit-title" className="text-2xl">{t('contact.page.visit')}</h2>
             <address className="mt-2 text-lg not-italic">{t('footer.contactInfo.address')}</address>
             <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center font-semibold underline decoration-muted underline-offset-4">
               {t('contact.page.directions')}
@@ -25,9 +26,9 @@ export default function Contact() {
           </section>
 
           <section aria-labelledby="call-title">
-            <h2 id="call-title" className="text-2xl font-bold">{t('contact.page.call')}</h2>
+            <h2 id="call-title" className="text-2xl">{t('contact.page.call')}</h2>
             <p className="mt-2 text-lg">{t('contact.page.callText')}</p>
-            <a href={SHOP.phoneHref} className="mt-2 inline-flex min-h-11 items-center font-display text-2xl font-semibold tabular-nums underline decoration-oxblood decoration-2 underline-offset-4">
+            <a href={SHOP.phoneHref} className="mt-2 inline-flex min-h-11 items-center font-display text-2xl tabular-nums underline decoration-oxblood decoration-4 underline-offset-4">
               {SHOP.phoneDisplay}
             </a>
             <p className="mt-1">
@@ -38,12 +39,13 @@ export default function Contact() {
           </section>
 
           <section aria-labelledby="hours-title">
-            <h2 id="hours-title" className="text-2xl font-bold">{t('footer.hoursTitle')}</h2>
+            <h2 id="hours-title" className="text-2xl">{t('footer.hoursTitle')}</h2>
             <ul className="mt-2 space-y-1 text-lg tabular-nums">
               <li>{t('footer.contactInfo.hours.weekdays')}</li>
               <li>{t('footer.contactInfo.hours.saturday')}</li>
               <li>{t('footer.closedSunday')}</li>
             </ul>
+            <OpenStatus className="mt-3 font-semibold" />
           </section>
         </div>
 
@@ -58,7 +60,7 @@ function MapPanel() {
   const { googleAllowed, choose } = useConsent()
 
   return (
-    <div className="relative min-h-80 bg-paper-2 md:min-h-0">
+    <div className="relative min-h-80 border-2 border-ink bg-paper-2 shadow-[6px_6px_0_var(--color-ink)] md:min-h-0">
       {googleAllowed ? (
         <iframe
           src={MAP_EMBED}
@@ -73,7 +75,7 @@ function MapPanel() {
           <button
             type="button"
             onClick={() => choose(true)}
-            className="min-h-11 bg-ink px-5 font-semibold text-bone transition-colors hover:bg-ink"
+            className="btn-primary min-h-11 px-5"
           >
             {t('contact.page.showMap')}
           </button>

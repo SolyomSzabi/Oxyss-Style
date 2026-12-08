@@ -20,7 +20,7 @@ export default function ServiceStep({ services, selectedId, onSelect }) {
             if (!items.length) return null
             return (
               <section key={category} aria-labelledby={`svc-${category}`}>
-                <h3 id={`svc-${category}`} className="text-lg font-semibold text-muted">
+                <h3 id={`svc-${category}`} className="text-lg text-muted">
                   {t(`services.page.categories.${category}`)}
                 </h3>
                 <ul className="mt-3 grid gap-3">
@@ -28,8 +28,8 @@ export default function ServiceStep({ services, selectedId, onSelect }) {
                     <li key={service.id}>
                       <ChoiceButton selected={service.id === selectedId} onClick={() => onSelect(service.id)}>
                         <span className="flex items-baseline justify-between gap-4">
-                          <span className="font-display text-xl font-semibold">{localized(service.name, lang)}</span>
-                          <span className="font-display text-xl font-semibold whitespace-nowrap tabular-nums">
+                          <span className="font-display text-xl">{localized(service.name, lang)}</span>
+                          <span className="font-display text-xl whitespace-nowrap tabular-nums">
                             {formatPrice(service.price, lang)}
                           </span>
                         </span>

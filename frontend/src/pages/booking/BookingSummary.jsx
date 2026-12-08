@@ -20,8 +20,8 @@ export default function BookingSummary({ barber, service, date, time, slotPrice,
   ]
 
   return (
-    <aside aria-labelledby="summary-title" className="bg-ink p-6 text-bone lg:sticky lg:top-24 lg:self-start">
-      <h2 id="summary-title" className="text-2xl font-bold">{t('booking.summary.title')}</h2>
+    <aside aria-labelledby="summary-title" className="border-2 border-ink bg-ink p-6 text-bone shadow-[6px_6px_0_var(--color-oxblood)] lg:sticky lg:top-24 lg:self-start">
+      <h2 id="summary-title" className="text-2xl">{t('booking.summary.title')}</h2>
       <dl className="mt-4 space-y-3">
         {rows.map((row) => (
           <div key={row.step} className="flex items-baseline justify-between gap-4 border-b border-ink-line pb-3">
@@ -42,7 +42,7 @@ export default function BookingSummary({ barber, service, date, time, slotPrice,
           <span className="text-bone-dim">
             {t('services.durationMinutes', { minutes: service.duration_minutes })}
           </span>
-          <span className="font-display text-3xl font-bold tabular-nums">{formatPrice(price, lang)}</span>
+          <span className="font-display text-3xl text-mustard tabular-nums">{formatPrice(price, lang)}</span>
         </p>
       )}
       <p className="mt-2 text-sm text-bone-dim">{t('booking.summary.payAtShop')}</p>

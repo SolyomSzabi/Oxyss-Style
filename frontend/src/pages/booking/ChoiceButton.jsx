@@ -1,6 +1,6 @@
 /**
- * A large selectable option (barber, service). Selected options light up: slate with
- * bone text, like the dark walls of the shop.
+ * A large selectable option (barber, service). The selected one turns ink with bone
+ * text and a mustard offset shadow.
  */
 export default function ChoiceButton({ selected, onClick, children, className = '' }) {
   return (
@@ -9,7 +9,9 @@ export default function ChoiceButton({ selected, onClick, children, className = 
       aria-pressed={selected}
       onClick={onClick}
       className={`w-full border-2 p-4 text-left transition-colors md:p-5 ${
-        selected ? 'border-ink bg-ink text-bone' : 'border-paper-2 bg-white/60 hover:border-muted/60'
+        selected
+          ? 'border-ink bg-ink text-bone shadow-[4px_4px_0_var(--color-mustard)]'
+          : 'border-ink/30 bg-bone hover:border-ink'
       } ${className}`}
     >
       {children}

@@ -6,11 +6,11 @@ export default function NotFound() {
 
   return (
     <section className="site-container py-24">
-      <h1 className="text-4xl font-bold md:text-5xl">{t('notFound.title')}</h1>
+      <h1 className="text-4xl md:text-5xl">{t('notFound.title')}</h1>
       <p className="mt-4 max-w-prose text-lg">{t('notFound.text')}</p>
       <Link
         to="/"
-        className="mt-8 inline-flex min-h-11 items-center bg-ink px-5 font-semibold text-bone transition-colors hover:bg-ink"
+        className="btn-primary mt-8 min-h-11 px-5"
       >
         {t('notFound.home')}
       </Link>

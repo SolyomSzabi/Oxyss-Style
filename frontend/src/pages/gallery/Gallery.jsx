@@ -8,6 +8,11 @@ import gallery3 from '../../assets/gallery3.jpg'
 import gallery4 from '../../assets/gallery4.jpg'
 import bike from '../../assets/hero.jpg'
 import interior from '../../assets/hero2.jpg'
+import shopChairs from '../../assets/shop-chairs.jpg'
+import shopDesk from '../../assets/shop-desk.jpg'
+import shopFloor from '../../assets/shop-floor.jpg'
+import shopLounge from '../../assets/shop-lounge.jpg'
+import shopMotorcycle from '../../assets/shop-motorcycle.jpg'
 import PageHeader from '../../components/PageHeader.jsx'
 
 const PHOTOS = [
@@ -17,6 +22,11 @@ const PHOTOS = [
   { src: gallery3, key: 'textured' },
   { src: gallery4, key: 'longBeard' },
   { src: bike, key: 'bike' },
+  { src: shopMotorcycle, key: 'shopMotorcycle' },
+  { src: shopDesk, key: 'shopDesk' },
+  { src: shopFloor, key: 'shopFloor' },
+  { src: shopLounge, key: 'shopLounge' },
+  { src: shopChairs, key: 'shopChairs' },
 ]
 
 export default function Gallery() {
@@ -34,10 +44,10 @@ export default function Gallery() {
       <PageHeader title={t('gallery.page.title')} intro={t('gallery.page.intro')} />
 
       <div className="site-container py-16 md:py-20">
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+        <ul className="mr-2 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-7">
           {PHOTOS.map((photo) => (
             <li key={photo.key}>
-              <figure>
+              <figure className="border-2 border-ink bg-bone p-2 shadow-[5px_5px_0_var(--color-ink)]">
                 <button
                   type="button"
                   onClick={() => show(photo)}
@@ -51,7 +61,7 @@ export default function Gallery() {
                     className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                 </button>
-                <figcaption className="mt-2 text-sm text-muted">{t(`gallery.photos.${photo.key}`)}</figcaption>
+                <figcaption className="px-1 pt-2 pb-1 text-sm text-ink">{t(`gallery.photos.${photo.key}`)}</figcaption>
               </figure>
             </li>
           ))}
@@ -59,7 +69,7 @@ export default function Gallery() {
 
         <Link
           to="/booking"
-          className="mt-14 inline-flex min-h-12 items-center bg-oxblood px-6 font-semibold text-bone transition-colors hover:bg-oxblood-hover"
+          className="btn-primary mt-14 min-h-12 px-6"
         >
           {t('home.hero.bookNow')}
         </Link>
@@ -79,7 +89,7 @@ export default function Gallery() {
               <button
                 type="button"
                 onClick={() => dialogRef.current.close()}
-                className="min-h-11 border border-bone-dim px-4 font-semibold hover:border-bone"
+                className="btn-secondary btn-secondary--on-ink min-h-11 px-4 text-sm"
               >
                 {t('common.close')}
               </button>

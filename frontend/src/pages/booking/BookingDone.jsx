@@ -19,12 +19,12 @@ export default function BookingDone({ appointment }) {
 
   return (
     <section className="max-w-2xl">
-      <h2 ref={headingRef} tabIndex={-1} className="text-4xl font-bold focus:outline-none md:text-5xl">
+      <h2 ref={headingRef} tabIndex={-1} className="text-4xl focus:outline-none md:text-5xl">
         {t('booking.done.title')}
       </h2>
       <p className="mt-4 text-lg">{t('booking.done.text')}</p>
 
-      <dl className="mt-8 grid gap-4 border-l-2 border-oxblood pl-5 sm:grid-cols-2">
+      <dl className="mt-8 grid gap-4 border-l-4 border-oxblood pl-5 sm:grid-cols-2">
         <Item label={t('booking.summary.when')} value={`${formatDay(appointment.date, localeFor(lang))}, ${appointment.time}–${appointment.end_time}`} />
         <Item label={t('booking.summary.barber')} value={appointment.barber_name} />
         <Item label={t('booking.summary.service')} value={localized(appointment.service_name, lang)} />
@@ -37,7 +37,7 @@ export default function BookingDone({ appointment }) {
           {SHOP.phoneDisplay}
         </a>
       </p>
-      <Link to="/" className="mt-8 inline-flex min-h-12 items-center bg-ink px-6 font-semibold text-bone hover:bg-ink">
+      <Link to="/" className="btn-secondary mt-8 min-h-12 px-6">
         {t('booking.done.home')}
       </Link>
     </section>
@@ -48,7 +48,7 @@ function Item({ label, value }) {
   return (
     <div>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-display text-xl font-semibold">{value}</dd>
+      <dd className="font-display text-xl">{value}</dd>
     </div>
   )
 }

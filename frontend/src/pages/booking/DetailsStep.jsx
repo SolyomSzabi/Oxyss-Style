@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 const inputClass =
-  'mt-1 block w-full min-h-12 border border-muted/40 bg-white px-3 text-base focus:border-ink focus:outline-none aria-[invalid=true]:border-oxblood'
+  'mt-1 block w-full min-h-12 border-2 border-ink/40 bg-bone px-3 text-base focus:border-ink aria-[invalid=true]:border-oxblood'
 
 /** Contact details form. `errors` maps field names to messages from the server. */
 export default function DetailsStep({ values, onChange, errors, submitting, onSubmit }) {
@@ -67,7 +67,7 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex min-h-14 items-center bg-oxblood px-8 text-lg font-semibold text-bone transition-colors hover:bg-oxblood-hover disabled:opacity-60"
+        className="btn-primary min-h-14 px-8 text-lg"
       >
         {submitting ? t('booking.details.sending') : t('booking.details.submit')}
       </button>
