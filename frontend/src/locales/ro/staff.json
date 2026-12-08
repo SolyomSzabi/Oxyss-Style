@@ -64,7 +64,7 @@
     },
     "nav": "Administrare",
     "tabs": {
-      "barbers": "Frizeri",
+      "barbers": "Stiliști",
       "services": "Servicii"
     },
     "common": {
@@ -80,14 +80,14 @@
       "exists": "Există deja un element cu acest cod."
     },
     "barbers": {
-      "title": "Frizeri",
-      "new": "Frizer nou",
+      "title": "Stiliști",
+      "new": "Stilist nou",
       "name": "Nume",
       "image": "Adresa pozei (https)",
       "imageInvalid": "Adresa trebuie să înceapă cu https://",
-      "ownBarber": "Nu îți poți dezactiva propriul frizer: ai rămâne fără acces la administrare.",
-      "empty": "Nu există frizeri.",
-      "save": "Salvează frizerul"
+      "ownBarber": "Nu îți poți dezactiva propriul stilist: ai rămâne fără acces la administrare.",
+      "empty": "Nu există stiliști.",
+      "save": "Salvează stilistul"
     },
     "services": {
       "title": "Servicii",
@@ -120,7 +120,7 @@
       "date": "Data"
     },
     "filters": {
-      "barber": "Frizer",
+      "barber": "Stilist",
       "all": "Toți",
       "mine": "Ale mele",
       "status": "Stare",
@@ -136,12 +136,12 @@
       "afterHours": "După program",
       "minutes": "{{count}} min",
       "sourceOnline": "Online",
-      "sourceBarber": "Introdusă de frizer",
+      "sourceBarber": "Introdusă de stilist",
       "phone": "Telefon",
       "email": "E-mail",
       "note": "Notă",
       "removed": "Datele clientului au fost șterse",
-      "barber": "Frizer: {{name}}"
+      "barber": "Stilist: {{name}}"
     },
     "week": {
       "prev": "Săptămâna precedentă",
@@ -197,7 +197,7 @@
         "add": "Zi liberă pe {{date}}",
         "reason": "Motiv (opțional)",
         "remove": "Șterge ziua liberă",
-        "isOff": "Frizerul are zi liberă în această zi.",
+        "isOff": "Stilistul are zi liberă în această zi.",
         "bookings": "Programări în acea zi: {{count}} ({{times}}). NU sunt anulate automat.",
         "longer": "Ziua este deja închisă printr-o absență mai lungă sau o închidere. Gestionează-o în pagina Program.",
         "schedule": "Deschide pagina Program",
@@ -218,7 +218,7 @@
         "notFree": "Ora este ocupată",
         "outsideHours": "În afara programului",
         "notYourColumn": "Poți muta doar propriile programări, în coloana ta",
-        "notOffered": "Acest frizer nu oferă serviciul",
+        "notOffered": "Acest stilist nu oferă serviciul",
         "past": "Ora a trecut deja",
         "break": "La această oră este o pauză",
         "blocked": "Nu se poate rezerva în această zi"
@@ -228,7 +228,7 @@
         "date": "Data",
         "time": "Ora",
         "timePick": "Alege ora",
-        "barber": "Frizer",
+        "barber": "Stilist",
         "closedDay": "Salonul este închis în acea zi.",
         "submit": "Mută"
       }
@@ -236,10 +236,10 @@
   },
   "manual": {
     "title": "Programare nouă",
-    "barber": "Frizer",
+    "barber": "Stilist",
     "service": "Serviciu",
     "servicePick": "Alege serviciul",
-    "noServices": "Acest frizer nu are servicii active.",
+    "noServices": "Acest stilist nu are servicii active.",
     "whenTitle": "Zi și oră",
     "customerTitle": "Client",
     "name": "Nume",
@@ -274,7 +274,7 @@
       "add": "Adaugă o pauză",
       "name": "Denumire",
       "defaultName": "Pauză",
-      "barber": "Frizer",
+      "barber": "Stilist",
       "date": "Data",
       "from": "De la",
       "to": "Până la",
@@ -292,8 +292,8 @@
       "reason": "Motiv (opțional)",
       "scope": "Cine",
       "scopeShop": "Tot salonul",
-      "scopeBarber": "Un frizer",
-      "barber": "Frizer",
+      "scopeBarber": "Un stilist",
+      "barber": "Stilist",
       "whatLabel": "Ce servicii",
       "whatAll": "Toate",
       "whatService": "Un serviciu",
@@ -303,7 +303,7 @@
       "submit": "Salvează",
       "dateOrder": "Ziua de sfârșit nu poate fi înaintea zilei de început.",
       "whoShop": "Tot salonul",
-      "whoEveryone": "Toți frizerii",
+      "whoEveryone": "Toți stiliștii",
       "allServices": "toate serviciile",
       "range": "{{from}} – {{to}}"
     }
@@ -316,7 +316,7 @@
   "offers": {
     "title": "Serviciile și prețurile mele",
     "intro": "Bifează serviciile pe care le faci. Lasă prețul sau durata goale ca să folosești valoarea standard.",
-    "barber": "Frizer",
+    "barber": "Stilist",
     "empty": "Nu există servicii.",
     "offered": "Fac acest serviciu",
     "price": "Preț (RON)",

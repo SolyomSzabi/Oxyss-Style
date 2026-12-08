@@ -15,8 +15,8 @@
   },
   "home": {
     "hero": {
-      "title": "Tuns, barbă și bărbierit în Crasna",
-      "subtitle": "Alegi frizerul, serviciul și ora, iar programarea e confirmată pe loc.",
+      "title": "Coafură și frizerie în Crasna",
+      "subtitle": "Pentru femei, bărbați și copii. Alegi stilistul, serviciul și ora, iar programarea e confirmată pe loc.",
       "bookNow": "Programează-te",
       "viewServices": "Vezi Serviciile",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, România",
@@ -25,11 +25,11 @@
       "seePrices": "Vezi prețurile",
       "address": "Str. Ratinului 959, Crasna",
       "place": {
-        "kind": "Frizerie",
+        "kind": "Salon",
         "name": "Crasna",
         "region": "jud. Sălaj"
       },
-      "photoAlt": "Motocicleta café racer cu numărul 71, în salon"
+      "photoAlt": "Salonul: scaune de coafor și de frizerie, oglinzi și spălătoare sub lumini LED"
     },
     "services": {
       "title": "Serviciile Noastre",
@@ -54,7 +54,7 @@
       "title": "De Ce Să Alegi Oxy's?",
       "subtitle": "Experimentează diferența pe care o face calitatea, expertiza și atenția la detalii.",
       "experience": {
-        "title": "Frizeri Experți",
+        "title": "Stiliști Experți",
         "desc": "Echipa noastră calificată aduce ani de experiență"
       },
       "quality": {
@@ -78,12 +78,12 @@
     },
     "prices": {
       "title": "Prețuri",
-      "text": "Prețul și durata pot varia puțin de la un frizer la altul; la programare vezi exact cât costă.",
+      "text": "Prețul și durata pot varia puțin de la un stilist la altul; la programare vezi exact cât costă.",
       "all": "Toate serviciile",
       "error": "Prețurile nu s-au putut încărca. Reîncarcă pagina sau sună-ne."
     },
     "barbers": {
-      "title": "Frizerii",
+      "title": "Stiliștii",
       "book": "Programare la {{name}}"
     },
     "work": {
@@ -127,9 +127,9 @@
     },
     "pricing": {
       "title": "Prețuri Personalizate",
-      "subtitle": "Frizerii noștri experimentați oferă servicii la diferite niveluri de prețuri bazate pe expertiza și specializările lor. Alege frizerul preferat în timpul programării pentru a vedea prețurile exacte.",
+      "subtitle": "Stiliștii noștri experimentați oferă servicii la diferite niveluri de prețuri bazate pe expertiza și specializările lor. Alege stilistul preferat în timpul programării pentru a vedea prețurile exacte.",
       "noteTitle": "*Notă despre Prețuri",
-      "noteDescription": "Prețurile afișate sunt tarife de pornire. Fiecare frizer are propriile prețuri bazate pe experiență și specializări. Prețul final va fi confirmat când vei selecta frizerul preferat în timpul procesului de programare.",
+      "noteDescription": "Prețurile afișate sunt tarife de pornire. Fiecare stilist are propriile prețuri bazate pe experiență și specializări. Prețul final va fi confirmat când vei selecta stilistul preferat în timpul procesului de programare.",
       "bookButton": "Rezervă Serviciul Tău Astăzi"
     },
     "duration": "Durată",
@@ -138,7 +138,7 @@
     "durationMinutes": "{{minutes}} minute",
     "page": {
       "title": "Servicii și prețuri",
-      "intro": "Prețurile de mai jos sunt cele de bază. Unii frizeri au prețuri sau durate proprii; la programare vezi exact cât costă la frizerul ales.",
+      "intro": "Prețurile de mai jos sunt cele de bază. Unii stiliști au prețuri sau durate proprii; la programare vezi exact cât costă la stilistul ales.",
       "error": "Serviciile nu s-au putut încărca. Reîncarcă pagina sau sună-ne:",
       "categories": {
         "men": "Bărbați",
@@ -146,7 +146,7 @@
         "children": "Copii"
       },
       "noteTitle": "Prețul exact",
-      "note": "Alegi frizerul la programare și vezi prețul și durata lui înainte să confirmi. Plătești la salon."
+      "note": "Alegi stilistul la programare și vezi prețul și durata lui înainte să confirmi. Plătești la salon."
     }
   },
   "about": {
@@ -158,7 +158,7 @@
     },
     "team": {
       "title": "Cunoaște Echipa Noastră",
-      "subtitle": "Frizeri experți dedicați stilului tău"
+      "subtitle": "Stiliști experți dedicați stilului tău"
     },
     "values": {
       "title": "Valorile Noastre",
@@ -266,20 +266,20 @@
     "loading": "Se încarcă sistemul de programare...",
     "steps": {
       "step1": {
-        "title": "Alege Serviciul și Frizerul",
-        "chooseBarber": "Alege Frizerul",
+        "title": "Alege Serviciul și Stilistul",
+        "chooseBarber": "Alege Stilistul",
         "chooseService": "Alege Serviciul cu",
         "loadingServices": "Se încarcă serviciile...",
         "categoryLabel": " - Servicii",
         "summaryTitle": "Rezumatul Selecției",
         "summaryService": "Serviciu",
-        "summaryBarber": "Frizer"
+        "summaryBarber": "Stilist"
       },
       "step2": {
         "title": "Alege Data și Ora",
         "yourSelection": "Selecția Ta:",
         "service": "Serviciu",
-        "barber": "Frizer",
+        "barber": "Stilist",
         "selectDate": "Alege Data",
         "availableSlots": "Ore Disponibile",
         "selectDateFirst": "Te rugăm să alegi mai întâi o dată",
@@ -292,7 +292,7 @@
         "title": "Informații de Contact",
         "summaryTitle": "Rezumatul Programării:",
         "service": "Serviciu",
-        "barber": "Frizer",
+        "barber": "Stilist",
         "date": "Data",
         "time": "Ora",
         "duration": "Durată",
@@ -310,14 +310,14 @@
         "successMessage": "Îți mulțumim că ai ales Oxy'ss Barbershop. Am primit cererea ta de programare și te vom contacta în curând pentru a confirma programarea.",
         "detailsTitle": "Detaliile Programării:",
         "service": "Serviciu",
-        "barber": "Frizer",
+        "barber": "Stilist",
         "date": "Data",
         "time": "Ora",
         "customer": "Client",
         "contact": "Contact",
         "bookAnother": "Programează Altă Întâlnire"
       },
-      "barber": "Frizer",
+      "barber": "Stilist",
       "service": "Serviciu",
       "time": "Ziua și ora",
       "details": "Datele tale"
@@ -339,7 +339,7 @@
       "progress": "Pașii programării"
     },
     "titles": {
-      "barber": "Alege frizerul",
+      "barber": "Alege stilistul",
       "service": "Alege serviciul",
       "time": "Alege ziua și ora",
       "details": "Datele tale"
@@ -348,7 +348,7 @@
       "none": "Momentan nu se pot face programări online. Sună-ne și te programăm noi."
     },
     "service": {
-      "none": "Acest frizer nu are servicii disponibile online. Alege alt frizer sau sună-ne."
+      "none": "Acest stilist nu are servicii disponibile online. Alege alt stilist sau sună-ne."
     },
     "time": {
       "prevMonth": "Luna anterioară",
@@ -373,7 +373,7 @@
     },
     "summary": {
       "title": "Programarea ta",
-      "barber": "Frizer",
+      "barber": "Stilist",
       "service": "Serviciu",
       "when": "Când",
       "price": "Preț",
@@ -416,8 +416,8 @@
   "footer": {
     "brand": {
       "name": "Oxy'ss",
-      "tagline": "Frizerie în Crasna, Sălaj",
-      "description": "Experimentează cele mai bune servicii de coafură la Oxy'ss. Frizerii noștri calificați combină tehnicile tradiționale cu stilul modern pentru a-ți oferi tunsoarea perfectă."
+      "tagline": "Salon de coafură și frizerie în Crasna, Sălaj",
+      "description": "Experimentează cele mai bune servicii de coafură la Oxy'ss. Stiliștii noștri calificați combină tehnicile tradiționale cu stilul modern pentru a-ți oferi tunsoarea perfectă."
     },
     "quickLinks": {
       "title": "Pagini",

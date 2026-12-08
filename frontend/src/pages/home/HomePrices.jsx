@@ -5,7 +5,13 @@ import PriceBoard from '../../components/PriceBoard.jsx'
 import PriceSign from '../../components/PriceSign.jsx'
 import { useApi } from '../../lib/useApi.js'
 
-const SHOWN = 5
+// A few of each kind, so the home page shows that the salon is for women, men and children.
+const CATEGORIES = ['women', 'men', 'children']
+const PER_CATEGORY = 2
+
+function sample(services) {
+  return CATEGORIES.flatMap((category) => services.filter((s) => s.category === category).slice(0, PER_CATEGORY))
+}
 
 /** The price sign: a dark board on an ink band, with a mustard trim along its top edge. */
 export default function HomePrices() {
@@ -23,7 +29,7 @@ export default function HomePrices() {
           <div className="mt-6" aria-live="polite" aria-busy={loading}>
             {loading && <p className="text-bone-dim">{t('common.loading')}</p>}
             {error && <p>{t('home.prices.error')}</p>}
-            {data && <PriceBoard services={data.slice(0, SHOWN)} variant="sign" />}
+            {data && <PriceBoard services={sample(data)} variant="sign" />}
           </div>
           <div className="mt-6 text-center">
             <Link to="/services" className="btn-secondary btn-secondary--on-ink min-h-11 px-5 text-sm">

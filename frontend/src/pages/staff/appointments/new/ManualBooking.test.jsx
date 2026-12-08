@@ -86,12 +86,12 @@ describe('ManualBooking', () => {
   it('has a fixed barber for barbers and a picker for admins', async () => {
     mount(barberAccount)
     await screen.findByLabelText('Service')
-    expect(screen.queryByRole('combobox', { name: 'Barber' })).toBeNull()
+    expect(screen.queryByRole('combobox', { name: 'Stylist' })).toBeNull()
   })
 
   it('lets admins pick the barber', async () => {
     mount(adminAccount)
-    expect(await screen.findByRole('combobox', { name: 'Barber' })).toBeInTheDocument()
+    expect(await screen.findByRole('combobox', { name: 'Stylist' })).toBeInTheDocument()
   })
 
   it('asks for the email language only once an email is typed', async () => {
@@ -167,7 +167,7 @@ describe('ManualBooking', () => {
 
     it('preselects the barber for an admin only', async () => {
       const admin = mount(adminAccount, undefined, '/staff/appointments/new?barber=demo-2&date=2026-12-03&time=10:00')
-      expect(await screen.findByLabelText('Barber')).toHaveValue('demo-2')
+      expect(await screen.findByLabelText('Stylist')).toHaveValue('demo-2')
       await waitFor(() => expect(admin.mock.calls.some((c) => String(c[0]).includes('/barbers/demo-2/services'))).toBe(true))
     })
 

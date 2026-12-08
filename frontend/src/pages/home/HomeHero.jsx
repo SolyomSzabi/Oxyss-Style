@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import motorcycle from '../../assets/shop-motorcycle.jpg'
+import salon from '../../assets/shop-floor.jpg'
 import FramedPhoto from '../../components/FramedPhoto.jsx'
 import Patch from '../../components/Patch.jsx'
 import RacePlate from '../../components/RacePlate.jsx'
@@ -70,7 +70,7 @@ export default function HomeHero() {
       </div>
 
       <div className="relative mx-2 mb-8 min-w-0 md:mx-0 md:mb-0">
-        <FramedPhoto src={motorcycle} alt={t('home.hero.photoAlt')} loading="eager" aspect="aspect-[5/4] md:aspect-[4/5]" />
+        <FramedPhoto src={salon} alt={t('home.hero.photoAlt')} loading="eager" aspect="aspect-[5/4] md:aspect-[4/5]" />
         <RacePlate className="absolute bottom-[-1.6rem] left-3 md:bottom-9 md:left-[-2.2rem]" />
       </div>
     </section>

@@ -101,13 +101,13 @@ describe('Offers', () => {
   it('only admins get a barber picker, and it loads that barber', async () => {
     mount(barberAccount, '/staff/offers?barber=demo-2')
     await screen.findAllByLabelText('Price (RON)')
-    expect(screen.queryByLabelText('Barber')).toBeNull()
+    expect(screen.queryByLabelText('Stylist')).toBeNull()
   })
 
   it('an admin can open another barber', async () => {
     const fetchMock = mount(adminAccount, '/staff/offers?barber=demo-1')
     await screen.findAllByLabelText('Price (RON)')
-    expect(screen.getByLabelText('Barber')).toHaveValue('demo-1')
+    expect(screen.getByLabelText('Stylist')).toHaveValue('demo-1')
     expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/staff/barbers/demo-1/offers'))).toBe(true)
   })
 })

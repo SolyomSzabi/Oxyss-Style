@@ -15,8 +15,8 @@
   },
   "home": {
     "hero": {
-      "title": "Hajvágás, szakáll, borotva Krasznán",
-      "subtitle": "Válaszd ki a fodrászt, a szolgáltatást és az időpontot, a foglalást azonnal visszaigazoljuk.",
+      "title": "Női és férfi fodrászat Krasznán",
+      "subtitle": "Nőknek, férfiaknak és gyerekeknek. Válaszd ki a fodrászt, a szolgáltatást és az időpontot, a foglalást azonnal visszaigazoljuk.",
       "bookNow": "Időpontot foglalok",
       "viewServices": "Szolgáltatások Megtekintése",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
@@ -25,11 +25,11 @@
       "seePrices": "Árak",
       "address": "Str. Ratinului 959, Kraszna",
       "place": {
-        "kind": "Borbély",
+        "kind": "Fodrászat",
         "name": "Kraszna",
         "region": "Szilágy m."
       },
-      "photoAlt": "A 71-es rajtszámú café racer a szalonban"
+      "photoAlt": "A szalon: női és férfi fodrászszékek, tükrök és hajmosók a LED-fények alatt"
     },
     "services": {
       "title": "Szolgáltatásaink",

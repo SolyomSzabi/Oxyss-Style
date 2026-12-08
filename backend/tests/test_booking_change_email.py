@@ -51,7 +51,7 @@ async def test_the_email_names_the_new_barber_and_every_language_has_a_subject(s
 
     msg = staff.mailer.sent[0]
     assert msg["Subject"] == "Programarea ta la Oxyss a fost modificată"
-    assert "Frizer: bob" in msg.get_content()
+    assert "Stilist: bob" in msg.get_content()
     assert CHANGE_SUBJECTS["en"] == "Your Oxyss appointment has been changed"
     assert CHANGE_SUBJECTS["hu"] == "Foglalásod az Oxyss-nál módosult"
 

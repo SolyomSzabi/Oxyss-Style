@@ -18,7 +18,7 @@ export default function Terms() {
       <h2>2. Ce oferă site-ul</h2>
       <ul>
         <li>informații despre serviciile, prețurile și programul salonului;</li>
-        <li>programare online la frizerul ales;</li>
+        <li>programare online la stilistul ales;</li>
         <li>un panou de administrare pentru personalul salonului;</li>
         <li>galerie foto și date de contact.</li>
       </ul>
@@ -51,7 +51,7 @@ export default function Terms() {
 
       <h2>4. Prețuri și plată</h2>
       <p>
-        Prețurile de pe pagina de servicii sunt prețurile de bază. Unii frizeri au prețuri sau
+        Prețurile de pe pagina de servicii sunt prețurile de bază. Unii stiliști au prețuri sau
         durate proprii, afișate înainte să confirmi programarea. Prețul final poate depinde de
         lungimea și complexitatea lucrării și îți este comunicat înainte de serviciu.
       </p>

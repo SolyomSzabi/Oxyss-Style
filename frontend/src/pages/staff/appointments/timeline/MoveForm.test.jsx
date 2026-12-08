@@ -117,7 +117,7 @@ describe('MoveForm', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     mount([booking()])
     await openForm(user)
-    expect(screen.queryByLabelText('Barber')).toBeNull()
+    expect(screen.queryByLabelText('Stylist')).toBeNull()
   })
 
   it('lets an admin pick only barbers who offer the service', async () => {
@@ -129,7 +129,7 @@ describe('MoveForm', () => {
     })
     await openForm(user)
 
-    const barber = screen.getByLabelText('Barber')
+    const barber = screen.getByLabelText('Stylist')
     expect(within(barber).getAllByRole('option').map((o) => o.textContent)).toEqual(['Demo', 'Boss'])
     await user.selectOptions(barber, 'demo-2')
     await user.click(screen.getByRole('button', { name: 'Move' }))

@@ -64,7 +64,7 @@
     },
     "nav": "Administration",
     "tabs": {
-      "barbers": "Barbers",
+      "barbers": "Stylists",
       "services": "Services"
     },
     "common": {
@@ -80,14 +80,14 @@
       "exists": "An item with this code already exists."
     },
     "barbers": {
-      "title": "Barbers",
-      "new": "New barber",
+      "title": "Stylists",
+      "new": "New stylist",
       "name": "Name",
       "image": "Photo address (https)",
       "imageInvalid": "The address must start with https://",
-      "ownBarber": "You cannot deactivate your own barber: you would lock yourself out of administration.",
-      "empty": "There are no barbers.",
-      "save": "Save barber"
+      "ownBarber": "You cannot deactivate your own stylist: you would lock yourself out of administration.",
+      "empty": "There are no stylists.",
+      "save": "Save stylist"
     },
     "services": {
       "title": "Services",
@@ -120,7 +120,7 @@
       "date": "Date"
     },
     "filters": {
-      "barber": "Barber",
+      "barber": "Stylist",
       "all": "All",
       "mine": "Mine",
       "status": "Status",
@@ -136,12 +136,12 @@
       "afterHours": "After hours",
       "minutes": "{{count}} min",
       "sourceOnline": "Online",
-      "sourceBarber": "Added by a barber",
+      "sourceBarber": "Added by a stylist",
       "phone": "Phone",
       "email": "Email",
       "note": "Note",
       "removed": "Customer details were erased",
-      "barber": "Barber: {{name}}"
+      "barber": "Stylist: {{name}}"
     },
     "week": {
       "prev": "Previous week",
@@ -197,7 +197,7 @@
         "add": "Day off on {{date}}",
         "reason": "Reason (optional)",
         "remove": "Remove day off",
-        "isOff": "This barber has a day off on this day.",
+        "isOff": "This stylist has a day off on this day.",
         "bookings": "Bookings that day: {{count}} ({{times}}). They are NOT cancelled automatically.",
         "longer": "This day is already closed by a longer absence or a closure. Manage it on the Schedule page.",
         "schedule": "Open the Schedule page",
@@ -218,7 +218,7 @@
         "notFree": "That time is taken",
         "outsideHours": "Outside the opening hours",
         "notYourColumn": "You can only move your own bookings, within your column",
-        "notOffered": "This barber does not offer this service",
+        "notOffered": "This stylist does not offer this service",
         "past": "That time has already passed",
         "break": "There is a break at that time",
         "blocked": "Not bookable on this day"
@@ -228,7 +228,7 @@
         "date": "Date",
         "time": "Time",
         "timePick": "Pick a time",
-        "barber": "Barber",
+        "barber": "Stylist",
         "closedDay": "The shop is closed on that day.",
         "submit": "Move"
       }
@@ -236,10 +236,10 @@
   },
   "manual": {
     "title": "New appointment",
-    "barber": "Barber",
+    "barber": "Stylist",
     "service": "Service",
     "servicePick": "Choose a service",
-    "noServices": "This barber has no active services.",
+    "noServices": "This stylist has no active services.",
     "whenTitle": "Day and time",
     "customerTitle": "Customer",
     "name": "Name",
@@ -274,7 +274,7 @@
       "add": "Add a break",
       "name": "Title",
       "defaultName": "Break",
-      "barber": "Barber",
+      "barber": "Stylist",
       "date": "Date",
       "from": "From",
       "to": "To",
@@ -292,8 +292,8 @@
       "reason": "Reason (optional)",
       "scope": "Applies to",
       "scopeShop": "The whole shop",
-      "scopeBarber": "One barber",
-      "barber": "Barber",
+      "scopeBarber": "One stylist",
+      "barber": "Stylist",
       "whatLabel": "Which services",
       "whatAll": "All",
       "whatService": "One service",
@@ -303,7 +303,7 @@
       "submit": "Save",
       "dateOrder": "The last day cannot be before the first day.",
       "whoShop": "The whole shop",
-      "whoEveryone": "All barbers",
+      "whoEveryone": "All stylists",
       "allServices": "all services",
       "range": "{{from}} – {{to}}"
     }
@@ -316,7 +316,7 @@
   "offers": {
     "title": "My services and prices",
     "intro": "Tick the services you do. Leave the price or duration empty to use the standard value.",
-    "barber": "Barber",
+    "barber": "Stylist",
     "empty": "There are no services.",
     "offered": "I offer this service",
     "price": "Price (RON)",

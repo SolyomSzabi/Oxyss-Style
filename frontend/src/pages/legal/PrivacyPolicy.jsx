@@ -22,11 +22,11 @@ export default function PrivacyPolicy() {
       <h3>Când îți faci o programare</h3>
       <ul>
         <li>numele, numărul de telefon și adresa de email;</li>
-        <li>serviciul ales, frizerul, data și ora programării, limba site-ului;</li>
+        <li>serviciul ales, stilistul, data și ora programării, limba site-ului;</li>
         <li>observațiile pe care alegi să le scrii (opțional, maximum 300 de caractere).</li>
       </ul>
       <p>
-        Dacă te programezi la telefon sau la salon, frizerul poate introduce aceleași date în
+        Dacă te programezi la telefon sau la salon, stilistul poate introduce aceleași date în
         sistem; în acest caz adresa de email este opțională.
       </p>
       <h3>Date tehnice</h3>
@@ -92,7 +92,7 @@ export default function PrivacyPolicy() {
         <li>
           Numele, telefonul, emailul și observațiile dintr-o programare sunt șterse automat la{' '}
           <strong>12 luni de la data programării</strong>. Rămân doar datele fără caracter personal
-          (serviciul, frizerul, data), pentru evidența internă.
+          (serviciul, stilistul, data), pentru evidența internă.
         </li>
         <li>
           Emailurile de confirmare trimise clienților se șterg din căsuța de email a salonului în
@@ -112,7 +112,7 @@ export default function PrivacyPolicy() {
       <h2>5. Cine are acces la date</h2>
       <ul>
         <li>
-          Frizerii salonului, autentificați în panoul personalului, pentru organizarea programului.
+          Stiliștii salonului, autentificați în panoul personalului, pentru organizarea programului.
         </li>
         <li>
           Furnizorii noștri tehnici, care prelucrează datele doar la instrucțiunile noastre: MongoDB

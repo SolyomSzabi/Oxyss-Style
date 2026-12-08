@@ -15,8 +15,8 @@
   },
   "home": {
     "hero": {
-      "title": "Haircuts, beards and shaves in Crasna",
-      "subtitle": "Pick your barber, the service and a time, and your booking is confirmed straight away.",
+      "title": "Hair salon for women and men in Crasna",
+      "subtitle": "For women, men and children. Pick your stylist, the service and a time, and your booking is confirmed straight away.",
       "bookNow": "Book an appointment",
       "viewServices": "View Services",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
@@ -25,11 +25,11 @@
       "seePrices": "See prices",
       "address": "Str. Ratinului 959, Crasna",
       "place": {
-        "kind": "Barber",
+        "kind": "Hair salon",
         "name": "Crasna",
         "region": "Sălaj county"
       },
-      "photoAlt": "The café racer with race number 71 in the shop"
+      "photoAlt": "The salon: styling and barber chairs, mirrors and wash basins under LED lights"
     },
     "services": {
       "title": "Our Services",
@@ -54,7 +54,7 @@
       "title": "Why Choose Oxy's?",
       "subtitle": "Experience the difference that quality, expertise, and attention to detail make.",
       "experience": {
-        "title": "Expert Barbers",
+        "title": "Expert Stylists",
         "desc": "Our skilled team brings years of experience"
       },
       "quality": {
@@ -78,12 +78,12 @@
     },
     "prices": {
       "title": "Prices",
-      "text": "Price and duration can differ a little between barbers; you see the exact price when you book.",
+      "text": "Price and duration can differ a little between stylists; you see the exact price when you book.",
       "all": "All services",
       "error": "Prices could not be loaded. Reload the page or call us."
     },
     "barbers": {
-      "title": "Our barbers",
+      "title": "Our stylists",
       "book": "Book with {{name}}"
     },
     "work": {
@@ -138,7 +138,7 @@
     "durationMinutes": "{{minutes}} minutes",
     "page": {
       "title": "Services and prices",
-      "intro": "The prices below are base prices. Some barbers set their own price or duration; when you book you see exactly what your barber charges.",
+      "intro": "The prices below are base prices. Some stylists set their own price or duration; when you book you see exactly what your stylist charges.",
       "error": "Services could not be loaded. Reload the page or call us:",
       "categories": {
         "men": "Men",
@@ -146,19 +146,19 @@
         "children": "Children"
       },
       "noteTitle": "The exact price",
-      "note": "You choose your barber when booking and see their price and duration before you confirm. You pay at the shop."
+      "note": "You choose your stylist when booking and see their price and duration before you confirm. You pay at the shop."
     }
   },
   "about": {
-    "title": "About Oxy's Barbershop",
+    "title": "About Oxy'ss hair salon",
     "subtitle": "Your destination for premium grooming",
     "story": {
       "title": "Our Story",
-      "text": "Founded with a passion for classic barbering and modern style, Oxy's Barbershop has become a cornerstone of the community. We blend traditional techniques with contemporary trends to deliver exceptional grooming experiences."
+      "text": "Founded with a passion for classic hairdressing and modern style, Oxy'ss hair salon has become a cornerstone of the community. We blend traditional techniques with contemporary trends to deliver exceptional grooming experiences."
     },
     "team": {
       "title": "Meet Our Team",
-      "subtitle": "Expert barbers dedicated to your style"
+      "subtitle": "Expert stylists dedicated to your style"
     },
     "values": {
       "title": "Our Values",
@@ -307,7 +307,7 @@
       "step4": {
         "title": "Booking Confirmed!",
         "successTitle": "Appointment Booked Successfully!",
-        "successMessage": "Thank you for choosing Oxy'ss Barbershop. We've received your booking request and will contact you shortly to confirm your appointment.",
+        "successMessage": "Thank you for choosing Oxy'ss. We've received your booking request and will contact you shortly to confirm your appointment.",
         "detailsTitle": "Appointment Details:",
         "service": "Service",
         "barber": "Hair Stylist",
@@ -317,7 +317,7 @@
         "contact": "Contact",
         "bookAnother": "Book Another Appointment"
       },
-      "barber": "Barber",
+      "barber": "Stylist",
       "service": "Service",
       "time": "Day and time",
       "details": "Your details"
@@ -339,7 +339,7 @@
       "progress": "Booking steps"
     },
     "titles": {
-      "barber": "Choose your barber",
+      "barber": "Choose your stylist",
       "service": "Choose a service",
       "time": "Choose a day and time",
       "details": "Your details"
@@ -348,7 +348,7 @@
       "none": "Online booking is not available right now. Call us and we’ll book you in."
     },
     "service": {
-      "none": "This barber has no services to book online. Choose another barber or call us."
+      "none": "This stylist has no services to book online. Choose another stylist or call us."
     },
     "time": {
       "prevMonth": "Previous month",
@@ -373,7 +373,7 @@
     },
     "summary": {
       "title": "Your booking",
-      "barber": "Barber",
+      "barber": "Stylist",
       "service": "Service",
       "when": "When",
       "price": "Price",
@@ -416,7 +416,7 @@
   "footer": {
     "brand": {
       "name": "Oxy'ss",
-      "tagline": "Barbershop in Crasna, Sălaj",
+      "tagline": "Hair salon in Crasna, Sălaj",
       "description": "Experience the finest in hairstyling services at Oxy'ss. Our skilled hairdressers combine traditional techniques with modern style to give you the perfect cut."
     },
     "quickLinks": {

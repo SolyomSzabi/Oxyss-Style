@@ -2,14 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import lowFade from '../../assets/gallery1.jpg'
-import shopChairs from '../../assets/shop-chairs.jpg'
 import shopDesk from '../../assets/shop-desk.jpg'
+import shopMotorcycle from '../../assets/shop-motorcycle.jpg'
 import FramedPhoto from '../../components/FramedPhoto.jsx'
 
 const PHOTOS = [
   { src: shopDesk, key: 'shopDesk', className: 'col-span-2 md:col-span-1' },
   { src: lowFade, key: 'lowFade', className: '' },
-  { src: shopChairs, key: 'shopChairs', className: '' },
+  { src: shopMotorcycle, key: 'shopMotorcycle', className: '' },
 ]
 
 export default function HomeWork() {
