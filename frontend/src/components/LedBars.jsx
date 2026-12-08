@@ -1,6 +1,9 @@
+const COLORS = { pink: 'led-bar--pink', red: 'led-bar--red', green: 'led-bar--green' }
+
 /**
  * The ceiling's LED bars as decoration. Each bar is placed by its left/top start point
  * (percentages of the parent) and its length; the parent must be `relative`.
+ * `color` per bar: white (default) | pink | red | green.
  */
 export default function LedBars({ bars, switchOn = false, clip = true, className = '' }) {
   return (
@@ -10,7 +13,7 @@ export default function LedBars({ bars, switchOn = false, clip = true, className
           key={index}
           className={[
             'led-bar',
-            bar.neon ? 'led-bar--neon' : '',
+            COLORS[bar.color] ?? '',
             switchOn ? 'led-bar--switch-on' : '',
           ].join(' ')}
           style={{

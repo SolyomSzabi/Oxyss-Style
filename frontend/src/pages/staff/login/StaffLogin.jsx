@@ -58,13 +58,13 @@ export default function StaffLogin() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-wall text-bone">
+    <div className="flex min-h-svh flex-col bg-ink text-bone">
       <div className="site-container flex h-16 items-center justify-between">
         <Logo className="h-9" label="Oxyss" />
         <LanguageSwitcher />
       </div>
       <main className="flex flex-1 items-start justify-center px-5 pt-8 pb-16 md:items-center md:pt-0">
-        <div className="w-full max-w-sm bg-marble p-6 text-wall md:p-8">
+        <div className="w-full max-w-sm bg-paper p-6 text-ink md:p-8">
           <h1 className="text-3xl font-bold">{t('login.title')}</h1>
           {reason && <Notice className="mt-4">{t(`login.reasons.${reason}`)}</Notice>}
           <form method="post" onSubmit={onSubmit} className="mt-6 space-y-5">

@@ -19,7 +19,7 @@ export default function Layout() {
     <div className="flex min-h-svh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-neon focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-oxblood focus:px-4 focus:py-2 focus:text-bone"
       >
         {t('nav.skipToContent')}
       </a>

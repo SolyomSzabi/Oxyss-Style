@@ -45,10 +45,10 @@ export default function Services() {
                 <ServiceForm service={service} onSaved={saved} onCancel={() => setEditing(null)} />
               </li>
             ) : (
-              <li key={service.id} className="flex flex-wrap items-center justify-between gap-3 border border-greige bg-white p-4">
+              <li key={service.id} className="flex flex-wrap items-center justify-between gap-3 border border-paper-line bg-white p-4">
                 <div className="min-w-0">
                   <p className="font-semibold break-words">{localized(service.name, lang)}</p>
-                  <p className="text-sm break-all text-wall/70">
+                  <p className="text-sm break-all text-ink/70">
                     {service.id} · {t(`categories.${service.category}`)} · {formatPrice(service.base_price, lang)} ·{' '}
                     {t('appointments.card.minutes', { count: service.duration_minutes })} ·{' '}
                     {service.active ? t('admin.common.active') : t('admin.common.inactive')}

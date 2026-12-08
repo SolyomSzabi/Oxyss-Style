@@ -17,7 +17,7 @@ export default function Services() {
       <PageHeader title={t('services.page.title')} intro={t('services.page.intro')} />
 
       <div className="site-container py-16 md:py-20" aria-live="polite" aria-busy={loading}>
-        {loading && <p className="text-vein">{t('common.loading')}</p>}
+        {loading && <p className="text-muted">{t('common.loading')}</p>}
         {error && (
           <p className="max-w-prose text-lg">
             {t('services.page.error')}{' '}
@@ -46,12 +46,12 @@ export default function Services() {
               })}
             </div>
 
-            <aside className="self-start border-l-2 border-neon pl-6 lg:sticky lg:top-24">
+            <aside className="self-start border-l-2 border-oxblood pl-6 lg:sticky lg:top-24">
               <h2 className="text-2xl font-bold">{t('services.page.noteTitle')}</h2>
               <p className="mt-3">{t('services.page.note')}</p>
               <Link
                 to="/booking"
-                className="mt-6 inline-flex min-h-12 items-center bg-neon px-6 font-semibold text-white transition-colors hover:bg-neon-hover"
+                className="mt-6 inline-flex min-h-12 items-center bg-oxblood px-6 font-semibold text-bone transition-colors hover:bg-oxblood-hover"
               >
                 {t('home.hero.bookNow')}
               </Link>

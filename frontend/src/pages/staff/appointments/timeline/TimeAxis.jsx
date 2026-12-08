@@ -9,7 +9,7 @@ export default function TimeAxis({ range }) {
   return (
     <div
       aria-hidden="true"
-      className="sticky left-0 z-10 border-r border-greige bg-marble text-[0.7rem] text-wall/70"
+      className="sticky left-0 z-10 border-r border-paper-line bg-paper text-[0.7rem] text-ink/70"
       style={{ height }}
     >
       {hours.map((minute) => (

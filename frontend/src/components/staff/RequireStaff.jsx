@@ -11,7 +11,7 @@ export default function RequireStaff({ children }) {
 
   if (status === 'checking') {
     return (
-      <p role="status" className="px-5 py-16 text-center text-wall/70">
+      <p role="status" className="px-5 py-16 text-center text-ink/70">
         {t('common.checkingSession')}
       </p>
     )

@@ -41,7 +41,7 @@ export default function Gallery() {
                 <button
                   type="button"
                   onClick={() => show(photo)}
-                  className="group block w-full overflow-hidden bg-marble-shade"
+                  className="group block w-full overflow-hidden bg-paper-2"
                   aria-label={t('gallery.page.enlarge', { what: t(`gallery.photos.${photo.key}`) })}
                 >
                   <img
@@ -51,7 +51,7 @@ export default function Gallery() {
                     className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                 </button>
-                <figcaption className="mt-2 text-sm text-vein">{t(`gallery.photos.${photo.key}`)}</figcaption>
+                <figcaption className="mt-2 text-sm text-muted">{t(`gallery.photos.${photo.key}`)}</figcaption>
               </figure>
             </li>
           ))}
@@ -59,7 +59,7 @@ export default function Gallery() {
 
         <Link
           to="/booking"
-          className="mt-14 inline-flex min-h-12 items-center bg-neon px-6 font-semibold text-white transition-colors hover:bg-neon-hover"
+          className="mt-14 inline-flex min-h-12 items-center bg-oxblood px-6 font-semibold text-bone transition-colors hover:bg-oxblood-hover"
         >
           {t('home.hero.bookNow')}
         </Link>
@@ -69,7 +69,7 @@ export default function Gallery() {
         ref={dialogRef}
         onClose={() => setOpen(null)}
         onClick={(event) => event.target === dialogRef.current && dialogRef.current.close()}
-        className="m-auto max-h-[92svh] max-w-[min(92vw,900px)] bg-transparent p-0 backdrop:bg-wall-deep/90"
+        className="m-auto max-h-[92svh] max-w-[min(92vw,900px)] bg-transparent p-0 backdrop:bg-ink/90"
       >
         {open && (
           <figure className="flex flex-col">

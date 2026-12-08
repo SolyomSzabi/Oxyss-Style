@@ -20,30 +20,30 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
   const dimmed = a.status === 'cancelled' || a.status === 'no_show'
 
   return (
-    <article className={`border border-greige bg-white p-4 ${dimmed ? 'opacity-80' : ''}`}>
+    <article className={`border border-paper-line bg-white p-4 ${dimmed ? 'opacity-80' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="font-display text-2xl leading-none font-bold">
           {a.time}
-          <span className="text-wall/60">–{a.end_time}</span>
+          <span className="text-ink/60">–{a.end_time}</span>
         </p>
         <StatusBadge status={a.status} />
       </div>
 
       <p className="mt-2 font-semibold">{localized(a.service_name, lang)}</p>
-      <p className="text-sm text-wall/80">
+      <p className="text-sm text-ink/80">
         {formatPrice(a.price, lang)} · {t('appointments.card.minutes', { count: a.duration_minutes })}
         {a.after_hours && (
-          <span className="ml-2 border border-vein px-1.5 py-0.5 text-xs font-semibold text-vein uppercase">
+          <span className="ml-2 border border-muted px-1.5 py-0.5 text-xs font-semibold text-muted uppercase">
             {t('appointments.card.afterHours')}
           </span>
         )}
       </p>
-      {showBarber && <p className="mt-1 text-sm text-wall/80">{t('appointments.card.barber', { name: a.barber_name })}</p>}
+      {showBarber && <p className="mt-1 text-sm text-ink/80">{t('appointments.card.barber', { name: a.barber_name })}</p>}
 
-      <div className="mt-3 border-t border-greige pt-3">
+      <div className="mt-3 border-t border-paper-line pt-3">
         <p className="font-medium">{a.customer_name || '—'}</p>
         {erased ? (
-          <p className="text-sm text-wall/70">{t('appointments.card.removed')}</p>
+          <p className="text-sm text-ink/70">{t('appointments.card.removed')}</p>
         ) : (
           <ul className="text-[0.95rem]">
             <li>
@@ -76,7 +76,7 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
             {a.note}
           </p>
         )}
-        <p className="mt-2 text-xs text-wall/60">
+        <p className="mt-2 text-xs text-ink/60">
           {a.source === 'online' ? t('appointments.card.sourceOnline') : t('appointments.card.sourceBarber')}
         </p>
       </div>

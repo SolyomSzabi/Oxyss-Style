@@ -9,13 +9,13 @@ export default function HomeWork() {
   const { t } = useTranslation()
 
   return (
-    <section aria-labelledby="work-title" className="bg-marble">
+    <section aria-labelledby="work-title" className="bg-paper">
       <div className="site-container pb-20">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-marble-shade pt-16">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-paper-2 pt-16">
           <h2 id="work-title" className="text-4xl font-bold md:text-5xl">
             {t('home.work.title')}
           </h2>
-          <Link to="/gallery" className="inline-flex min-h-11 items-center font-semibold underline decoration-vein underline-offset-4">
+          <Link to="/gallery" className="inline-flex min-h-11 items-center font-semibold underline decoration-muted underline-offset-4">
             {t('home.work.all')}
           </Link>
         </div>

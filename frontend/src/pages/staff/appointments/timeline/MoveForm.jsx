@@ -73,7 +73,7 @@ export default function MoveForm({ appointment, barbers, offers, afterHours, onM
   }
 
   return (
-    <form id={id} onSubmit={submit} className="mt-3 space-y-3 border-t border-greige pt-3">
+    <form id={id} onSubmit={submit} className="mt-3 space-y-3 border-t border-paper-line pt-3">
       <h3 className="font-semibold">{t('appointments.move.form.open')}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">

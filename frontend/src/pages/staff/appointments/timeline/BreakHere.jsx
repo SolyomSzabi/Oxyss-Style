@@ -80,7 +80,7 @@ export default function BreakHere({ barber, date, minute, range, breaks, appoint
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 border-t border-greige pt-3">
+    <form onSubmit={submit} className="space-y-3 border-t border-paper-line pt-3">
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
           <span className="text-sm font-medium">{t('appointments.timeline.slot.start')}</span>
@@ -109,7 +109,7 @@ export default function BreakHere({ barber, date, minute, range, breaks, appoint
           <button
             key={key}
             type="button"
-            className="min-h-11 border border-wall/40 bg-white px-3 font-medium hover:border-wall"
+            className="min-h-11 border border-ink/40 bg-white px-3 font-medium hover:border-ink"
             onClick={() => setEnd(Math.min(start + minutes, range.end))}
           >
             {t(`appointments.timeline.slot.${key}`)}
@@ -118,7 +118,7 @@ export default function BreakHere({ barber, date, minute, range, breaks, appoint
         <button
           type="button"
           disabled={dayEnd <= start}
-          className="min-h-11 border border-wall/40 bg-white px-3 font-medium hover:border-wall disabled:opacity-40"
+          className="min-h-11 border border-ink/40 bg-white px-3 font-medium hover:border-ink disabled:opacity-40"
           onClick={() => setEnd(dayEnd)}
         >
           {t('appointments.timeline.slot.untilEnd')}

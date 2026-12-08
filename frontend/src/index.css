@@ -1,29 +1,43 @@
 @import 'tailwindcss';
-@import '@fontsource/zilla-slab/600.css';
-@import '@fontsource/zilla-slab/700.css';
+@import '@fontsource/alfa-slab-one/latin-400.css';
+@import '@fontsource/alfa-slab-one/latin-ext-400.css';
+@import '@fontsource/oswald/latin-500.css';
+@import '@fontsource/oswald/latin-ext-500.css';
+@import '@fontsource/oswald/latin-600.css';
+@import '@fontsource/oswald/latin-ext-600.css';
 @import '@fontsource-variable/archivo/wdth.css';
 
 /*
-  The shop, as a palette: slate stone walls, white marble floor with brown veins,
-  white LED bars on a black ceiling and one red-magenta neon cove light.
+  The shop as a garage barber: warm paper, the ink of the leather and the dark walls,
+  oxblood (the bomber jacket), mustard (the headlight), racing green, and coloured neon
+  used only as light (lines, bars, the now-line), never as a text or fill colour.
 */
 @theme {
-  --color-wall: #24262b;
-  --color-wall-deep: #1b1d21;
-  --color-wall-line: #3a3d44;
-  --color-marble: #f3f2ef;
-  --color-marble-shade: #e6e4df;
-  --color-vein: #7a5f47;
+  --color-paper: #efe6d2;
+  --color-paper-2: #e4d8bd;
+  /* Hairlines and borders on paper. */
+  --color-paper-line: #c9b995;
+  --color-ink: #1f1b17;
+  --color-ink-2: #2c2622;
+  /* Hairlines and borders on ink. */
+  --color-ink-line: #4a4038;
+  --color-oxblood: #6e1f1f;
+  --color-oxblood-hover: #561818;
+  --color-mustard: #d9a21b;
+  --color-racing-green: #2e5b45;
+  --color-neon: #e0218a;
+  --color-neon-red: #ff3b30;
+  --color-neon-green: #2bd67b;
+  /* Text on ink. */
+  --color-bone: #f4ecdc;
+  --color-bone-dim: #cfc4b0;
+  /* Secondary text on paper (6.8:1 on paper, 5.9:1 on paper-2). */
+  --color-muted: #5c4a3a;
+  /* Cool white, for the ceiling LED bars only. */
   --color-led: #eaf0ff;
-  --color-led-dim: #a9b0bf;
-  --color-neon: #e3165b;
-  --color-neon-hover: #c80f4d;
-  --color-greige: #cfc8bc;
-  /* The longhorn skull and the bike's whitewall tyres: warm text on the dark walls. */
-  --color-bone: #ebe4d6;
-  --color-bone-dim: #b3aa9b;
 
-  --font-display: 'Zilla Slab', Georgia, serif;
+  --font-display: 'Alfa Slab One', Georgia, serif;
+  --font-label: 'Oswald', 'Arial Narrow', sans-serif;
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
 
   /* The angle of the LED bars on the shop ceiling. */
@@ -32,15 +46,17 @@
 
 @layer base {
   html {
-    background: var(--color-wall-deep);
-    color: var(--color-wall);
+    background: var(--color-ink);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    background: var(--color-marble);
+    background-color: var(--color-paper);
+    /* Faint paper grain. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     font-size: 1rem;
     line-height: 1.55;
   }
@@ -49,6 +65,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    font-weight: 400;
     line-height: 1.1;
     text-wrap: balance;
   }
@@ -57,8 +74,18 @@
     text-wrap: pretty;
   }
 
+  /* Dark surfaces switch the focus ring to mustard (ink on paper, mustard on ink). */
+  :root {
+    --focus-ring: var(--color-ink);
+  }
+
+  .bg-ink,
+  .bg-ink-2 {
+    --focus-ring: var(--color-mustard);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-neon);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
   }
 }
@@ -80,24 +107,134 @@
     }
   }
 
+  /* Small caps-style label: Oswald, uppercase, tracked. Buttons, patches, tiny labels only. */
+  .label {
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* Buttons: flat colour, thick ink border, hard offset shadow that "presses in". */
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    transition:
+      background-color 120ms,
+      color 120ms,
+      box-shadow 120ms,
+      transform 120ms;
+  }
+
+  .btn-primary {
+    background: var(--color-oxblood);
+    color: var(--color-bone);
+    border: 3px solid var(--color-ink);
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+
+  .btn-primary:hover {
+    background: var(--color-oxblood-hover);
+  }
+
+  .btn-primary:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--color-ink);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* On ink: a bone border and a mustard shadow, like the header button in the mockup. */
+  .btn-primary--on-ink {
+    border-color: var(--color-bone);
+    box-shadow: 4px 4px 0 var(--color-mustard);
+  }
+
+  .btn-primary--on-ink:active {
+    box-shadow: 1px 1px 0 var(--color-mustard);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border: 2px solid var(--color-ink);
+  }
+
+  .btn-secondary:hover {
+    background: var(--color-ink);
+    color: var(--color-bone);
+  }
+
+  .btn-secondary--on-ink {
+    color: var(--color-bone);
+    border-color: var(--color-bone);
+  }
+
+  .btn-secondary--on-ink:hover {
+    background: var(--color-bone);
+    color: var(--color-ink);
+  }
+
+  /* A glowing neon tube along the bottom or top edge of a (relative) dark band. */
+  .neon-edge-b::after,
+  .neon-edge-t::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 3px;
+    background: var(--color-neon);
+    box-shadow:
+      0 0 12px var(--color-neon),
+      0 0 28px rgb(224 33 138 / 0.6);
+    pointer-events: none;
+  }
+
+  .neon-edge-b::after {
+    bottom: 0;
+  }
+
+  .neon-edge-t::before {
+    top: 0;
+  }
+
   /* One LED bar: a thin bright line with a soft glow, tilted like the ceiling lights. */
   .led-bar {
+    --bar: var(--color-led);
     position: absolute;
     height: 2px;
     border-radius: 2px;
-    background: var(--color-led);
+    background: var(--bar);
     box-shadow:
-      0 0 6px rgb(234 240 255 / 0.9),
-      0 0 18px rgb(234 240 255 / 0.45);
+      0 0 6px var(--bar),
+      0 0 18px color-mix(in srgb, var(--bar) 50%, transparent);
     transform: rotate(var(--led-angle));
     transform-origin: left center;
   }
 
-  .led-bar--neon {
-    background: var(--color-neon);
-    box-shadow:
-      0 0 6px rgb(227 22 91 / 0.9),
-      0 0 22px rgb(227 22 91 / 0.5);
+  .led-bar--pink {
+    --bar: var(--color-neon);
+  }
+
+  .led-bar--red {
+    --bar: var(--color-neon-red);
+  }
+
+  .led-bar--green {
+    --bar: var(--color-neon-green);
   }
 
   /* The bars switch on one after another, once, when the page loads. */

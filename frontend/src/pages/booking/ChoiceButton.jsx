@@ -9,7 +9,7 @@ export default function ChoiceButton({ selected, onClick, children, className = 
       aria-pressed={selected}
       onClick={onClick}
       className={`w-full border-2 p-4 text-left transition-colors md:p-5 ${
-        selected ? 'border-wall bg-wall text-bone' : 'border-marble-shade bg-white/60 hover:border-vein/60'
+        selected ? 'border-ink bg-ink text-bone' : 'border-paper-2 bg-white/60 hover:border-muted/60'
       } ${className}`}
     >
       {children}

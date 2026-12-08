@@ -22,14 +22,14 @@ export default function HomeHero() {
   const { t } = useTranslation()
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-wall text-bone">
+    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-ink text-bone">
       <img
         src={heroImage}
         alt=""
         className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-40 md:w-[62%] md:opacity-100"
       />
       {/* The photo fades into the wall colour so the text side stays calm. */}
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-wall via-wall/85 to-wall/10 md:from-[38%] md:via-wall/45 md:via-[52%] md:to-transparent md:to-[78%]" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink via-ink/85 to-ink/10 md:from-[38%] md:via-ink/45 md:via-[52%] md:to-transparent md:to-[78%]" />
 
       <div className="site-container flex flex-1 flex-col justify-center pt-12 pb-16">
         <div className="relative mb-8 h-28 md:h-32" aria-hidden="true">
@@ -40,7 +40,7 @@ export default function HomeHero() {
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link
             to="/booking"
-            className="inline-flex min-h-12 items-center bg-neon px-6 text-lg font-semibold text-white transition-colors hover:bg-neon-hover"
+            className="inline-flex min-h-12 items-center bg-oxblood px-6 text-lg font-semibold text-bone transition-colors hover:bg-oxblood-hover"
           >
             {t('home.hero.bookNow')}
           </Link>
@@ -54,7 +54,7 @@ export default function HomeHero() {
       </div>
 
       {/* What people look for first: are you open, where are you, how do I call. */}
-      <div className="border-t border-wall-line bg-wall-deep/80 backdrop-blur-sm">
+      <div className="border-t border-ink-line bg-ink/80 backdrop-blur-sm">
         <div className="site-container grid gap-x-10 gap-y-3 py-5 text-sm sm:grid-cols-3 md:text-base">
           <OpenStatus />
           <a

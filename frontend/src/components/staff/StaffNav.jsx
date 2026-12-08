@@ -29,7 +29,7 @@ export default function StaffNav({ variant }) {
       aria-label={t('layout.nav')}
       className={
         bar
-          ? 'fixed inset-x-0 bottom-0 z-30 border-t border-wall-line bg-wall pb-[env(safe-area-inset-bottom)] md:hidden'
+          ? 'fixed inset-x-0 bottom-0 z-30 border-t border-ink-line bg-ink pb-[env(safe-area-inset-bottom)] md:hidden'
           : 'hidden md:block'
       }
     >
@@ -41,11 +41,11 @@ export default function StaffNav({ variant }) {
           const active = isActive(item, pathname)
           const style = bar
             ? `flex min-h-14 items-center justify-center px-1 text-center text-sm leading-tight ${
-                active ? 'bg-wall-deep text-bone shadow-[inset_0_3px_0_var(--color-neon)]' : 'text-bone-dim'
+                active ? 'bg-ink text-bone shadow-[inset_0_3px_0_var(--color-neon)]' : 'text-bone-dim'
               }`
             : `relative flex min-h-11 items-center ${
                 active
-                  ? 'text-bone after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:-skew-x-[24deg] after:bg-neon'
+                  ? 'text-bone after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:-skew-x-[24deg] after:bg-oxblood'
                   : 'text-bone-dim hover:text-bone'
               }`
           return (

@@ -47,7 +47,7 @@ export default function TimeStep({ barberId, serviceId, date, time, onSelectDate
           <thead>
             <tr>
               {weekdayNames(locale).map((name) => (
-                <th key={name} scope="col" className="pb-2 text-xs font-semibold text-vein">
+                <th key={name} scope="col" className="pb-2 text-xs font-semibold text-muted">
                   {name}
                 </th>
               ))}
@@ -76,7 +76,7 @@ export default function TimeStep({ barberId, serviceId, date, time, onSelectDate
         </table>
         {available.error && <p role="alert" className="mt-3">{t('booking.loadErrorShort')}</p>}
         {available.data && !available.data.dates.length && (
-          <p className="mt-3 text-vein">{t('booking.time.noDaysThisMonth')}</p>
+          <p className="mt-3 text-muted">{t('booking.time.noDaysThisMonth')}</p>
         )}
       </section>
 
@@ -86,7 +86,7 @@ export default function TimeStep({ barberId, serviceId, date, time, onSelectDate
         </h3>
         {date && (
           <div className="mt-4" aria-live="polite" aria-busy={slots.loading}>
-            {slots.loading && <p className="text-vein">{t('common.loading')}</p>}
+            {slots.loading && <p className="text-muted">{t('common.loading')}</p>}
             {slots.error && <p role="alert">{t('booking.loadErrorShort')}</p>}
             {slots.data && <SlotGrid slots={slots.data.slots} time={time} onSelect={onSelectTime} />}
           </div>
@@ -100,7 +100,7 @@ function DayButton({ day, open, selected, isToday, label, onClick }) {
   const number = Number(day.slice(8))
   if (!open) {
     return (
-      <span aria-hidden="true" className="flex aspect-square items-center justify-center text-sm text-vein/45">
+      <span aria-hidden="true" className="flex aspect-square items-center justify-center text-sm text-muted/45">
         {number}
       </span>
     )
@@ -112,8 +112,8 @@ function DayButton({ day, open, selected, isToday, label, onClick }) {
       aria-label={label}
       onClick={onClick}
       className={`flex aspect-square w-full items-center justify-center text-base font-semibold tabular-nums transition-colors ${
-        selected ? 'bg-wall text-bone' : 'bg-white/70 hover:bg-marble-shade'
-      } ${isToday && !selected ? 'ring-1 ring-vein/50 ring-inset' : ''}`}
+        selected ? 'bg-ink text-bone' : 'bg-white/70 hover:bg-paper-2'
+      } ${isToday && !selected ? 'ring-1 ring-muted/50 ring-inset' : ''}`}
     >
       {number}
     </button>
@@ -152,7 +152,7 @@ function SlotGrid({ slots, time, onSelect }) {
               aria-pressed={selected}
               onClick={() => onSelect(slot.time, slot.price)}
               className={`w-full min-h-12 px-2 font-semibold tabular-nums transition-colors ${
-                selected ? 'bg-neon text-white' : 'border border-vein/30 bg-white/70 hover:border-wall'
+                selected ? 'bg-oxblood text-bone' : 'border border-muted/30 bg-white/70 hover:border-ink'
               }`}
             >
               {slot.time}

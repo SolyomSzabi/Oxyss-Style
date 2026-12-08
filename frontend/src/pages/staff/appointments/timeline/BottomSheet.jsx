@@ -24,7 +24,7 @@ export default function BottomSheet({ label, onClose, children }) {
       onClose={onClose}
       // A click on the backdrop lands on the dialog element itself.
       onClick={(event) => event.target === ref.current && ref.current.close()}
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto border-t-2 border-wall bg-marble p-3 text-wall backdrop:bg-wall/60 md:m-auto md:max-w-xl md:border-2"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto border-t-2 border-ink bg-paper p-3 text-ink backdrop:bg-ink/60 md:m-auto md:max-w-xl md:border-2"
     >
       {children}
       <div className="mt-3 pb-[env(safe-area-inset-bottom)]">

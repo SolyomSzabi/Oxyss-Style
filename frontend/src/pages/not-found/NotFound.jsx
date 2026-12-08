@@ -10,7 +10,7 @@ export default function NotFound() {
       <p className="mt-4 max-w-prose text-lg">{t('notFound.text')}</p>
       <Link
         to="/"
-        className="mt-8 inline-flex min-h-11 items-center bg-wall px-5 font-semibold text-bone transition-colors hover:bg-wall-deep"
+        className="mt-8 inline-flex min-h-11 items-center bg-ink px-5 font-semibold text-bone transition-colors hover:bg-ink"
       >
         {t('notFound.home')}
       </Link>

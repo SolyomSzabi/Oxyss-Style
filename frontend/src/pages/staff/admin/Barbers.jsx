@@ -43,12 +43,12 @@ export default function Barbers() {
                 <BarberForm barber={barber} onSaved={saved} onCancel={() => setEditing(null)} />
               </li>
             ) : (
-              <li key={barber.id} className="flex flex-wrap items-center justify-between gap-3 border border-greige bg-white p-4">
+              <li key={barber.id} className="flex flex-wrap items-center justify-between gap-3 border border-paper-line bg-white p-4">
                 <div className="flex min-w-0 items-center gap-3">
                   {barber.image_url && <img src={barber.image_url} alt="" referrerPolicy="no-referrer" className="size-12 object-cover" />}
                   <div className="min-w-0">
                     <p className="font-semibold break-words">{barber.name}</p>
-                    <p className="text-sm break-all text-wall/70">
+                    <p className="text-sm break-all text-ink/70">
                       {barber.id} · {barber.active ? t('admin.common.active') : t('admin.common.inactive')}
                     </p>
                   </div>

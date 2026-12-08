@@ -40,16 +40,16 @@ export default function BreakList({ query, barberName, onChanged }) {
   return (
     <div className="space-y-3">
       <Notice tone="error">{failure && t(failure)}</Notice>
-      <ul className="divide-y divide-greige border border-greige bg-white">
+      <ul className="divide-y divide-paper-line border border-paper-line bg-white">
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
             <div className="min-w-0">
               <p className="font-semibold">
                 {formatDay(item.date, locale, { weekday: 'short', day: 'numeric', month: 'long' })}, {item.start_time}–{item.end_time}
               </p>
-              <p className="break-words text-wall/80">
+              <p className="break-words text-ink/80">
                 {item.title}
-                {item.barber_id !== account.barber_id && <span className="text-wall/60"> · {barberName(item.barber_id)}</span>}
+                {item.barber_id !== account.barber_id && <span className="text-ink/60"> · {barberName(item.barber_id)}</span>}
               </p>
             </div>
             {(isAdmin || item.barber_id === account.barber_id) && (

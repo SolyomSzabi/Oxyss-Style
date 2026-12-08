@@ -8,7 +8,7 @@ export default function RequireAdmin({ children }) {
   const { isAdmin } = useAuth()
   if (isAdmin) return children
   return (
-    <div role="alert" className="border-l-4 border-vein bg-marble-shade px-5 py-6">
+    <div role="alert" className="border-l-4 border-muted bg-paper-2 px-5 py-6">
       <h1 className="text-2xl font-bold">{t('admin.only.title')}</h1>
       <p className="mt-2">{t('admin.only.text')}</p>
     </div>

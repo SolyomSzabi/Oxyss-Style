@@ -65,14 +65,14 @@ export default function OfferRow({ service, offer, barberId, onChanged }) {
   const set = (name) => (event) => setValues((v) => ({ ...v, [name]: event.target.value }))
 
   return (
-    <li className="space-y-3 border border-greige bg-white p-4">
+    <li className="space-y-3 border border-paper-line bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={values.offered}
             onChange={(event) => setValues((v) => ({ ...v, offered: event.target.checked }))}
-            className="size-5 accent-wall"
+            className="size-5 accent-ink"
             aria-label={`${t('offers.offered')}: ${localized(service.name, lang)}`}
           />
           <span className="text-lg font-semibold">{localized(service.name, lang)}</span>

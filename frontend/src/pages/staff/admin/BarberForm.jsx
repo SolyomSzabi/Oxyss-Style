@@ -66,7 +66,7 @@ export default function BarberForm({ barber, onSaved, onCancel }) {
   }
 
   return (
-    <form onSubmit={submit} method="post" className="space-y-4 border border-wall bg-white p-4">
+    <form onSubmit={submit} method="post" className="space-y-4 border border-ink bg-white p-4">
       <h2 className="text-xl font-bold">{creating ? t('admin.barbers.new') : barber.name}</h2>
       {creating && (
         <div>
@@ -74,7 +74,7 @@ export default function BarberForm({ barber, onSaved, onCancel }) {
             {t('admin.common.id')}
           </label>
           <input id="barber-id" required maxLength={32} value={values.id} onChange={set('id')} aria-invalid={errors.id ? true : undefined} aria-describedby="barber-id-hint" className={inputClass} />
-          <p id="barber-id-hint" className={`mt-1 text-sm ${errors.id ? 'text-neon-hover' : 'text-vein'}`}>
+          <p id="barber-id-hint" className={`mt-1 text-sm ${errors.id ? 'text-oxblood' : 'text-muted'}`}>
             {t('admin.common.idHint')}
           </p>
         </div>
@@ -90,14 +90,14 @@ export default function BarberForm({ barber, onSaved, onCancel }) {
           {t('admin.barbers.image')}
         </label>
         <input id="barber-image" type="url" maxLength={500} value={values.image_url} onChange={set('image_url')} aria-invalid={errors.image_url ? true : undefined} className={inputClass} />
-        {errors.image_url && <p className="mt-1 text-sm text-neon-hover">{errors.image_url}</p>}
+        {errors.image_url && <p className="mt-1 text-sm text-oxblood">{errors.image_url}</p>}
       </div>
       <div>
         <label htmlFor="barber-order" className="font-semibold">
           {t('admin.common.sortOrder')}
         </label>
         <input id="barber-order" inputMode="numeric" value={values.sort_order} onChange={set('sort_order')} aria-invalid={errors.sort_order ? true : undefined} className={`${inputClass} max-w-32`} />
-        {errors.sort_order && <p className="mt-1 text-sm text-neon-hover">{errors.sort_order}</p>}
+        {errors.sort_order && <p className="mt-1 text-sm text-oxblood">{errors.sort_order}</p>}
       </div>
       {!creating && (
         <div>
@@ -108,12 +108,12 @@ export default function BarberForm({ barber, onSaved, onCancel }) {
               disabled={own}
               onChange={(event) => setValues((v) => ({ ...v, active: event.target.checked }))}
               aria-describedby={own ? 'barber-own-hint' : undefined}
-              className="size-5 accent-wall"
+              className="size-5 accent-ink"
             />
             {t('admin.common.active')}
           </label>
           {own && (
-            <p id="barber-own-hint" className="text-sm text-vein">
+            <p id="barber-own-hint" className="text-sm text-muted">
               {t('admin.barbers.ownBarber')}
             </p>
           )}

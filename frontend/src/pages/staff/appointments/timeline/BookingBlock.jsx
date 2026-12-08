@@ -5,11 +5,11 @@ import { toMinutes, minuteToPx, PX_PER_MIN } from '../../../../lib/timeline.js'
 import { hatch } from './layout.js'
 
 const TONES = {
-  pending: 'border-vein bg-marble text-wall',
-  confirmed: 'border-wall bg-wall text-bone',
+  pending: 'border-muted bg-paper text-ink',
+  confirmed: 'border-ink bg-ink text-bone',
   completed: 'border-emerald-800 bg-emerald-50 text-emerald-950',
-  no_show: 'border-neon bg-rose-50 text-rose-950',
-  cancelled: 'border-wall/40 bg-white text-wall/70 line-through',
+  no_show: 'border-oxblood bg-rose-50 text-rose-950',
+  cancelled: 'border-ink/40 bg-white text-ink/70 line-through',
 }
 
 // A block shows more lines the taller it is (2 px per minute).
@@ -58,9 +58,9 @@ export default function BookingBlock({
       aria-haspopup="dialog"
       data-appointment-id={a.id}
       onClick={() => onSelect(a.id)}
-      className={`absolute z-[5] flex flex-col overflow-hidden border px-1.5 py-0.5 text-left text-xs leading-tight select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neon ${TONES[a.status] ?? TONES.confirmed} ${
+      className={`absolute z-[5] flex flex-col overflow-hidden border px-1.5 py-0.5 text-left text-xs leading-tight select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-oxblood ${TONES[a.status] ?? TONES.confirmed} ${
         past ? 'opacity-60' : ''
-      } ${selected ? 'ring-2 ring-neon' : ''} ${lifted ? 'opacity-40' : ''}`}
+      } ${selected ? 'ring-2 ring-oxblood' : ''} ${lifted ? 'opacity-40' : ''}`}
       style={{
         top,
         height,

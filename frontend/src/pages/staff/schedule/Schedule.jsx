@@ -37,9 +37,9 @@ export default function Schedule() {
         <h2 id="breaks-title" className="text-2xl font-bold">
           {t('schedule.breaks.title')}
         </h2>
-        <p className="text-wall/80">{t('schedule.breaks.hint')}</p>
+        <p className="text-ink/80">{t('schedule.breaks.hint')}</p>
         <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} className="size-5 accent-wall" />
+          <input type="checkbox" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} className="size-5 accent-ink" />
           {t('schedule.breaks.everyone')}
         </label>
         <BreakList query={breaks} barberName={barberName} onChanged={breaks.reload} />
@@ -50,7 +50,7 @@ export default function Schedule() {
         <h2 id="blocks-title" className="text-2xl font-bold">
           {t('schedule.blocks.title')}
         </h2>
-        <p className="text-wall/80">{t('schedule.blocks.hint')}</p>
+        <p className="text-ink/80">{t('schedule.blocks.hint')}</p>
         <BlockList query={blocks} barberName={barberName} serviceName={serviceName} onChanged={blocks.reload} />
         <BlockForm barbers={barbers.data} services={services.data} onCreated={blocks.reload} />
       </section>

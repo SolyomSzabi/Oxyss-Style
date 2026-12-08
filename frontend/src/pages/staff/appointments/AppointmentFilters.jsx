@@ -6,7 +6,7 @@ const STATUSES = ['pending', 'confirmed', 'completed', 'no_show', 'cancelled']
 
 function chip(active) {
   return `inline-flex min-h-11 shrink-0 items-center border px-4 font-medium whitespace-nowrap transition-colors ${
-    active ? 'border-wall bg-wall text-bone' : 'border-wall/40 bg-white hover:border-wall'
+    active ? 'border-ink bg-ink text-bone' : 'border-ink/40 bg-white hover:border-ink'
   }`
 }
 
@@ -47,7 +47,7 @@ export default function AppointmentFilters({
             {b.name}
           </button>
         ))}
-        <label className={`${chip(showCancelled)} relative cursor-pointer gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-neon`}>
+        <label className={`${chip(showCancelled)} relative cursor-pointer gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-oxblood`}>
           <input
             type="checkbox"
             checked={showCancelled}
@@ -85,7 +85,7 @@ export default function AppointmentFilters({
             <select
               value={status}
               onChange={(event) => onChange({ status: event.target.value })}
-              className="min-h-11 border border-vein/40 bg-white px-2"
+              className="min-h-11 border border-muted/40 bg-white px-2"
             >
               <option value="">{t('appointments.filters.anyStatus')}</option>
               {STATUSES.map((value) => (
@@ -101,7 +101,7 @@ export default function AppointmentFilters({
             type="checkbox"
             checked={showCancelled}
             onChange={(event) => onChange({ showCancelled: event.target.checked })}
-            className="size-5 accent-wall"
+            className="size-5 accent-ink"
           />
           {t('appointments.filters.showCancelled')}
         </label>

@@ -20,7 +20,7 @@ export default function ServiceStep({ services, selectedId, onSelect }) {
             if (!items.length) return null
             return (
               <section key={category} aria-labelledby={`svc-${category}`}>
-                <h3 id={`svc-${category}`} className="text-lg font-semibold text-vein">
+                <h3 id={`svc-${category}`} className="text-lg font-semibold text-muted">
                   {t(`services.page.categories.${category}`)}
                 </h3>
                 <ul className="mt-3 grid gap-3">
@@ -33,7 +33,7 @@ export default function ServiceStep({ services, selectedId, onSelect }) {
                             {formatPrice(service.price, lang)}
                           </span>
                         </span>
-                        <span className={`mt-1 block text-sm ${service.id === selectedId ? 'text-bone-dim' : 'text-vein'}`}>
+                        <span className={`mt-1 block text-sm ${service.id === selectedId ? 'text-bone-dim' : 'text-muted'}`}>
                           {service.description ? `${localized(service.description, lang)}. ` : ''}
                           {t('services.durationMinutes', { minutes: service.duration_minutes })}
                         </span>

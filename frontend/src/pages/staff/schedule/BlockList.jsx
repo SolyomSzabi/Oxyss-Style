@@ -56,7 +56,7 @@ export default function BlockList({ query, barberName, serviceName, onChanged })
   return (
     <div className="space-y-3">
       <Notice tone="error">{failure && t(failure)}</Notice>
-      <ul className="divide-y divide-greige border border-greige bg-white">
+      <ul className="divide-y divide-paper-line border border-paper-line bg-white">
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
             <div className="min-w-0">
@@ -65,11 +65,11 @@ export default function BlockList({ query, barberName, serviceName, onChanged })
                   ? day(item.start_date)
                   : t('schedule.blocks.range', { from: day(item.start_date), to: day(item.end_date) })}
               </p>
-              <p className="break-words text-wall/80">
+              <p className="break-words text-ink/80">
                 {who(item)}
                 {what(item) && ` · ${what(item)}`}
               </p>
-              {item.reason && <p className="break-words text-sm whitespace-pre-line text-wall/70">{item.reason}</p>}
+              {item.reason && <p className="break-words text-sm whitespace-pre-line text-ink/70">{item.reason}</p>}
             </div>
             {(isAdmin || item.barber_id === account.barber_id) && (
               <ConfirmButton disabled={busyId === item.id} className={secondaryButton} onConfirm={() => remove(item)}>

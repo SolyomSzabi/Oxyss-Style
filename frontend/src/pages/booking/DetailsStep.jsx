@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 const inputClass =
-  'mt-1 block w-full min-h-12 border border-vein/40 bg-white px-3 text-base focus:border-wall focus:outline-none aria-[invalid=true]:border-neon'
+  'mt-1 block w-full min-h-12 border border-muted/40 bg-white px-3 text-base focus:border-ink focus:outline-none aria-[invalid=true]:border-oxblood'
 
 /** Contact details form. `errors` maps field names to messages from the server. */
 export default function DetailsStep({ values, onChange, errors, submitting, onSubmit }) {
@@ -39,24 +39,24 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
       <div>
         <label htmlFor="booking-email" className="font-semibold">{t('booking.details.email')}</label>
         <input {...field('email')} type="email" autoComplete="email" required maxLength={254} className={inputClass} />
-        <p className="mt-1 text-sm text-vein">{t('booking.details.emailHint')}</p>
+        <p className="mt-1 text-sm text-muted">{t('booking.details.emailHint')}</p>
         <FieldError name="email" errors={errors} />
       </div>
       <div>
         <label htmlFor="booking-note" className="font-semibold">
-          {t('booking.details.note')} <span className="font-normal text-vein">{t('booking.details.optional')}</span>
+          {t('booking.details.note')} <span className="font-normal text-muted">{t('booking.details.optional')}</span>
         </label>
         <textarea {...field('note')} rows={3} maxLength={300} className={`${inputClass} py-2`} />
         <FieldError name="note" errors={errors} />
       </div>
 
       {errors.form && (
-        <p role="alert" className="border-l-2 border-neon pl-3">
+        <p role="alert" className="border-l-2 border-oxblood pl-3">
           {errors.form}
         </p>
       )}
 
-      <p className="text-sm text-vein">
+      <p className="text-sm text-muted">
         {t('booking.details.legalBefore')}{' '}
         <Link to="/terms" className="underline underline-offset-2">{t('footer.legal.terms')}</Link>
         {t('booking.details.legalAnd')}
@@ -67,7 +67,7 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex min-h-14 items-center bg-neon px-8 text-lg font-semibold text-white transition-colors hover:bg-neon-hover disabled:opacity-60"
+        className="inline-flex min-h-14 items-center bg-oxblood px-8 text-lg font-semibold text-bone transition-colors hover:bg-oxblood-hover disabled:opacity-60"
       >
         {submitting ? t('booking.details.sending') : t('booking.details.submit')}
       </button>
@@ -78,7 +78,7 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
 function FieldError({ name, errors }) {
   if (!errors[name]) return null
   return (
-    <p id={`booking-${name}-error`} className="mt-1 text-sm font-semibold text-neon-hover">
+    <p id={`booking-${name}-error`} className="mt-1 text-sm font-semibold text-oxblood">
       {errors[name]}
     </p>
   )

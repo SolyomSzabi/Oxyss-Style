@@ -10,7 +10,7 @@ function navClass({ isActive }) {
   return [
     'relative py-2 transition-colors',
     isActive
-      ? 'text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:-skew-x-[24deg] after:bg-neon'
+      ? 'text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:-skew-x-[24deg] after:bg-oxblood'
       : 'text-bone-dim hover:text-bone',
   ].join(' ')
 }
@@ -23,7 +23,7 @@ export default function SiteHeader() {
   const menuOpen = openOn === pathname
 
   return (
-    <header className="sticky top-0 z-40 border-b border-wall-line bg-wall text-bone">
+    <header className="sticky top-0 z-40 border-b border-ink-line bg-ink text-bone">
       <div className="site-container flex h-16 items-center gap-6">
         <Link to="/" className="flex items-center text-bone" aria-label={t('nav.homeLabel')}>
           <Logo className="h-11" label={null} />
@@ -45,7 +45,7 @@ export default function SiteHeader() {
           <LanguageSwitcher className="hidden md:flex" />
           <Link
             to="/booking"
-            className="inline-flex min-h-11 items-center bg-neon px-4 font-semibold text-white transition-colors hover:bg-neon-hover md:ml-3"
+            className="inline-flex min-h-11 items-center bg-oxblood px-4 font-semibold text-bone transition-colors hover:bg-oxblood-hover md:ml-3"
           >
             {t('nav.bookAppointment')}
           </Link>
@@ -62,7 +62,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <div id="mobile-menu" hidden={!menuOpen} className="border-t border-wall-line md:hidden">
+      <div id="mobile-menu" hidden={!menuOpen} className="border-t border-ink-line md:hidden">
         <nav aria-label={t('nav.main')} className="site-container pb-4">
           <ul className="flex flex-col text-lg">
             {NAV_LINKS.map((link) => (

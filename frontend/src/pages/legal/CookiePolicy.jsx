@@ -75,7 +75,7 @@ export default function CookiePolicy() {
       <h2>4. Cum îți schimbi alegerea</h2>
       <p>
         Poți reveni oricând asupra deciziei:{' '}
-        <button type="button" onClick={openSettings} className="font-semibold underline decoration-vein underline-offset-2">
+        <button type="button" onClick={openSettings} className="font-semibold underline decoration-muted underline-offset-2">
           deschide setările cookie
         </button>{' '}
         (linkul se găsește și în subsolul fiecărei pagini). Poți de asemenea să ștergi datele

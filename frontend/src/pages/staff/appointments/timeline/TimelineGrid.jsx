@@ -67,7 +67,7 @@ export default function TimelineGrid({
       role="region"
       aria-label={t('appointments.timeline.label')}
       data-date={date}
-      className="relative min-h-48 flex-1 overflow-auto overscroll-contain border border-greige bg-white"
+      className="relative min-h-48 flex-1 overflow-auto overscroll-contain border border-paper-line bg-white"
     >
       <div
         className="relative grid"
@@ -76,7 +76,7 @@ export default function TimelineGrid({
           minWidth: `calc(${AXIS_REM}rem + ${count * MIN_COLUMN_REM}rem)`,
         }}
       >
-        <div className="sticky top-0 left-0 z-30 border-r border-b border-wall-line bg-wall" style={{ height: `${HEADER_REM}rem` }} />
+        <div className="sticky top-0 left-0 z-30 border-r border-b border-ink-line bg-ink" style={{ height: `${HEADER_REM}rem` }} />
         {columns.map(({ barber, hints }) => {
           const content = (
             <>
@@ -93,7 +93,7 @@ export default function TimelineGrid({
           return (
             <div
               key={barber.id}
-              className="sticky top-0 z-20 overflow-hidden border-b border-l border-wall-line bg-wall text-bone"
+              className="sticky top-0 z-20 overflow-hidden border-b border-l border-ink-line bg-ink text-bone"
               style={{ height: `${HEADER_REM}rem` }}
               title={hints.map((hint) => hint.label).join(', ') || undefined}
             >
@@ -101,7 +101,7 @@ export default function TimelineGrid({
                 <button
                   type="button"
                   aria-label={t('appointments.timeline.dayOff.open', { barber: barber.name })}
-                  className={`${inner} hover:bg-wall-deep focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neon`}
+                  className={`${inner} hover:bg-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-oxblood`}
                   onClick={() => onHeaderTap(barber)}
                 >
                   {content}

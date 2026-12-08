@@ -4,7 +4,7 @@ import { addDays, formatDay, isIsoDate, shopToday } from '../../../lib/dates.js'
 import { localeFor } from '../../../lib/format.js'
 
 const arrow =
-  'inline-flex min-h-11 min-w-11 items-center justify-center border border-wall text-xl transition-colors hover:bg-wall hover:text-bone'
+  'inline-flex min-h-11 min-w-11 items-center justify-center border border-ink text-xl transition-colors hover:bg-ink hover:text-bone'
 
 /**
  * The day view header in one row: previous, the date (tap it to pick another with the
@@ -20,7 +20,7 @@ export default function DayBar({ date, onChange, className = '' }) {
       <button type="button" className={arrow} aria-label={t('appointments.day.prev')} onClick={() => onChange(addDays(date, -1))}>
         ‹
       </button>
-      <label className="relative flex min-h-11 min-w-0 flex-1 items-center justify-center border border-greige bg-white px-2">
+      <label className="relative flex min-h-11 min-w-0 flex-1 items-center justify-center border border-paper-line bg-white px-2">
         {/* Short on phones ("sze, dec. 2."), long from md up. */}
         <span className="truncate text-center text-base font-bold first-letter:uppercase md:hidden">
           {formatDay(date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}
@@ -43,7 +43,7 @@ export default function DayBar({ date, onChange, className = '' }) {
         type="button"
         disabled={date === today}
         onClick={() => onChange(today)}
-        className="inline-flex min-h-11 items-center border border-wall px-3 font-medium transition-colors hover:bg-wall hover:text-bone disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-inherit"
+        className="inline-flex min-h-11 items-center border border-ink px-3 font-medium transition-colors hover:bg-ink hover:text-bone disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-inherit"
       >
         {t('appointments.day.today')}
       </button>

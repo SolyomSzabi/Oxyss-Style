@@ -18,7 +18,7 @@ export default function SiteFooter() {
   const { openSettings } = useConsent()
 
   return (
-    <footer className="bg-wall-deep text-bone">
+    <footer className="bg-ink text-bone">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo className="h-16" />
@@ -78,7 +78,7 @@ export default function SiteFooter() {
         </nav>
       </div>
 
-      <div className="border-t border-wall-line">
+      <div className="border-t border-ink-line">
         <div className="site-container flex flex-col gap-4 py-6 text-xs text-bone-dim lg:flex-row lg:items-center lg:justify-between">
           <p>{t('footer.bottom.copyright')}</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">

@@ -61,7 +61,7 @@ export default function DayOffSheet({ barber, date, blocks, appointments, onDone
   return (
     <BottomSheet label={t('appointments.timeline.dayOff.sheet', { date: label, barber: barber.name })} onClose={onClose}>
       <h2 className="mb-1 text-xl font-bold first-letter:uppercase">{barber.name}</h2>
-      <p className="mb-3 text-wall/80">{label}</p>
+      <p className="mb-3 text-ink/80">{label}</p>
 
       {exact && (
         <div className="space-y-3">

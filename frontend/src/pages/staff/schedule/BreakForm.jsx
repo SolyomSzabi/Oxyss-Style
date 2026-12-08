@@ -55,7 +55,7 @@ export default function BreakForm({ barbers, onCreated }) {
   }
 
   return (
-    <form onSubmit={submit} method="post" className="space-y-4 border border-greige bg-white p-4">
+    <form onSubmit={submit} method="post" className="space-y-4 border border-paper-line bg-white p-4">
       <h3 className="text-lg font-bold">{t('schedule.breaks.add')}</h3>
       {isAdmin && (
         <div>

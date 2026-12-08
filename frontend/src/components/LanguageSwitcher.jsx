@@ -31,7 +31,7 @@ export default function LanguageSwitcher({ className = '' }) {
               active ? 'text-bone' : 'text-bone-dim hover:text-bone'
             }`}
           >
-            <span className={active ? 'border-b-2 border-neon pb-0.5' : ''}>{label}</span>
+            <span className={active ? 'border-b-2 border-oxblood pb-0.5' : ''}>{label}</span>
           </button>
         )
       })}

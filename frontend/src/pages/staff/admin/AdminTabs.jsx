@@ -20,7 +20,7 @@ export default function AdminTabs() {
             to={tab.to}
             aria-current={active ? 'page' : undefined}
             className={`inline-flex min-h-11 items-center border px-5 font-medium ${
-              active ? 'border-wall bg-wall text-bone' : 'border-wall/40 bg-white hover:border-wall'
+              active ? 'border-ink bg-ink text-bone' : 'border-ink/40 bg-white hover:border-ink'
             }`}
           >
             {t(tab.key)}

@@ -33,7 +33,7 @@ export default function ConfirmButton({ children, onConfirm, disabled = false, c
       disabled={disabled}
       onClick={onClick}
       onBlur={disarm}
-      className={`${className} ${armed ? 'bg-neon text-white' : ''}`}
+      className={`${className} ${armed ? 'bg-oxblood text-bone' : ''}`}
     >
       {armed ? t('common.confirmAgain') : children}
     </button>

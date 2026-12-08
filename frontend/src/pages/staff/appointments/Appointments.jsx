@@ -98,8 +98,8 @@ export default function Appointments() {
           type="button"
           aria-pressed={params.view === view}
           onClick={() => update({ view })}
-          className={`min-h-11 border border-wall px-4 font-medium transition-colors ${
-            params.view === view ? 'bg-wall text-bone' : 'bg-white hover:bg-marble-shade'
+          className={`min-h-11 border border-ink px-4 font-medium transition-colors ${
+            params.view === view ? 'bg-ink text-bone' : 'bg-white hover:bg-paper-2'
           }`}
         >
           {t(`appointments.view.${view}`)}

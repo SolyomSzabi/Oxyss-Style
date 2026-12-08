@@ -47,7 +47,7 @@ export default function CustomerFields({ values, errors, onChange, durations }) 
           {t('manual.email')}
         </label>
         <input {...field('email')} type="email" autoComplete="off" maxLength={254} className={inputClass} />
-        <p className="mt-1 text-sm text-vein">{t('manual.emailHint')}</p>
+        <p className="mt-1 text-sm text-muted">{t('manual.emailHint')}</p>
         <FieldError name="email" errors={errors} />
       </div>
       {values.email.trim() !== '' && (
@@ -93,7 +93,7 @@ export default function CustomerFields({ values, errors, onChange, durations }) 
 function FieldError({ name, errors }) {
   if (!errors[name]) return null
   return (
-    <p id={`manual-${name}-error`} role="alert" className="mt-1 border-l-2 border-neon pl-3 text-sm">
+    <p id={`manual-${name}-error`} role="alert" className="mt-1 border-l-2 border-oxblood pl-3 text-sm">
       {errors[name]}
     </p>
   )

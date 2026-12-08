@@ -6,7 +6,7 @@ import { SHOP } from '../../lib/shop.js'
 export default function StepStatus({ query, emptyText, children }) {
   const { t } = useTranslation()
 
-  if (query.loading) return <p className="text-vein" aria-live="polite">{t('common.loading')}</p>
+  if (query.loading) return <p className="text-muted" aria-live="polite">{t('common.loading')}</p>
   if (query.error) {
     return (
       <p role="alert">

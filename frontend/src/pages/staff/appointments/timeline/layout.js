@@ -8,7 +8,7 @@ export const MIN_COLUMN_REM = 7
 /** Hour lines solid, quarter-hour lines faint; the grid starts on a whole hour. */
 export const gridLines = {
   backgroundImage: [
-    'linear-gradient(to bottom, var(--color-greige) 1px, transparent 1px)',
+    'linear-gradient(to bottom, var(--color-paper-line) 1px, transparent 1px)',
     'linear-gradient(to bottom, rgb(207 200 188 / 0.4) 1px, transparent 1px)',
   ].join(', '),
   backgroundSize: `100% ${60 * PX_PER_MIN}px, 100% ${GRID_MIN * PX_PER_MIN}px`,

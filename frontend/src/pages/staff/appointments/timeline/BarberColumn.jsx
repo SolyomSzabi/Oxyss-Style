@@ -16,27 +16,27 @@ function Zone({ zone, rangeStart }) {
   }
   const common = 'pointer-events-none absolute inset-x-0 z-[1] overflow-hidden px-1 text-[0.7rem] leading-tight'
 
-  if (zone.kind === 'closed') return <div aria-hidden="true" className={`${common} bg-wall/15`} style={style} />
+  if (zone.kind === 'closed') return <div aria-hidden="true" className={`${common} bg-ink/15`} style={style} />
   if (zone.kind === 'afterHours') {
     return (
-      <div className={`${common} bg-vein/10 text-vein`} style={style}>
+      <div className={`${common} bg-muted/10 text-muted`} style={style}>
         {t('appointments.timeline.afterHours')}
       </div>
     )
   }
   if (zone.kind === 'break') {
     return (
-      <div className={`${common} border-y border-wall/30 text-wall/80`} style={{ ...style, ...hatch('rgb(36 38 43 / 0.2)') }}>
-        <span className="bg-marble/90 px-0.5 font-semibold">{zone.title}</span>{' '}
-        <span className="bg-marble/90 px-0.5">
+      <div className={`${common} border-y border-ink/30 text-ink/80`} style={{ ...style, ...hatch('rgb(36 38 43 / 0.2)') }}>
+        <span className="bg-paper/90 px-0.5 font-semibold">{zone.title}</span>{' '}
+        <span className="bg-paper/90 px-0.5">
           {toTime(zone.start)}–{toTime(zone.end)}
         </span>
       </div>
     )
   }
   return (
-    <div className={`${common} z-[6] flex items-start justify-center bg-wall/70 pt-4 text-center text-sm font-semibold text-bone`} style={style}>
-      <span className="bg-wall px-2 py-1">
+    <div className={`${common} z-[6] flex items-start justify-center bg-ink/70 pt-4 text-center text-sm font-semibold text-bone`} style={style}>
+      <span className="bg-ink px-2 py-1">
         {t(zone.scope === 'shop' ? 'appointments.timeline.blockShop' : 'appointments.timeline.blockBarber')}
         {zone.reason ? `: ${zone.reason}` : ''}
       </span>
@@ -95,7 +95,7 @@ export default function BarberColumn({
       aria-label={barber.name}
       data-barber={barber.id}
       data-column=""
-      className={`relative border-l border-greige ${highlight === 'ok' ? 'bg-emerald-50' : ''}`}
+      className={`relative border-l border-paper-line ${highlight === 'ok' ? 'bg-emerald-50' : ''}`}
       style={{ height, ...gridLines }}
       {...tapProps}
     >

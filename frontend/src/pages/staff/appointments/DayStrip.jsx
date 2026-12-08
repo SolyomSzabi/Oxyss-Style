@@ -4,7 +4,7 @@ import { addDays, formatDay, shopToday, weekDays } from '../../../lib/dates.js'
 import { localeFor } from '../../../lib/format.js'
 
 const arrow =
-  'inline-flex min-h-11 min-w-11 items-center justify-center border border-wall text-xl transition-colors hover:bg-wall hover:text-bone'
+  'inline-flex min-h-11 min-w-11 items-center justify-center border border-ink text-xl transition-colors hover:bg-ink hover:text-bone'
 
 /**
  * Previous/next, "today" and the week of the chosen day as a strip of buttons.
@@ -45,7 +45,7 @@ export default function DayStrip({ date, onChange, onPick = onChange, step = 1 }
           type="button"
           disabled={date === today}
           onClick={() => onChange(today)}
-          className="inline-flex min-h-11 items-center border border-wall px-3 font-medium transition-colors hover:bg-wall hover:text-bone disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-inherit"
+          className="inline-flex min-h-11 items-center border border-ink px-3 font-medium transition-colors hover:bg-ink hover:text-bone disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-inherit"
         >
           {t('appointments.day.today')}
         </button>
@@ -62,7 +62,7 @@ export default function DayStrip({ date, onChange, onPick = onChange, step = 1 }
                 aria-current={day === today ? 'date' : undefined}
                 onClick={() => onPick(day)}
                 className={`flex min-h-14 w-full flex-col items-center justify-center border text-sm leading-tight transition-colors ${
-                  selected ? 'border-wall bg-wall text-bone' : 'border-greige bg-white hover:border-wall'
+                  selected ? 'border-ink bg-ink text-bone' : 'border-paper-line bg-white hover:border-ink'
                 } ${day === today && !selected ? 'border-b-2 border-b-neon' : ''}`}
               >
                 <span className="text-xs uppercase">

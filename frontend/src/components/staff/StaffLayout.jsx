@@ -29,11 +29,11 @@ export default function StaffLayout() {
     <div className="flex h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-neon focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-oxblood focus:px-4 focus:py-2 focus:text-bone"
       >
         {t('layout.skip')}
       </a>
-      <header className="z-40 shrink-0 border-b border-wall-line bg-wall text-bone">
+      <header className="z-40 shrink-0 border-b border-ink-line bg-ink text-bone">
         <div className="site-container flex min-h-14 items-center gap-3 md:gap-6">
           <Link to="/staff/appointments" className="flex items-center text-bone" aria-label="Oxyss">
             <Logo className="h-9" label={null} />

@@ -19,7 +19,7 @@ export default function Contact() {
           <section aria-labelledby="visit-title">
             <h2 id="visit-title" className="text-2xl font-bold">{t('contact.page.visit')}</h2>
             <address className="mt-2 text-lg not-italic">{t('footer.contactInfo.address')}</address>
-            <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center font-semibold underline decoration-vein underline-offset-4">
+            <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center font-semibold underline decoration-muted underline-offset-4">
               {t('contact.page.directions')}
             </a>
           </section>
@@ -27,11 +27,11 @@ export default function Contact() {
           <section aria-labelledby="call-title">
             <h2 id="call-title" className="text-2xl font-bold">{t('contact.page.call')}</h2>
             <p className="mt-2 text-lg">{t('contact.page.callText')}</p>
-            <a href={SHOP.phoneHref} className="mt-2 inline-flex min-h-11 items-center font-display text-2xl font-semibold tabular-nums underline decoration-neon decoration-2 underline-offset-4">
+            <a href={SHOP.phoneHref} className="mt-2 inline-flex min-h-11 items-center font-display text-2xl font-semibold tabular-nums underline decoration-oxblood decoration-2 underline-offset-4">
               {SHOP.phoneDisplay}
             </a>
             <p className="mt-1">
-              <a href={`mailto:${SHOP.email}`} className="inline-flex min-h-11 items-center underline decoration-vein underline-offset-4">
+              <a href={`mailto:${SHOP.email}`} className="inline-flex min-h-11 items-center underline decoration-muted underline-offset-4">
                 {SHOP.email}
               </a>
             </p>
@@ -58,7 +58,7 @@ function MapPanel() {
   const { googleAllowed, choose } = useConsent()
 
   return (
-    <div className="relative min-h-80 bg-marble-shade md:min-h-0">
+    <div className="relative min-h-80 bg-paper-2 md:min-h-0">
       {googleAllowed ? (
         <iframe
           src={MAP_EMBED}
@@ -73,7 +73,7 @@ function MapPanel() {
           <button
             type="button"
             onClick={() => choose(true)}
-            className="min-h-11 bg-wall px-5 font-semibold text-bone transition-colors hover:bg-wall-deep"
+            className="min-h-11 bg-ink px-5 font-semibold text-bone transition-colors hover:bg-ink"
           >
             {t('contact.page.showMap')}
           </button>

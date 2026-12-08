@@ -19,7 +19,7 @@ export default function HomeReviews() {
   const rating = data.rating?.toLocaleString(localeFor(lang), { maximumFractionDigits: 1 })
 
   return (
-    <section aria-labelledby="reviews-title" className="bg-marble">
+    <section aria-labelledby="reviews-title" className="bg-paper">
       <div className="site-container py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 id="reviews-title" className="text-4xl font-bold md:text-5xl">
@@ -28,21 +28,21 @@ export default function HomeReviews() {
           {rating && (
             <p className="text-lg">
               <span className="font-display text-4xl font-bold">{rating}</span>
-              <span className="text-vein"> / 5, {t('reviews.count', { count: data.total_ratings ?? 0 })}</span>
+              <span className="text-muted"> / 5, {t('reviews.count', { count: data.total_ratings ?? 0 })}</span>
             </p>
           )}
         </div>
 
         <ul className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {data.reviews.map((review, index) => (
-            <li key={index} className="border-l-2 border-vein/40 pl-5">
+            <li key={index} className="border-l-2 border-muted/40 pl-5">
               <Stars rating={review.rating} />
               {review.text && <p className="mt-3 line-clamp-6">{review.text}</p>}
               <div className="mt-4 flex items-center gap-3">
                 {googleAllowed && review.avatar_url ? (
                   <img src={review.avatar_url} alt="" referrerPolicy="no-referrer" className="h-9 w-9 rounded-full" loading="lazy" />
                 ) : (
-                  <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-marble-shade font-semibold text-vein">
+                  <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-paper-2 font-semibold text-muted">
                     {review.author.charAt(0)}
                   </span>
                 )}
@@ -54,7 +54,7 @@ export default function HomeReviews() {
                   ) : (
                     <span className="font-semibold">{review.author}</span>
                   )}
-                  <span className="block text-vein">{review.relative_time}</span>
+                  <span className="block text-muted">{review.relative_time}</span>
                 </p>
               </div>
             </li>
@@ -62,7 +62,7 @@ export default function HomeReviews() {
         </ul>
 
         {data.url && (
-          <a href={data.url} target="_blank" rel="noopener noreferrer" className="mt-10 inline-flex min-h-11 items-center font-semibold underline decoration-vein underline-offset-4">
+          <a href={data.url} target="_blank" rel="noopener noreferrer" className="mt-10 inline-flex min-h-11 items-center font-semibold underline decoration-muted underline-offset-4">
             {t('reviews.viewAll')}
           </a>
         )}
@@ -76,7 +76,7 @@ function Stars({ rating }) {
   return (
     <p aria-label={t('reviews.stars', { count: rating })} className="text-lg tracking-widest text-neon">
       <span aria-hidden="true">{'★'.repeat(rating)}</span>
-      <span aria-hidden="true" className="text-marble-shade">{'★'.repeat(5 - rating)}</span>
+      <span aria-hidden="true" className="text-paper-2">{'★'.repeat(5 - rating)}</span>
     </p>
   )
 }

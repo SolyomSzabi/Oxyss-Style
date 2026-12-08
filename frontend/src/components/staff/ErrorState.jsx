@@ -13,7 +13,7 @@ export default function ErrorState({ error, onRetry, className = '' }) {
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-11 items-center border border-wall px-4 font-medium transition-colors hover:bg-wall hover:text-bone"
+          className="inline-flex min-h-11 items-center border border-ink px-4 font-medium transition-colors hover:bg-ink hover:text-bone"
         >
           {t('common.retry')}
         </button>

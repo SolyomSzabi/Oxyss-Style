@@ -209,7 +209,7 @@ export default function ManualBooking() {
               ))}
             </select>
             {services.error && <Notice tone="error" className="mt-2">{t(errorKey(services.error))}</Notice>}
-            {services.data?.length === 0 && <p className="mt-2 text-vein">{t('manual.noServices')}</p>}
+            {services.data?.length === 0 && <p className="mt-2 text-muted">{t('manual.noServices')}</p>}
           </div>
         </div>
 
@@ -250,7 +250,7 @@ export default function ManualBooking() {
               {formatDay(date, locale)}, {chosen.time} · {formatPrice(chosen.price, lang)}
             </p>
           )}
-          {!ready && <p className="text-vein">{t('manual.pickTime')}</p>}
+          {!ready && <p className="text-muted">{t('manual.pickTime')}</p>}
           <button type="submit" disabled={!ready || submitting} className={`${primaryButton} min-h-12`}>
             {submitting ? t('manual.submitting') : t('manual.submit')}
           </button>

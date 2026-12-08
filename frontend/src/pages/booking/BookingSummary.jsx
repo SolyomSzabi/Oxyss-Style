@@ -20,11 +20,11 @@ export default function BookingSummary({ barber, service, date, time, slotPrice,
   ]
 
   return (
-    <aside aria-labelledby="summary-title" className="bg-wall p-6 text-bone lg:sticky lg:top-24 lg:self-start">
+    <aside aria-labelledby="summary-title" className="bg-ink p-6 text-bone lg:sticky lg:top-24 lg:self-start">
       <h2 id="summary-title" className="text-2xl font-bold">{t('booking.summary.title')}</h2>
       <dl className="mt-4 space-y-3">
         {rows.map((row) => (
-          <div key={row.step} className="flex items-baseline justify-between gap-4 border-b border-wall-line pb-3">
+          <div key={row.step} className="flex items-baseline justify-between gap-4 border-b border-ink-line pb-3">
             <div>
               <dt className="text-sm text-bone-dim">{row.label}</dt>
               <dd className="font-semibold">{row.value || '—'}</dd>

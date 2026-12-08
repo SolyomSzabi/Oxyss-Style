@@ -145,12 +145,12 @@ export default function Booking() {
               <li
                 key={name}
                 aria-current={index === stepIndex ? 'step' : undefined}
-                className={`flex items-center gap-2 ${index === stepIndex ? 'font-semibold text-wall' : 'text-vein'}`}
+                className={`flex items-center gap-2 ${index === stepIndex ? 'font-semibold text-ink' : 'text-muted'}`}
               >
                 <span
                   aria-hidden="true"
                   className={`flex h-7 w-7 items-center justify-center text-sm tabular-nums ${
-                    index < stepIndex ? 'bg-wall text-bone' : index === stepIndex ? 'bg-neon text-white' : 'border border-vein/40'
+                    index < stepIndex ? 'bg-ink text-bone' : index === stepIndex ? 'bg-oxblood text-bone' : 'border border-muted/40'
                   }`}
                 >
                   {index + 1}
@@ -165,7 +165,7 @@ export default function Booking() {
               {t(`booking.titles.${step}`)}
             </h2>
             {errors.form && step === 'time' && (
-              <p role="alert" className="mt-4 border-l-2 border-neon pl-3 text-lg">{errors.form}</p>
+              <p role="alert" className="mt-4 border-l-2 border-oxblood pl-3 text-lg">{errors.form}</p>
             )}
             <div className="mt-6">
               {step === 'barber' && (
