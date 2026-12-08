@@ -6,7 +6,7 @@ import { formatDay } from '../../lib/dates.js'
 
 /** What has been chosen so far; each line links back to its step. `services` are booked
     together, so duration and price are their sums (the slot price wins after hours). */
-export default function BookingSummary({ barber, services, date, time, slotPrice, onEdit }) {
+export default function BookingSummary({ barber, services, date, time, slotPrice, onEdit, className = '' }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage
   const totals = services ? bundleTotals(services) : null
@@ -27,7 +27,7 @@ export default function BookingSummary({ barber, services, date, time, slotPrice
   ]
 
   return (
-    <aside aria-labelledby="summary-title" className="border-2 border-ink bg-ink p-6 text-bone shadow-[6px_6px_0_var(--color-oxblood)] lg:sticky lg:top-24 lg:self-start">
+    <aside aria-labelledby="summary-title" className={`border-2 border-ink bg-ink p-6 text-bone shadow-[6px_6px_0_var(--color-oxblood)] lg:sticky lg:top-24 lg:self-start ${className}`}>
       <h2 id="summary-title" className="text-2xl">{t('booking.summary.title')}</h2>
       <dl className="mt-4 space-y-3">
         {rows.map((row) => (

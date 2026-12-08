@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { serviceQuery } from '../../lib/bundle.js'
@@ -21,6 +21,18 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
   const today = shopToday()
   const lastDay = addDays(today, BOOKING_HORIZON_DAYS)
   const [month, setMonth] = useState(monthOf(date || today))
+  const slotsRef = useRef(null)
+
+  // On a phone the times are under the calendar, out of sight: bring them up after a tap.
+  function pickDate(day) {
+    onSelectDate(day)
+    requestAnimationFrame(() => {
+      const section = slotsRef.current
+      if (section && section.getBoundingClientRect().top > window.innerHeight * 0.6) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    })
+  }
 
   const base = `/barbers/${encodeURIComponent(barberId)}`
   const service = serviceQuery(serviceIds)
@@ -66,7 +78,7 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
                         selected={day === date}
                         isToday={day === today}
                         label={formatDay(day, locale)}
-                        onClick={() => onSelectDate(day)}
+                        onClick={() => pickDate(day)}
                       />
                     )}
                   </td>
@@ -81,7 +93,7 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
         )}
       </section>
 
-      <section aria-labelledby="slots-title">
+      <section ref={slotsRef} aria-labelledby="slots-title" className="scroll-mt-24">
         <h3 id="slots-title" className="font-display text-xl">
           {date ? formatDay(date, locale) : t('booking.time.pickDayFirst')}
         </h3>
@@ -143,7 +155,7 @@ function SlotGrid({ slots, time, onSelect }) {
   if (!free.length) return <p>{t('booking.time.dayFull')}</p>
 
   return (
-    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+    <ul className="grid grid-cols-4 gap-2">
       {free.map((slot) => {
         const selected = slot.time === time
         return (

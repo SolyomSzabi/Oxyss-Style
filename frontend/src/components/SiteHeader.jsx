@@ -21,6 +21,8 @@ export default function SiteHeader() {
   // The menu is open for one page only: navigating elsewhere closes it.
   const [openOn, setOpenOn] = useState(null)
   const menuOpen = openOn === pathname
+  // On the booking page itself the button would only take room from the logo and menu.
+  const onBooking = pathname.startsWith('/booking')
 
   return (
     <header className="trim-b sticky top-0 z-40 bg-ink text-bone">
@@ -43,12 +45,14 @@ export default function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher className="hidden md:flex" />
-          <Link
-            to="/booking"
-            className="btn-primary btn-primary--on-ink min-h-11 px-2.5 text-[0.8rem] tracking-[0.06em] sm:px-4 sm:text-base sm:tracking-[0.1em] md:ml-3"
-          >
-            {t('nav.bookAppointment')}
-          </Link>
+          {!onBooking && (
+            <Link
+              to="/booking"
+              className="btn-primary btn-primary--on-ink min-h-11 px-2.5 text-[0.8rem] tracking-[0.06em] sm:px-4 sm:text-base sm:tracking-[0.1em] md:ml-3"
+            >
+              {t('nav.bookAppointment')}
+            </Link>
+          )}
           <button
             type="button"
             className="inline-flex min-h-11 min-w-11 items-center justify-center md:hidden"

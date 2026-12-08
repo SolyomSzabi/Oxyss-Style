@@ -210,7 +210,10 @@ export default function Booking() {
           </section>
         </div>
 
-        <BookingSummary barber={barber} services={chosen} date={date} time={time} slotPrice={slotPrice} onEdit={edit} />
+        {/* On a phone the summary sits under the steps; empty it would only push the page. */}
+        <BookingSummary
+          className={barber ? '' : 'hidden lg:block'}
+          barber={barber} services={chosen} date={date} time={time} slotPrice={slotPrice} onEdit={edit} />
       </div>
     </>
   )

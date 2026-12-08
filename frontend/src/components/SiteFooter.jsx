@@ -12,6 +12,8 @@ const LEGAL_LINKS = [
 ]
 
 const linkClass = 'text-bone-dim transition-colors hover:text-bone'
+// Footer links are small text; on a phone each still gets a 44px tall tap area.
+const tapClass = `${linkClass} inline-flex min-h-11 items-center md:min-h-0`
 
 export default function SiteFooter() {
   const { t } = useTranslation()
@@ -23,10 +25,10 @@ export default function SiteFooter() {
         <div>
           <Logo className="h-16" />
           <p className="mt-2 text-bone-dim">{t('footer.brand.tagline')}</p>
-          <ul className="mt-5 flex gap-4 text-sm">
+          <ul className="mt-3 flex gap-5 text-sm md:mt-5 md:gap-4">
             {SHOP.social.map((s) => (
               <li key={s.name}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className={tapClass}>
                   {s.name}
                 </a>
               </li>
@@ -36,19 +38,19 @@ export default function SiteFooter() {
 
         <div>
           <h2 className="label text-base text-mustard">{t('footer.contactInfo.title')}</h2>
-          <address className="mt-3 space-y-2 text-sm not-italic text-bone-dim">
+          <address className="mt-2 text-sm not-italic text-bone-dim md:mt-3 md:space-y-2">
             <p>
-              <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className={tapClass}>
                 {t('footer.contactInfo.address')}
               </a>
             </p>
             <p>
-              <a href={SHOP.phoneHref} className={linkClass}>
+              <a href={SHOP.phoneHref} className={tapClass}>
                 {SHOP.phoneDisplay}
               </a>
             </p>
             <p>
-              <a href={`mailto:${SHOP.email}`} className={linkClass}>
+              <a href={`mailto:${SHOP.email}`} className={tapClass}>
                 {SHOP.email}
               </a>
             </p>
@@ -66,10 +68,10 @@ export default function SiteFooter() {
 
         <nav aria-label={t('footer.quickLinks.title')}>
           <h2 className="label text-base text-mustard">{t('footer.quickLinks.title')}</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-2 text-sm md:mt-3 md:space-y-2">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
-                <Link to={link.to} className={linkClass}>
+                <Link to={link.to} className={tapClass}>
                   {t(link.key)}
                 </Link>
               </li>
@@ -81,26 +83,26 @@ export default function SiteFooter() {
       <div className="border-t border-ink-line">
         <div className="site-container flex flex-col gap-4 py-6 text-xs text-bone-dim lg:flex-row lg:items-center lg:justify-between">
           <p>{t('footer.bottom.copyright')}</p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          <ul className="flex flex-wrap gap-x-5 md:gap-y-2">
             {LEGAL_LINKS.map((link) => (
               <li key={link.to}>
-                <Link to={link.to} className={linkClass}>
+                <Link to={link.to} className={tapClass}>
                   {t(link.key)}
                 </Link>
               </li>
             ))}
             <li>
-              <a href="https://anpc.ro" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <a href="https://anpc.ro" target="_blank" rel="noopener noreferrer" className={tapClass}>
                 ANPC
               </a>
             </li>
             <li>
-              <button type="button" onClick={openSettings} className={`${linkClass} underline-offset-2`}>
+              <button type="button" onClick={openSettings} className={`${tapClass} underline-offset-2`}>
                 {t('footer.legal.cookieSettings')}
               </button>
             </li>
             <li>
-              <Link to="/staff" className={linkClass}>
+              <Link to="/staff" className={tapClass}>
                 {t('footer.bottom.staffLogin')}
               </Link>
             </li>

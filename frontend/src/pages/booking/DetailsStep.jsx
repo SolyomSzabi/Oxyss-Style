@@ -28,17 +28,17 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
     <form onSubmit={handleSubmit} noValidate={false} className="max-w-xl space-y-5">
       <div>
         <label htmlFor="booking-name" className="font-semibold">{t('booking.details.name')}</label>
-        <input {...field('name')} type="text" autoComplete="name" required minLength={2} maxLength={80} className={inputClass} />
+        <input {...field('name')} type="text" autoComplete="name" autoCapitalize="words" enterKeyHint="next" required minLength={2} maxLength={80} className={inputClass} />
         <FieldError name="name" errors={errors} />
       </div>
       <div>
         <label htmlFor="booking-phone" className="font-semibold">{t('booking.details.phone')}</label>
-        <input {...field('phone')} type="tel" autoComplete="tel" inputMode="tel" required maxLength={40} placeholder="07xx xxx xxx" className={inputClass} />
+        <input {...field('phone')} type="tel" autoComplete="tel" inputMode="tel" enterKeyHint="next" required maxLength={40} placeholder="07xx xxx xxx" className={inputClass} />
         <FieldError name="phone" errors={errors} />
       </div>
       <div>
         <label htmlFor="booking-email" className="font-semibold">{t('booking.details.email')}</label>
-        <input {...field('email')} type="email" autoComplete="email" required maxLength={254} className={inputClass} />
+        <input {...field('email')} type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} enterKeyHint="next" required maxLength={254} className={inputClass} />
         <p className="mt-1 text-sm text-muted">{t('booking.details.emailHint')}</p>
         <FieldError name="email" errors={errors} />
       </div>
