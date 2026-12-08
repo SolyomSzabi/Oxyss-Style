@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { serviceQuery } from '../../lib/bundle.js'
 import { formatPrice, localeFor } from '../../lib/format.js'
 import { useApi } from '../../lib/useApi.js'
 import {
@@ -14,7 +15,7 @@ import {
   weekdayNames,
 } from '../../lib/dates.js'
 
-export default function TimeStep({ barberId, serviceId, date, time, onSelectDate, onSelectTime, reloadKey }) {
+export default function TimeStep({ barberId, serviceIds, date, time, onSelectDate, onSelectTime, reloadKey }) {
   const { t, i18n } = useTranslation()
   const locale = localeFor(i18n.resolvedLanguage)
   const today = shopToday()
@@ -22,7 +23,7 @@ export default function TimeStep({ barberId, serviceId, date, time, onSelectDate
   const [month, setMonth] = useState(monthOf(date || today))
 
   const base = `/barbers/${encodeURIComponent(barberId)}`
-  const service = `service_id=${encodeURIComponent(serviceId)}`
+  const service = serviceQuery(serviceIds)
   const available = useApi(`${base}/available-dates?${service}&month=${month}&r=${reloadKey}`)
   const slots = useApi(date ? `${base}/slots?${service}&date=${date}&r=${reloadKey}` : null)
   const openDays = new Set(available.data?.dates ?? [])

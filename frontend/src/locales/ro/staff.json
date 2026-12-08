@@ -237,8 +237,6 @@
   "manual": {
     "title": "Programare nouă",
     "barber": "Stilist",
-    "service": "Serviciu",
-    "servicePick": "Alege serviciul",
     "noServices": "Acest stilist nu are servicii active.",
     "whenTitle": "Zi și oră",
     "customerTitle": "Client",
@@ -262,7 +260,10 @@
       "note": "Nota este prea lungă (cel mult 300 de caractere)."
     },
     "timeNotFree": "Ora aceea nu este liberă, alege alta.",
-    "back": "Înapoi la program"
+    "back": "Înapoi la program",
+    "services": "Servicii",
+    "servicesHint": "O programare poate avea mai multe (cel mult {{max}}), făcute una după alta.",
+    "servicesTotal": "Total"
   },
   "schedule": {
     "title": "Pauze și absențe",

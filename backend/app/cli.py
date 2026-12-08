@@ -19,7 +19,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import get_settings
 from app.db import create_client, ensure_indexes
-from app.models.appointments import AppointmentUpdate, Status
+from app.models.appointments import AppointmentUpdate, Status, service_ids_of
 from app.models.auth import AccountCreate, check_password
 from app.models.availability import BlockCreate, BreakCreate
 from app.models.barbers import BarberAdmin, BarberCreate, BarberUpdate
@@ -441,7 +441,7 @@ async def _appointments(db: AsyncDatabase, args: argparse.Namespace) -> str:
             str(a["_id"]),
             f"{begin:%Y-%m-%d %H:%M}-{finish:%H:%M}",
             a["status"],
-            a["service_id"],
+            "+".join(service_ids_of(a)),
             # Anonymized appointments (purge/erase) have no contact details left.
             a.get("customer_name") or "(anonymized)",
             a.get("customer_phone") or "-",

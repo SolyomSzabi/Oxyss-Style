@@ -7,6 +7,7 @@ from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
+from app.models.appointments import MAX_SERVICES_PER_BOOKING
 from app.models.common import to_minor
 from app.models.services import OfferSet, ServiceCreate, ServiceUpdate
 from app.services.clock import utcnow
@@ -30,6 +31,64 @@ class Offer:
     service: dict[str, Any]
     price_minor: int
     duration_minutes: int
+
+
+MAX_BUNDLE_SERVICES = MAX_SERVICES_PER_BOOKING
+
+
+@dataclass(frozen=True)
+class Bundle:
+    """Services booked together: one barber does them one after the other, in one slot.
+
+    Duration and price are the sums of the barber's offers. `duration_minutes` may be
+    shortened by staff (dataclasses.replace); the price stays the sum.
+    """
+
+    offers: tuple[Offer, ...]
+    duration_minutes: int
+
+    @classmethod
+    def of(cls, offers: list[Offer]) -> "Bundle":
+        if not offers:
+            raise ValueError("a bundle needs at least one service")
+        return cls(tuple(offers), sum(o.duration_minutes for o in offers))
+
+    @property
+    def services(self) -> list[dict[str, Any]]:
+        return [o.service for o in self.offers]
+
+    @property
+    def service_ids(self) -> list[str]:
+        return [o.service["_id"] for o in self.offers]
+
+    @property
+    def price_minor(self) -> int:
+        return sum(o.price_minor for o in self.offers)
+
+    @property
+    def after_hours_price_minor(self) -> int | None:
+        """Sum of the after-hours prices; None if any service can't be booked after hours."""
+        return after_hours_price_minor(self.services)
+
+    @property
+    def name(self) -> dict[str, str]:
+        """Names joined per language, e.g. {"hu": "Női hajvágás + Festés", ...}."""
+        return bundle_name(self.services)
+
+
+def after_hours_price_minor(services: list[dict[str, Any]]) -> int | None:
+    prices = [s.get("after_hours_price_minor") for s in services]
+    if any(p is None for p in prices):
+        return None
+    return sum(prices)
+
+
+def bundle_name(services: list[dict[str, Any]]) -> dict[str, str]:
+    langs = services[0]["name"].keys()
+    return {
+        lang: " + ".join(s["name"].get(lang) or next(iter(s["name"].values())) for s in services)
+        for lang in langs
+    }
 
 
 def _money_to_minor(fields: dict[str, Any]) -> dict[str, Any]:

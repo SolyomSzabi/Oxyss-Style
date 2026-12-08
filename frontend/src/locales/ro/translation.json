@@ -348,7 +348,14 @@
       "none": "Momentan nu se pot face programări online. Sună-ne și te programăm noi."
     },
     "service": {
-      "none": "Acest stilist nu are servicii disponibile online. Alege alt stilist sau sună-ne."
+      "none": "Acest stilist nu are servicii disponibile online. Alege alt stilist sau sună-ne.",
+      "hint": "Poți alege mai multe servicii deodată (cel mult {{max}}); le facem pe toate, unul după altul, într-o singură programare.",
+      "count_one": "{{count}} serviciu ales",
+      "count_few": "{{count}} servicii alese",
+      "count_other": "{{count}} de servicii alese",
+      "max": "cel mult {{max}} deodată",
+      "pickOne": "Alege cel puțin un serviciu.",
+      "continue": "Continuă"
     },
     "time": {
       "prevMonth": "Luna anterioară",
@@ -378,7 +385,9 @@
       "when": "Când",
       "price": "Preț",
       "change": "Schimbă",
-      "payAtShop": "Plătești la salon, după serviciu."
+      "payAtShop": "Plătești la salon, după serviciu.",
+      "service_other": "Servicii",
+      "service_few": "Servicii"
     },
     "done": {
       "title": "Te așteptăm!",

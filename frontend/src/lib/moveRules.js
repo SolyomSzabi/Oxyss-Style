@@ -3,6 +3,7 @@
   (services/appointments.py move_appointment, schedule.staff_move_slot) and has the last
   word; this only decides what the screen accepts and which reason it shows when it refuses.
 */
+import { serviceIdsOf } from './bundle.js'
 import { blocksFor, dayHours, toMinutes } from './timeline.js'
 
 const OPEN = ['pending', 'confirmed']
@@ -10,6 +11,22 @@ const OPEN = ['pending', 'confirmed']
 const BUSY = ['pending', 'confirmed', 'completed', 'no_show']
 
 const key = (date, minutes) => `${date} ${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+
+/** Whether the barber offers every service of the appointment (a bundle moves whole). */
+export function offersAll(offers, barberId, appointment) {
+  const offered = offers?.[barberId]
+  return Boolean(offered) && serviceIdsOf(appointment).every((id) => offered.has(id))
+}
+
+/**
+ * Whether the appointment may run after closing time: every booked service needs an
+ * after-hours price. Falls back to how it was booked when a service is not in `services`.
+ */
+export function afterHoursAllowed(appointment, services) {
+  const booked = serviceIdsOf(appointment).map((id) => services?.find((s) => s.id === id))
+  if (booked.some((s) => !s)) return appointment.after_hours
+  return booked.every((s) => s.after_hours_price != null)
+}
 
 /** Whether the appointment is already over or running, by the shop-local `now` { date, time }. */
 export function hasStarted(appointment, now) {
@@ -59,24 +76,26 @@ export function canDrop(appointment, target, ctx) {
   if (!account) return { ok: false, reason: 'notYourColumn' }
   if (!account.is_admin && barberId !== account.barber_id) return { ok: false, reason: 'notYourColumn' }
   if (ctx.activeBarbers && !ctx.activeBarbers.has(barberId)) return { ok: false, reason: 'notOffered' }
-  if (barberId !== appointment.barber_id && !ctx.offers?.[barberId]?.has(appointment.service_id)) {
+  if (barberId !== appointment.barber_id && !offersAll(ctx.offers, barberId, appointment)) {
     return { ok: false, reason: 'notOffered' }
   }
 
   if (key(date, minute) <= `${now.date} ${now.time}`) return { ok: false, reason: 'past' }
 
-  const service = services.find((s) => s.id === appointment.service_id)
-  const afterHours = service ? service.after_hours_price != null : appointment.after_hours
+  const afterHours = afterHoursAllowed(appointment, services)
   const hours = dayHours(date)
   if (!hours || minute < hours.open || end > (afterHours ? hours.afterEnd : hours.close)) {
     return { ok: false, reason: 'outsideHours' }
   }
 
   const { wholeDay, hints } = blocksFor(date, barberId, blocks)
-  const category = service?.category
+  // A block on any of the booked services refuses the whole booking.
+  const booked = serviceIdsOf(appointment).map((id) => ({ id, category: services.find((s) => s.id === id)?.category }))
   const hit =
     wholeDay ??
-    hints.find((b) => (b.service_id == null || b.service_id === appointment.service_id) && (b.category == null || b.category === category))
+    hints.find((b) =>
+      booked.some((s) => (b.service_id == null || b.service_id === s.id) && (b.category == null || b.category === s.category)),
+    )
   if (hit) return { ok: false, reason: 'blocked' }
 
   for (const item of breaks) {
@@ -98,7 +117,7 @@ export function canDrop(appointment, target, ctx) {
 
 /**
  * The barber columns a picked-up appointment may be dropped in: only the own column for a
- * barber; for an admin every active barber who offers the service (and the current one).
+ * barber; for an admin every active barber who offers all its services (and the current one).
  * ctx: { account, offers, activeBarbers } as for canDrop.
  */
 export function dropTargets(appointment, ctx) {
@@ -106,6 +125,6 @@ export function dropTargets(appointment, ctx) {
   if (!account) return []
   if (!account.is_admin) return appointment.barber_id === account.barber_id ? [appointment.barber_id] : []
   return [...(activeBarbers ?? [])].filter(
-    (id) => id === appointment.barber_id || offers?.[id]?.has(appointment.service_id),
+    (id) => id === appointment.barber_id || offersAll(offers, id, appointment),
   )
 }

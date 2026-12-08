@@ -1,51 +1,117 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { MAX_SERVICES, bundleTotals } from '../../lib/bundle.js'
 import { formatPrice, localized } from '../../lib/format.js'
 import ChoiceButton from './ChoiceButton.jsx'
 import StepStatus from './StepStatus.jsx'
 
 const CATEGORIES = ['men', 'women', 'children']
 
-/** The chosen barber's own services, with that barber's price and duration. */
-export default function ServiceStep({ services, selectedId, onSelect }) {
-  const { t, i18n } = useTranslation()
-  const lang = i18n.resolvedLanguage
+/**
+ * The chosen stylist's own services, with that stylist's price and duration. Several may
+ * be ticked (up to MAX_SERVICES); they are booked together in one slot. `onConfirm` gets
+ * the ids in the list's order.
+ */
+export default function ServiceStep({ services, selectedIds, onConfirm }) {
+  const { t } = useTranslation()
+  const [picked, setPicked] = useState(selectedIds)
+
+  function toggle(id) {
+    setPicked((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))
+  }
 
   return (
     <StepStatus query={services} emptyText={t('booking.service.none')}>
-      {(list) => (
-        <div className="space-y-8">
-          {CATEGORIES.map((category) => {
-            const items = list.filter((s) => s.category === category)
-            if (!items.length) return null
-            return (
-              <section key={category} aria-labelledby={`svc-${category}`}>
-                <h3 id={`svc-${category}`} className="text-lg text-muted">
-                  {t(`services.page.categories.${category}`)}
-                </h3>
-                <ul className="mt-3 grid gap-3">
-                  {items.map((service) => (
+      {(list) => <ServiceList list={list} picked={picked} onToggle={toggle} onConfirm={onConfirm} />}
+    </StepStatus>
+  )
+}
+
+function ServiceList({ list, picked, onToggle, onConfirm }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.resolvedLanguage
+  const chosen = list.filter((s) => picked.includes(s.id))
+  const full = chosen.length >= MAX_SERVICES
+  const totals = bundleTotals(chosen)
+
+  return (
+    <>
+      <p className="text-ink-2">{t('booking.service.hint', { max: MAX_SERVICES })}</p>
+      <div className="mt-6 space-y-8">
+        {CATEGORIES.map((category) => {
+          const items = list.filter((s) => s.category === category)
+          if (!items.length) return null
+          return (
+            <section key={category} aria-labelledby={`svc-${category}`}>
+              <h3 id={`svc-${category}`} className="text-lg text-muted">
+                {t(`services.page.categories.${category}`)}
+              </h3>
+              <ul className="mt-3 grid gap-3">
+                {items.map((service) => {
+                  const selected = picked.includes(service.id)
+                  return (
                     <li key={service.id}>
-                      <ChoiceButton selected={service.id === selectedId} onClick={() => onSelect(service.id)}>
+                      <ChoiceButton selected={selected} disabled={full && !selected} onClick={() => onToggle(service.id)}>
                         <span className="flex items-baseline justify-between gap-4">
-                          <span className="font-display text-xl">{localized(service.name, lang)}</span>
+                          <span className="flex items-baseline gap-3">
+                            <span
+                              aria-hidden="true"
+                              className={`inline-flex h-5 w-5 shrink-0 translate-y-0.5 items-center justify-center border-2 text-sm leading-none ${
+                                selected ? 'border-mustard bg-mustard text-ink' : 'border-ink/50'
+                              }`}
+                            >
+                              {selected ? '✓' : ''}
+                            </span>
+                            <span className="font-display text-xl">{localized(service.name, lang)}</span>
+                          </span>
                           <span className="font-display text-xl whitespace-nowrap tabular-nums">
                             {formatPrice(service.price, lang)}
                           </span>
                         </span>
-                        <span className={`mt-1 block text-sm ${service.id === selectedId ? 'text-bone-dim' : 'text-muted'}`}>
+                        <span className={`mt-1 block pl-8 text-sm ${selected ? 'text-bone-dim' : 'text-muted'}`}>
                           {service.description ? `${localized(service.description, lang)}. ` : ''}
                           {t('services.durationMinutes', { minutes: service.duration_minutes })}
                         </span>
                       </ChoiceButton>
                     </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })}
+                  )
+                })}
+              </ul>
+            </section>
+          )
+        })}
+      </div>
+
+      {/* Sticks to the bottom of the screen while the list scrolls, so the total and the
+          button stay in reach on a phone. */}
+      <div className="sticky bottom-0 z-10 mt-8 border-t-2 border-ink bg-paper pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p aria-live="polite" className="text-ink-2">
+            {chosen.length ? (
+              <>
+                <span className="block text-sm text-muted">
+                  {t('booking.service.count', { count: chosen.length })}
+                  {full && ` · ${t('booking.service.max', { max: MAX_SERVICES })}`}
+                </span>
+                <span className="font-semibold tabular-nums">
+                  {t('services.durationMinutes', { minutes: totals.duration })} · {formatPrice(totals.price, lang)}
+                </span>
+              </>
+            ) : (
+              t('booking.service.pickOne')
+            )}
+          </p>
+          <button
+            type="button"
+            className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={!chosen.length}
+            onClick={() => onConfirm(chosen.map((s) => s.id))}
+          >
+            {t('booking.service.continue')}
+          </button>
         </div>
-      )}
-    </StepStatus>
+      </div>
+    </>
   )
 }

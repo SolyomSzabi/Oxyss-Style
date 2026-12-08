@@ -156,7 +156,7 @@ async def test_admin_moves_a_booking_to_a_barber_who_offers_the_service(staff: S
 
 async def test_admin_cannot_move_to_a_barber_without_the_offer_or_an_inactive_one(staff: Staff):
     color = (
-        await staff.client.post(API, json=body(service_id="color"), headers=staff.h("amy"))
+        await staff.client.post(API, json=body(service_ids=["color"]), headers=staff.h("amy"))
     ).json()["id"]
     cut = await online(staff, "amy", "12:00")
 
@@ -244,7 +244,7 @@ async def test_overlaps_breaks_and_blocked_days_refuse(staff: Staff):
 )
 async def test_closed_days_and_hours_refuse(staff: Staff, day: date, at: str):
     id_ = (
-        await staff.client.post(API, json=body(service_id="color"), headers=staff.h("amy"))
+        await staff.client.post(API, json=body(service_ids=["color"]), headers=staff.h("amy"))
     ).json()["id"]  # 60 minutes, no after-hours price
 
     response = await move(staff, id_, "amy", pos("amy", at, day), pos("amy", "10:00"))
@@ -256,7 +256,7 @@ async def test_after_hours_needs_a_price_and_a_window_to_fit(staff: Staff):
     cut = await online(staff, "amy", "10:00")
     color = (
         await staff.client.post(
-            API, json=body(service_id="color", time="12:00"), headers=staff.h("amy")
+            API, json=body(service_ids=["color"], time="12:00"), headers=staff.h("amy")
         )
     ).json()["id"]
 
@@ -476,3 +476,22 @@ async def test_the_atomic_filter_enforces_the_limit_when_the_early_check_is_stal
         )
     doc = await stored(staff, id_)
     assert doc["start"] == local(MONDAY, time(10)) and len(doc["moves"]) == 5
+
+
+async def test_a_bundle_moves_whole_and_only_to_a_barber_offering_every_service(staff: Staff):
+    bundle = (
+        await staff.client.post(
+            API, json=body(service_ids=["cut", "color"]), headers=staff.h("amy")
+        )
+    ).json()
+    assert bundle["duration_minutes"] == 90
+
+    to_bob = await move(staff, bundle["id"], "root", pos("bob", "10:00"), pos("amy", "10:00"))
+    assert to_bob.status_code == 404  # bob does not offer color
+
+    await catalog.set_offer(staff.db, OfferSet(barber_id="bob", service_id="color"))
+    moved = await move(staff, bundle["id"], "root", pos("bob", "13:00"), pos("amy", "10:00"))
+    assert moved.status_code == 200
+    out = moved.json()
+    assert out["service_ids"] == ["cut", "color"]
+    assert out["time"] == "13:00" and out["end_time"] == "14:30" and out["price"] == 160.0

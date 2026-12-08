@@ -9,6 +9,7 @@ import ManualBooking from './ManualBooking.jsx'
 
 const SERVICES = [
   { id: 'cut', name: { ro: 'Tuns', hu: 'Hajvágás', en: 'Haircut' }, category: 'men', price: 60, duration_minutes: 30, description: null },
+  { id: 'color', name: { ro: 'Vopsit', hu: 'Festés', en: 'Colouring' }, category: 'women', price: 100, duration_minutes: 60, description: null },
 ]
 const SLOTS = {
   slots: [
@@ -42,7 +43,7 @@ function mount(account = barberAccount, post = () => jsonResponse(201, { id: 'ne
 }
 
 async function fillAndPick(user) {
-  await user.selectOptions(await screen.findByLabelText('Service'), 'cut')
+  await user.click(await screen.findByRole('checkbox', { name: /Haircut/ }))
   await user.click(await screen.findByRole('button', { name: /3 December/ }))
   await user.click(await screen.findByRole('button', { name: '10:30' }))
   await user.type(screen.getByLabelText('Name'), 'Ion Popescu')
@@ -71,7 +72,7 @@ describe('ManualBooking', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/staff/appointments?date=2026-12-03')
     expect(JSON.parse(posts(fetchMock)[0][1].body)).toEqual({
       barber_id: 'demo-1',
-      service_id: 'cut',
+      service_ids: ['cut'],
       date: '2026-12-03',
       time: '10:30',
       customer_name: 'Ion Popescu',
@@ -83,9 +84,28 @@ describe('ManualBooking', () => {
     })
   })
 
+  it('books several services together in one slot', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mount()
+    await user.click(await screen.findByRole('checkbox', { name: /Colouring/ }))
+    await user.click(screen.getByRole('checkbox', { name: /Haircut/ }))
+    expect(screen.getByText(/Total/)).toHaveTextContent('90')
+    await user.click(await screen.findByRole('button', { name: /3 December/ }))
+    await user.click(await screen.findByRole('button', { name: '10:30' }))
+    await user.type(screen.getByLabelText('Name'), 'Ion Popescu')
+    await user.type(screen.getByLabelText('Phone'), '0700 000 102')
+    await user.click(screen.getByRole('button', { name: 'Add appointment' }))
+
+    await screen.findByText('day view')
+    // in the list's order, whatever order they were ticked in
+    expect(JSON.parse(posts(fetchMock)[0][1].body).service_ids).toEqual(['cut', 'color'])
+    const slotCalls = fetchMock.mock.calls.map((c) => String(c[0])).filter((url) => url.includes('/slots?'))
+    expect(slotCalls.at(-1)).toContain('service_id=cut&service_id=color')
+  })
+
   it('has a fixed barber for barbers and a picker for admins', async () => {
     mount(barberAccount)
-    await screen.findByLabelText('Service')
+    await screen.findByRole('checkbox', { name: /Haircut/ })
     expect(screen.queryByRole('combobox', { name: 'Stylist' })).toBeNull()
   })
 
@@ -97,7 +117,7 @@ describe('ManualBooking', () => {
   it('asks for the email language only once an email is typed', async () => {
     const user = userEvent.setup()
     mount()
-    await screen.findByLabelText('Service')
+    await screen.findByRole('checkbox', { name: /Haircut/ })
     expect(screen.queryByLabelText('Email language')).toBeNull()
     await user.type(screen.getByLabelText('Email (optional)'), 'ion@example.com')
     expect(screen.getByLabelText('Email language')).toBeInTheDocument()
@@ -106,7 +126,7 @@ describe('ManualBooking', () => {
   it('offers shorter durations only', async () => {
     const user = userEvent.setup()
     const fetchMock = mount()
-    await user.selectOptions(await screen.findByLabelText('Service'), 'cut')
+    await user.click(await screen.findByRole('checkbox', { name: /Haircut/ }))
     const select = await screen.findByLabelText('Shorter duration (optional)')
     expect([...select.options].map((o) => o.value)).toEqual(['', '15', '20', '25'])
     await user.click(await screen.findByRole('button', { name: /3 December/ }))
@@ -147,7 +167,7 @@ describe('ManualBooking', () => {
     it('has the day and the tapped time chosen once the service is picked', async () => {
       const user = userEvent.setup()
       mount(barberAccount, undefined, `${FROM}&time=10:30`)
-      await user.selectOptions(await screen.findByLabelText('Service'), 'cut')
+      await user.click(await screen.findByRole('checkbox', { name: /Haircut/ }))
 
       expect(await screen.findByRole('button', { name: '10:30' })).toHaveAttribute('aria-pressed', 'true')
       expect(screen.getByRole('button', { name: /3 December/ })).toHaveAttribute('aria-pressed', 'true')
@@ -157,7 +177,7 @@ describe('ManualBooking', () => {
     it('says so when that time is not free, and leaves the slot grid to pick from', async () => {
       const user = userEvent.setup()
       mount(barberAccount, undefined, `${FROM}&time=11:00`)
-      await user.selectOptions(await screen.findByLabelText('Service'), 'cut')
+      await user.click(await screen.findByRole('checkbox', { name: /Haircut/ }))
 
       expect(await screen.findByText('That time is not free, pick another.')).toBeInTheDocument()
       expect(await screen.findByRole('button', { name: '10:00' })).toHaveAttribute('aria-pressed', 'false')
@@ -173,7 +193,7 @@ describe('ManualBooking', () => {
 
     it('ignores another barber for a barber, and invalid values', async () => {
       const fetchMock = mount(barberAccount, undefined, '/staff/appointments/new?barber=demo-2&date=nonsense&time=25:99')
-      await screen.findByLabelText('Service')
+      await screen.findByRole('checkbox', { name: /Haircut/ })
       expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/barbers/demo-2/'))).toBe(false)
       expect(screen.queryByText('That time is not free, pick another.')).toBeNull()
     })
@@ -200,7 +220,7 @@ describe('ManualBooking', () => {
 
     it('is not shown on a direct visit, and ignores addresses that are not the schedule', async () => {
       mount()
-      await screen.findByLabelText('Service')
+      await screen.findByRole('checkbox', { name: /Haircut/ })
       expect(screen.queryByRole('link', { name: /Back to the schedule/ })).toBeNull()
     })
   })

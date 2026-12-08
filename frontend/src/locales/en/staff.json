@@ -237,8 +237,6 @@
   "manual": {
     "title": "New appointment",
     "barber": "Stylist",
-    "service": "Service",
-    "servicePick": "Choose a service",
     "noServices": "This stylist has no active services.",
     "whenTitle": "Day and time",
     "customerTitle": "Customer",
@@ -262,7 +260,10 @@
       "note": "The note is too long (300 characters at most)."
     },
     "timeNotFree": "That time is not free, pick another.",
-    "back": "Back to the schedule"
+    "back": "Back to the schedule",
+    "services": "Services",
+    "servicesHint": "One booking can hold several (up to {{max}}), done one after the other.",
+    "servicesTotal": "Total"
   },
   "schedule": {
     "title": "Breaks and time off",

@@ -6,6 +6,7 @@ writes as {barber_id, start, end, status} with start/end as UTC datetimes.
 
 import calendar
 import dataclasses
+from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -15,7 +16,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.models.availability import BlockCreate, BreakCreate
 from app.services import barbers as barber_service
 from app.services import catalog
-from app.services.catalog import Offer
+from app.services.catalog import MAX_BUNDLE_SERVICES, Bundle
 from app.services.clock import utcnow
 from app.services.schedule import (
     BOOKING_HORIZON_DAYS,
@@ -136,69 +137,75 @@ def block_applies(block: dict[str, Any], barber_id: str, service: dict[str, Any]
 async def get_day_slots(
     db: AsyncDatabase,
     barber_id: str,
-    service_id: str,
+    service_ids: Sequence[str],
     day: date,
     now: datetime,
     duration: int | None = None,
-) -> tuple[Offer, list[Slot]]:
-    """Slots of a day. `duration` (minutes) shortens the offer's duration, never lengthens."""
-    offer = await _get_offer(db, barber_id, service_id)
-    if duration is not None and duration < offer.duration_minutes:
-        offer = dataclasses.replace(offer, duration_minutes=duration)
+) -> tuple[Bundle, list[Slot]]:
+    """Slots of a day for the services booked together. `duration` (minutes) shortens the
+    bundle's total duration, never lengthens it."""
+    bundle = await get_bundle(db, barber_id, service_ids)
+    if duration is not None and duration < bundle.duration_minutes:
+        bundle = dataclasses.replace(bundle, duration_minutes=duration)
     if not is_bookable_day(day, now):  # also keeps far dates away from datetime overflow
-        return offer, []
+        return bundle, []
     start, end = day_bounds(day)
-    if day in await _blocked_days(db, barber_id, offer.service, day, day):
-        return offer, []
+    if day in await _blocked_days(db, barber_id, bundle.services, day, day):
+        return bundle, []
     busy = await _busy(db, barber_id, start, end)
-    return offer, _slots(offer, day, busy, now)
+    return bundle, _slots(bundle, day, busy, now)
 
 
 async def get_available_dates(
-    db: AsyncDatabase, barber_id: str, service_id: str, year: int, month: int, now: datetime
+    db: AsyncDatabase,
+    barber_id: str,
+    service_ids: Sequence[str],
+    year: int,
+    month: int,
+    now: datetime,
 ) -> list[date]:
     """Days of the month with at least one free slot. Three queries for the whole month."""
-    offer = await _get_offer(db, barber_id, service_id)
+    bundle = await get_bundle(db, barber_id, service_ids)
     first = date(year, month, 1)
     last = date(year, month, calendar.monthrange(year, month)[1])
     today = shop_today(now)
     if last < today or first > today + timedelta(days=BOOKING_HORIZON_DAYS):
         return []  # the whole month is outside the booking window
-    blocked = await _blocked_days(db, barber_id, offer.service, first, last)
+    blocked = await _blocked_days(db, barber_id, bundle.services, first, last)
     busy = await _busy(db, barber_id, day_bounds(first)[0], day_bounds(last)[1])
 
     days = (first + timedelta(days=i) for i in range((last - first).days + 1))
     return [
         day
         for day in days
-        if day not in blocked and any(s.available for s in _slots(offer, day, busy, now))
+        if day not in blocked and any(s.available for s in _slots(bundle, day, busy, now))
     ]
 
 
 async def find_free_slot(
     db: AsyncDatabase,
     barber_id: str,
-    service_id: str,
+    service_ids: Sequence[str],
     start: datetime,
     now: datetime,
     duration: int | None = None,
-) -> tuple[Offer, Slot] | None:
+) -> tuple[Bundle, Slot] | None:
     """The free slot starting exactly at `start`, or None. Bookings must go through this.
 
-    The returned offer carries the effective duration (shortened when `duration` is given).
+    The returned bundle carries the effective duration (shortened when `duration` is given).
     """
     day = start.astimezone(SHOP_TZ).date()
-    offer, slots = await get_day_slots(db, barber_id, service_id, day, now, duration)
+    bundle, slots = await get_day_slots(db, barber_id, service_ids, day, now, duration)
     for slot in slots:
         if slot.available and slot.start == start:
-            return offer, slot
+            return bundle, slot
     return None
 
 
 async def find_staff_slot(
     db: AsyncDatabase,
     barber_id: str,
-    service: dict[str, Any],
+    services: list[dict[str, Any]],
     start: datetime,
     duration_minutes: int,
     now: datetime,
@@ -207,12 +214,12 @@ async def find_staff_slot(
 ) -> Slot | None:
     """Where staff may put an existing appointment (see schedule.staff_move_slot).
 
-    Blocked days refuse like for customers; `exclude_id` is the appointment being moved,
-    which does not count as busy. The offer is not looked up here: the booking keeps its
-    duration and price.
+    Blocked days refuse like for customers (a block on any of the booked services counts);
+    `exclude_id` is the appointment being moved, which does not count as busy. The offers
+    are not looked up here: the booking keeps its duration and price.
     """
     day = start.astimezone(SHOP_TZ).date()
-    if day in await _blocked_days(db, barber_id, service, day, day):
+    if day in await _blocked_days(db, barber_id, services, day, day):
         return None
     duration = timedelta(minutes=duration_minutes)
     window_start, window_end = day_bounds(day)
@@ -223,33 +230,45 @@ async def find_staff_slot(
         duration,
         busy,
         now,
-        after_hours=service.get("after_hours_price_minor") is not None,
+        after_hours=catalog.after_hours_price_minor(services) is not None,
     )
 
 
-def slot_price_minor(offer: Offer, slot: Slot) -> int:
+def slot_price_minor(bundle: Bundle, slot: Slot) -> int:
     if slot.after_hours:
-        return offer.service["after_hours_price_minor"]
-    return offer.price_minor
+        price = bundle.after_hours_price_minor
+        if price is None:  # compute_slots never offers such a slot
+            raise ValueError("bundle cannot be booked after hours")
+        return price
+    return bundle.price_minor
 
 
-def _slots(offer: Offer, day: date, busy: list[Interval], now: datetime) -> list[Slot]:
+def _slots(bundle: Bundle, day: date, busy: list[Interval], now: datetime) -> list[Slot]:
     return compute_slots(
         day,
-        timedelta(minutes=offer.duration_minutes),
+        timedelta(minutes=bundle.duration_minutes),
         busy,
         now,
-        after_hours=offer.service.get("after_hours_price_minor") is not None,
+        after_hours=bundle.after_hours_price_minor is not None,
     )
 
 
-async def _get_offer(db: AsyncDatabase, barber_id: str, service_id: str) -> Offer:
+async def get_bundle(db: AsyncDatabase, barber_id: str, service_ids: Sequence[str]) -> Bundle:
+    """The barber's offers for these services, in the order given. Raises
+    OfferNotFoundError if the barber is inactive or doesn't offer one of them."""
+    if not 1 <= len(service_ids) <= MAX_BUNDLE_SERVICES or len(set(service_ids)) != len(
+        service_ids
+    ):
+        raise OfferNotFoundError("invalid service selection")
     if await barber_service.get_barber(db, barber_id) is None:
         raise OfferNotFoundError(f"barber not found: {barber_id}")
-    offer = await catalog.get_offer(db, barber_id, service_id)
-    if offer is None:
-        raise OfferNotFoundError(f"{barber_id} does not offer {service_id}")
-    return offer
+    offers = []
+    for service_id in service_ids:
+        offer = await catalog.get_offer(db, barber_id, service_id)
+        if offer is None:
+            raise OfferNotFoundError(f"{barber_id} does not offer {service_id}")
+        offers.append(offer)
+    return Bundle.of(offers)
 
 
 async def _busy(
@@ -273,14 +292,15 @@ async def _busy(
 
 
 async def _blocked_days(
-    db: AsyncDatabase, barber_id: str, service: dict[str, Any], first: date, last: date
+    db: AsyncDatabase, barber_id: str, services: list[dict[str, Any]], first: date, last: date
 ) -> set[date]:
+    """Days on which a block covers the barber and at least one of the services."""
     blocks = await db.service_blocks.find(
         {"start_date": {"$lte": last.isoformat()}, "end_date": {"$gte": first.isoformat()}}
     ).to_list(length=None)
     days: set[date] = set()
     for block in blocks:
-        if not block_applies(block, barber_id, service):
+        if not any(block_applies(block, barber_id, service) for service in services):
             continue
         day = max(first, date.fromisoformat(block["start_date"]))
         end = min(last, date.fromisoformat(block["end_date"]))

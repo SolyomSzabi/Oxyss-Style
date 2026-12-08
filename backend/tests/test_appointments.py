@@ -87,7 +87,7 @@ async def api(settings: Settings, mongo_db: AsyncDatabase, mailer: FakeMailer):
 def payload(**over: object) -> dict:
     return {
         "barber_id": "amy",
-        "service_id": "cut",
+        "service_ids": ["cut"],
         "date": MONDAY.isoformat(),
         "time": "10:00",
         "customer_name": "Ion Popescu",
@@ -141,9 +141,9 @@ async def test_unknown_offers_are_404(api: AsyncClient, mongo_db):
     cases = [
         {"barber_id": "nobody"},
         {"barber_id": "bob"},  # inactive
-        {"barber_id": "bob", "service_id": "color"},
-        {"service_id": "color", "barber_id": "amy"},  # inactive service
-        {"service_id": "nothing"},
+        {"barber_id": "bob", "service_ids": ["color"]},
+        {"service_ids": ["color"], "barber_id": "amy"},  # inactive service
+        {"service_ids": ["nothing"]},
     ]
     for case in cases:
         resp = await api.post("/api/appointments", json=payload(**case))
@@ -308,7 +308,7 @@ async def _race(db: AsyncDatabase, monkeypatch: pytest.MonkeyPatch, no_lock: boo
     times = ["10:00", "10:15", "10:30", "10:00", "10:15"]
     results = await asyncio.gather(
         *(
-            make(db, service_id="beard", time=t, customer_phone=f"07000001{i:02}")
+            make(db, service_ids=["beard"], time=t, customer_phone=f"07000001{i:02}")
             for i, t in enumerate(times)
         ),
         return_exceptions=True,

@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 
 import PageHeader from '../../components/PageHeader.jsx'
 import { ApiError, api } from '../../lib/api.js'
+import { parseServiceIds, pickServices } from '../../lib/bundle.js'
 import { useApi } from '../../lib/useApi.js'
 import BarberStep from './BarberStep.jsx'
 import BookingDone from './BookingDone.jsx'
@@ -18,8 +19,8 @@ const EMPTY_FORM = { name: '', phone: '', email: '', note: '' }
 const FIELD_OF = { customer_name: 'name', customer_phone: 'phone', customer_email: 'email', note: 'note' }
 
 /*
-  Barber, service and day live in the URL, so links like /booking?barber=x work and the
-  back button behaves. The time stays in memory: after a reload it must be picked again,
+  Stylist, services (?services=cut,color) and day live in the URL, so links like
+  /booking?barber=x work and the back button behaves. The time stays in memory: after a reload it must be picked again,
   because it may have been taken meanwhile.
 */
 export default function Booking() {
@@ -37,10 +38,12 @@ export default function Booking() {
   const barbers = useApi('/barbers')
   const barber = barbers.data?.find((b) => b.id === params.get('barber')) ?? null
   const services = useApi(barber ? `/barbers/${encodeURIComponent(barber.id)}/services` : null)
-  const service = services.data?.find((s) => s.id === params.get('service')) ?? null
-  const date = barber && service ? params.get('date') : null
+  const serviceIds = parseServiceIds(params.get('services'))
+  // Booked together in one slot; null until the customer confirmed the service step.
+  const chosen = pickServices(services.data, serviceIds)
+  const date = barber && chosen ? params.get('date') : null
 
-  const step = !barber ? 'barber' : !service ? 'service' : !date || !time ? 'time' : 'details'
+  const step = !barber ? 'barber' : !chosen ? 'service' : !date || !time ? 'time' : 'details'
   const stepIndex = STEPS.indexOf(step)
 
   // Bring the next step into view (and to screen readers) after the user's own choice;
@@ -67,8 +70,8 @@ export default function Booking() {
   }
 
   function edit(target) {
-    if (target === 'barber') choose({ barber: null, service: null, date: null })
-    if (target === 'service') choose({ service: null, date: null })
+    if (target === 'barber') choose({ barber: null, services: null, date: null })
+    if (target === 'service') choose({ services: null, date: null })
     if (target === 'time') choose({ date: null })
   }
 
@@ -80,7 +83,7 @@ export default function Booking() {
         method: 'POST',
         body: {
           barber_id: barber.id,
-          service_id: service.id,
+          service_ids: chosen.map((s) => s.id),
           date,
           time,
           customer_name: form.name.trim(),
@@ -169,15 +172,19 @@ export default function Booking() {
             )}
             <div className="mt-6">
               {step === 'barber' && (
-                <BarberStep barbers={barbers} selectedId={barber?.id} onSelect={(id) => choose({ barber: id, service: null, date: null })} />
+                <BarberStep barbers={barbers} selectedId={barber?.id} onSelect={(id) => choose({ barber: id, services: null, date: null })} />
               )}
               {step === 'service' && (
-                <ServiceStep services={services} selectedId={service?.id} onSelect={(id) => choose({ service: id, date: null })} />
+                <ServiceStep
+                  services={services}
+                  selectedIds={serviceIds}
+                  onConfirm={(ids) => choose({ services: ids.join(','), date: null })}
+                />
               )}
               {step === 'time' && (
                 <TimeStep
                   barberId={barber.id}
-                  serviceId={service.id}
+                  serviceIds={chosen.map((s) => s.id)}
                   date={date}
                   time={time}
                   reloadKey={reloadKey}
@@ -203,7 +210,7 @@ export default function Booking() {
           </section>
         </div>
 
-        <BookingSummary barber={barber} service={service} date={date} time={time} slotPrice={slotPrice} onEdit={edit} />
+        <BookingSummary barber={barber} services={chosen} date={date} time={time} slotPrice={slotPrice} onEdit={edit} />
       </div>
     </>
   )

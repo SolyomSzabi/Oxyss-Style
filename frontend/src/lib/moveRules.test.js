@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { canDrag, canDrop, dropTargets, hasStarted, isPast } from './moveRules.js'
+import { afterHoursAllowed, canDrag, canDrop, dropTargets, hasStarted, isPast, offersAll } from './moveRules.js'
 
 const MONDAY = '2026-12-07'
 const mine = { barber_id: 'amy', is_admin: false }
@@ -142,5 +142,33 @@ describe('dropTargets', () => {
     expect(dropTargets(appt({ barber_id: 'bob' }), c)).toEqual([])
     expect(dropTargets(appt(), { ...c, account: admin }).sort()).toEqual(['amy', 'bob'])
     expect(dropTargets(appt({ service_id: 'color' }), { ...c, account: admin })).toEqual(['amy'])
+  })
+})
+
+describe('bundles', () => {
+  const bundle = (overrides = {}) =>
+    appt({ service_ids: ['cut', 'color'], duration_minutes: 90, end_time: '11:30', ...overrides })
+
+  it('moves to a colleague only if they offer every service', () => {
+    const asAdmin = ctx({ account: admin })
+    expect(canDrop(bundle(), at('bob', '10:00'), asAdmin)).toEqual({ ok: false, reason: 'notOffered' })
+    expect(dropTargets(bundle(), asAdmin)).toEqual(['amy'])
+    const bobDoesBoth = { ...asAdmin, offers: { ...asAdmin.offers, bob: new Set(['cut', 'color']) } }
+    expect(canDrop(bundle(), at('bob', '10:00'), bobDoesBoth).ok).toBe(true)
+    expect(offersAll(bobDoesBoth.offers, 'bob', bundle())).toBe(true)
+  })
+
+  it('runs after hours only if every service allows it', () => {
+    expect(afterHoursAllowed(bundle(), services)).toBe(false)
+    expect(afterHoursAllowed(appt(), services)).toBe(true)
+    expect(afterHoursAllowed(bundle({ after_hours: true }), [])).toBe(true) // unknown: as booked
+    expect(canDrop(bundle(), at('amy', '17:30'), ctx()).ok).toBe(true)
+    expect(canDrop(bundle(), at('amy', '18:00'), ctx())).toEqual({ ok: false, reason: 'outsideHours' })
+  })
+
+  it('a block on any of its services refuses it', () => {
+    const block = { start_date: MONDAY, end_date: MONDAY, barber_id: null, service_id: 'color', category: null }
+    expect(canDrop(bundle(), at('amy', '13:00'), ctx({ blocks: [block] }))).toEqual({ ok: false, reason: 'blocked' })
+    expect(canDrop(appt(), at('amy', '13:00'), ctx({ blocks: [block] })).ok).toBe(true)
   })
 })

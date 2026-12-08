@@ -5,7 +5,7 @@ import Notice from '../../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton, secondaryButton } from '../../../../components/staff/styles.js'
 import { addDays, shopNowTime, shopToday } from '../../../../lib/dates.js'
 import { postMove } from '../../../../lib/moveRequest.js'
-import { canDrag } from '../../../../lib/moveRules.js'
+import { canDrag, offersAll } from '../../../../lib/moveRules.js'
 import { useAuth } from '../../../../lib/staffAuth.jsx'
 import { moveErrorKey } from '../../../../lib/staffErrors.js'
 import { startTimes } from '../../../../lib/timeline.js'
@@ -41,9 +41,9 @@ export default function MoveForm({ appointment, barbers, offers, afterHours, onM
   if (!canDrag(appointment, account, { date: today, time: shopNowTime() })) return null
 
   const options = startTimes(date, appointment.duration_minutes, afterHours)
-  // Only admins may pick a barber, and only one who offers the service (or the current one).
+  // Only admins may pick a barber, and only one who offers every service (or the current one).
   const choices = account?.is_admin
-    ? (barbers ?? []).filter((b) => b.id === appointment.barber_id || offers?.[b.id]?.has(appointment.service_id))
+    ? (barbers ?? []).filter((b) => b.id === appointment.barber_id || offersAll(offers, b.id, appointment))
     : []
   const unchanged = date === appointment.date && time === appointment.time && barberId === appointment.barber_id
   const closed = options.length === 0

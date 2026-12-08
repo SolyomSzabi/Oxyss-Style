@@ -73,7 +73,7 @@ async def test_appointments_and_breaks_make_slots_busy(mongo_db: AsyncDatabase):
         BreakCreate(barber_id="amy", date=MONDAY, start_time=time(12), end_time=time(13)),
     )
 
-    _, slots = await av.get_day_slots(mongo_db, "amy", "cut", MONDAY, NOW)
+    _, slots = await av.get_day_slots(mongo_db, "amy", ["cut"], MONDAY, NOW)
 
     available = free(slots)
     assert "09:00" not in available and "09:15" not in available  # overlap 09:00-09:30
@@ -87,7 +87,7 @@ async def test_no_show_appointment_keeps_its_slot_busy(mongo_db: AsyncDatabase):
     await seed(mongo_db)
     await book(mongo_db, "amy", time(9), 30, status="no_show")
 
-    _, slots = await av.get_day_slots(mongo_db, "amy", "cut", MONDAY, NOW)
+    _, slots = await av.get_day_slots(mongo_db, "amy", ["cut"], MONDAY, NOW)
 
     assert "09:00" not in free(slots)
 
@@ -95,13 +95,13 @@ async def test_no_show_appointment_keeps_its_slot_busy(mongo_db: AsyncDatabase):
 async def test_after_hours_slot_uses_after_hours_price(mongo_db: AsyncDatabase):
     await seed(mongo_db)
 
-    offer, slots = await av.get_day_slots(mongo_db, "amy", "cut", MONDAY, NOW)
+    offer, slots = await av.get_day_slots(mongo_db, "amy", ["cut"], MONDAY, NOW)
     late = [s for s in slots if s.after_hours]
 
     assert len(late) == 1
     assert av.slot_price_minor(offer, late[0]) == 12000
     assert av.slot_price_minor(offer, slots[0]) == 6000
-    _, color_slots = await av.get_day_slots(mongo_db, "amy", "color", MONDAY, NOW)
+    _, color_slots = await av.get_day_slots(mongo_db, "amy", ["color"], MONDAY, NOW)
     assert not any(s.after_hours for s in color_slots)  # no after-hours price set
 
 
@@ -111,8 +111,8 @@ async def test_barber_duration_override_changes_grid(mongo_db: AsyncDatabase):
         mongo_db, OfferSet(barber_id="bob", service_id="cut", duration_minutes=60)
     )
 
-    _, amy = await av.get_day_slots(mongo_db, "amy", "cut", MONDAY, NOW)
-    _, bob = await av.get_day_slots(mongo_db, "bob", "cut", MONDAY, NOW)
+    _, amy = await av.get_day_slots(mongo_db, "amy", ["cut"], MONDAY, NOW)
+    _, bob = await av.get_day_slots(mongo_db, "bob", ["cut"], MONDAY, NOW)
 
     assert [s for s in free(amy) if s < "19:00"][-1] == "18:30"
     assert [s for s in free(bob) if s < "19:00"][-1] == "18:00"
@@ -135,10 +135,10 @@ async def test_blocks_close_matching_services(mongo_db: AsyncDatabase, block: di
     )
 
     for service_id in ("cut", "color"):
-        _, slots = await av.get_day_slots(mongo_db, "amy", service_id, MONDAY, NOW)
+        _, slots = await av.get_day_slots(mongo_db, "amy", [service_id], MONDAY, NOW)
         assert (slots == []) is (service_id in blocked), service_id
     # The day after the block is bookable again.
-    _, after = await av.get_day_slots(mongo_db, "amy", "color", MONDAY + timedelta(days=3), NOW)
+    _, after = await av.get_day_slots(mongo_db, "amy", ["color"], MONDAY + timedelta(days=3), NOW)
     assert after
 
 
@@ -156,7 +156,7 @@ async def test_available_dates_skip_closed_full_and_blocked_days(mongo_db: Async
         ),
     )
 
-    dates = await av.get_available_dates(mongo_db, "amy", "color", 2026, 12, NOW)
+    dates = await av.get_available_dates(mongo_db, "amy", ["color"], 2026, 12, NOW)
 
     assert date(2026, 12, 1) in dates  # today, before opening time
     assert all(d.weekday() != 6 for d in dates)  # Sundays closed
@@ -170,14 +170,14 @@ async def test_find_free_slot(mongo_db: AsyncDatabase):
     await book(mongo_db, "amy", time(9), 30)
 
     found = await av.find_free_slot(
-        mongo_db, "amy", "cut", local(MONDAY, time(9, 30)).astimezone(UTC), NOW
+        mongo_db, "amy", ["cut"], local(MONDAY, time(9, 30)).astimezone(UTC), NOW
     )
 
     assert found is not None
     assert found[1].start == local(MONDAY, time(9, 30))
-    assert await av.find_free_slot(mongo_db, "amy", "cut", local(MONDAY, time(9)), NOW) is None
-    assert await av.find_free_slot(mongo_db, "amy", "cut", local(MONDAY, time(9, 7)), NOW) is None
-    late = await av.find_free_slot(mongo_db, "amy", "cut", local(MONDAY, time(19)), NOW)
+    assert await av.find_free_slot(mongo_db, "amy", ["cut"], local(MONDAY, time(9)), NOW) is None
+    assert await av.find_free_slot(mongo_db, "amy", ["cut"], local(MONDAY, time(9, 7)), NOW) is None
+    late = await av.find_free_slot(mongo_db, "amy", ["cut"], local(MONDAY, time(19)), NOW)
     assert late is not None and late[1].after_hours
 
 
@@ -189,12 +189,12 @@ async def test_find_staff_slot_ignores_the_moved_appointment_only(mongo_db: Asyn
     service = await catalog.get_service(mongo_db, "cut")
     start = local(MONDAY, time(10, 15))
 
-    assert await av.find_staff_slot(mongo_db, "amy", service, start, 30, NOW) is None
-    slot = await av.find_staff_slot(mongo_db, "amy", service, start, 30, NOW, exclude_id=own)
+    assert await av.find_staff_slot(mongo_db, "amy", [service], start, 30, NOW) is None
+    slot = await av.find_staff_slot(mongo_db, "amy", [service], start, 30, NOW, exclude_id=own)
     assert slot is not None and slot.start == start
     clash = local(MONDAY, time(10, 45))  # overlaps the 11:00 booking, which still counts
     assert (
-        await av.find_staff_slot(mongo_db, "amy", service, clash, 30, NOW, exclude_id=own) is None
+        await av.find_staff_slot(mongo_db, "amy", [service], clash, 30, NOW, exclude_id=own) is None
     )
 
 
@@ -205,11 +205,11 @@ async def test_find_staff_slot_refuses_blocked_days_and_breaks(mongo_db: AsyncDa
         mongo_db, BreakCreate(barber_id="amy", date=MONDAY, start_time=time(12), end_time=time(13))
     )
     at = local(MONDAY, time(12, 30))
-    assert await av.find_staff_slot(mongo_db, "amy", service, at, 30, NOW) is None
-    assert await av.find_staff_slot(mongo_db, "bob", service, at, 30, NOW) is not None
+    assert await av.find_staff_slot(mongo_db, "amy", [service], at, 30, NOW) is None
+    assert await av.find_staff_slot(mongo_db, "bob", [service], at, 30, NOW) is not None
 
     await av.create_block(mongo_db, BlockCreate(start_date=MONDAY, end_date=MONDAY, category="men"))
-    assert await av.find_staff_slot(mongo_db, "bob", service, at, 30, NOW) is None
+    assert await av.find_staff_slot(mongo_db, "bob", [service], at, 30, NOW) is None
 
 
 async def test_unknown_offer_raises(mongo_db: AsyncDatabase):
@@ -218,7 +218,7 @@ async def test_unknown_offer_raises(mongo_db: AsyncDatabase):
 
     for barber_id, service_id in [("bob", "cut"), ("amy", "nothing"), ("bob", "color")]:
         with pytest.raises(av.OfferNotFoundError):
-            await av.get_day_slots(mongo_db, barber_id, service_id, MONDAY, NOW)
+            await av.get_day_slots(mongo_db, barber_id, [service_id], MONDAY, NOW)
 
 
 async def test_breaks_and_blocks_crud(mongo_db: AsyncDatabase):

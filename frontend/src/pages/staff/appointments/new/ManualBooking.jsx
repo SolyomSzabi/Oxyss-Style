@@ -5,12 +5,14 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import Notice from '../../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../../components/staff/styles.js'
 import { formatDay, isIsoDate } from '../../../../lib/dates.js'
-import { formatPrice, localeFor, localized } from '../../../../lib/format.js'
+import { bundleTotals, serviceQuery } from '../../../../lib/bundle.js'
+import { formatPrice, localeFor } from '../../../../lib/format.js'
 import { useAuth } from '../../../../lib/staffAuth.jsx'
 import { errorKey } from '../../../../lib/staffErrors.js'
 import { useApi } from '../../../../lib/useApi.js'
 import TimeStep from '../../../booking/TimeStep.jsx'
 import CustomerFields from './CustomerFields.jsx'
+import ServicePicker from './ServicePicker.jsx'
 
 const SLUG = /^[a-z0-9-]{2,32}$/
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -37,7 +39,7 @@ const EMPTY_CUSTOMER = { name: '', phone: '', email: '', lang: 'ro', note: '', d
 // Server field names -> form field names, for 422 messages.
 const FIELD_OF = { customer_name: 'name', customer_phone: 'phone', customer_email: 'email', note: 'note' }
 
-/** Shorter durations offered for a service: 15 up to its duration minus 5, step 5. */
+/** Shorter durations offered for a booking: 15 up to its duration minus 5, step 5. */
 function shorterThan(minutes) {
   const options = []
   for (let m = 15; m <= minutes - 5; m += 5) options.push(m)
@@ -60,7 +62,7 @@ export default function ManualBooking() {
   const [prefill] = useState(() => readPrefill(searchParams))
   // Barbers always book for themselves; only an admin may start from another barber's column.
   const [barberId, setBarberId] = useState(isAdmin && prefill.barber ? prefill.barber : account.barber_id)
-  const [serviceId, setServiceId] = useState('')
+  const [serviceIds, setServiceIds] = useState([]) // booked together, in one slot
   const [date, setDate] = useState(prefill.date)
   const [slot, setSlot] = useState(null) // { time, price }, chosen by hand
   const [customer, setCustomer] = useState(EMPTY_CUSTOMER)
@@ -71,12 +73,15 @@ export default function ManualBooking() {
 
   const barbers = useApi('/barbers')
   const services = useApi(`/barbers/${encodeURIComponent(barberId)}/services`)
-  const service = services.data?.find((s) => s.id === serviceId) ?? null
+  const chosenServices = (services.data ?? []).filter((s) => serviceIds.includes(s.id))
+  const picked = chosenServices.length > 0
+  const ids = chosenServices.map((s) => s.id)
+  const totalMinutes = bundleTotals(chosenServices).duration
 
   // The tapped time is chosen for the user when it is free on the tapped day.
   const wanted = prefill.time && date === prefill.date && barberId === (isAdmin ? prefill.barber : account.barber_id)
   const wantedSlots = useApi(
-    wanted && service ? `/barbers/${encodeURIComponent(barberId)}/slots?service_id=${encodeURIComponent(service.id)}&date=${date}` : null,
+    wanted && picked ? `/barbers/${encodeURIComponent(barberId)}/slots?${serviceQuery(ids)}&date=${date}` : null,
   )
   const wantedSlot = wantedSlots.data?.slots.find((s) => s.time === prefill.time && s.available) ?? null
   const chosen = slot ?? wantedSlot
@@ -84,14 +89,14 @@ export default function ManualBooking() {
 
   function pickBarber(id) {
     setBarberId(id)
-    setServiceId('')
+    setServiceIds([])
     setDate(null)
     setSlot(null)
     setCustomer((c) => ({ ...c, duration: '' }))
   }
 
-  function pickService(id) {
-    setServiceId(id)
+  function pickServices(next) {
+    setServiceIds(next)
     setDate(prefill.date)
     setSlot(null)
     setCustomer((c) => ({ ...c, duration: '' }))
@@ -99,7 +104,7 @@ export default function ManualBooking() {
 
   async function submit(event) {
     event.preventDefault()
-    if (submitting || !service || !date || !chosen) return
+    if (submitting || !picked || !date || !chosen) return
     setSubmitting(true)
     setFieldErrors({})
     setFailure(null)
@@ -109,7 +114,7 @@ export default function ManualBooking() {
         method: 'POST',
         body: {
           barber_id: barberId,
-          service_id: service.id,
+          service_ids: ids,
           date,
           time: chosen.time,
           customer_name: customer.name.trim(),
@@ -148,7 +153,7 @@ export default function ManualBooking() {
     }
   }
 
-  const ready = Boolean(service && date && chosen)
+  const ready = Boolean(picked && date && chosen)
 
   return (
     <section className="max-w-3xl space-y-8">
@@ -190,35 +195,15 @@ export default function ManualBooking() {
             )}
           </div>
 
-          <div>
-            <label htmlFor="manual-service" className="font-semibold">
-              {t('manual.service')}
-            </label>
-            <select
-              id="manual-service"
-              value={serviceId}
-              onChange={(event) => pickService(event.target.value)}
-              className={inputClass}
-              disabled={services.loading}
-            >
-              <option value="">{t('manual.servicePick')}</option>
-              {(services.data ?? []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {localized(s.name, lang)} · {formatPrice(s.price, lang)} · {t('appointments.card.minutes', { count: s.duration_minutes })}
-                </option>
-              ))}
-            </select>
-            {services.error && <Notice tone="error" className="mt-2">{t(errorKey(services.error))}</Notice>}
-            {services.data?.length === 0 && <p className="mt-2 text-muted">{t('manual.noServices')}</p>}
-          </div>
+          <ServicePicker services={services} selected={serviceIds} onChange={pickServices} />
         </div>
 
-        {service && (
+        {picked && (
           <fieldset className="space-y-4">
             <legend className="mb-2 text-xl font-bold">{t('manual.whenTitle')}</legend>
             <TimeStep
               barberId={barberId}
-              serviceId={service.id}
+              serviceIds={ids}
               date={date}
               time={chosen?.time ?? null}
               reloadKey={reloadKey}
@@ -238,7 +223,7 @@ export default function ManualBooking() {
             values={customer}
             errors={fieldErrors}
             onChange={(name, value) => setCustomer((c) => ({ ...c, [name]: value }))}
-            durations={service ? shorterThan(service.duration_minutes) : []}
+            durations={picked ? shorterThan(totalMinutes) : []}
           />
         </fieldset>
 

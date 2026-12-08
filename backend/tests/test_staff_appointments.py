@@ -23,7 +23,7 @@ def fixed_clock(monkeypatch: pytest.MonkeyPatch) -> None:
 def body(**over: object) -> dict:
     return {
         "barber_id": "amy",
-        "service_id": "cut",
+        "service_ids": ["cut"],
         "date": MONDAY.isoformat(),
         "time": "10:00",
         "customer_name": "Ion Popescu",
@@ -209,7 +209,7 @@ async def test_manual_booking_errors(staff: Staff):
 
     taken = await staff.client.post(API, json=body(), headers=auth)
     no_offer = await staff.client.post(
-        API, json=body(service_id="color", barber_id="bob"), headers=staff.h("bob")
+        API, json=body(service_ids=["color"], barber_id="bob"), headers=staff.h("bob")
     )
     longer = await staff.client.post(
         API, json=body(time="12:00", duration_minutes=60), headers=auth

@@ -76,9 +76,14 @@ def check_near_date(value: date) -> date:
     return value
 
 
+# Services one booking may hold: e.g. a haircut, colouring, styling and a beard trim.
+MAX_SERVICES_PER_BOOKING = 4
+
+
 class _BookingFields(StrictModel):
     barber_id: Slug
-    service_id: Slug
+    # Booked together, done one after the other by the same barber, in this order.
+    service_ids: Annotated[list[Slug], Field(min_length=1, max_length=MAX_SERVICES_PER_BOOKING)]
     date: date
     time: Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
     customer_name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
@@ -90,6 +95,13 @@ class _BookingFields(StrictModel):
     @classmethod
     def _near_date(cls, value: date) -> date:
         return check_near_date(value)
+
+    @field_validator("service_ids")
+    @classmethod
+    def _distinct(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("a service can only be booked once")
+        return value
 
     @field_validator("customer_name")
     @classmethod
@@ -166,6 +178,11 @@ class AppointmentMove(StrictModel):
         return self
 
 
+def service_ids_of(doc: dict[str, Any]) -> list[str]:
+    """The booked services; appointments made before bundles only have service_id."""
+    return list(doc.get("service_ids") or [doc["service_id"]])
+
+
 def _local(value: datetime) -> datetime:
     value = value.replace(tzinfo=UTC) if value.tzinfo is None else value
     return value.astimezone(SHOP_TZ)
@@ -177,8 +194,9 @@ class AppointmentPublic(BaseModel):
     id: str
     barber_id: str
     barber_name: str
-    service_id: str
-    service_name: dict[str, str]
+    service_id: str  # the first of service_ids
+    service_ids: list[str]
+    service_name: dict[str, str]  # all names joined, e.g. "Haircut + Beard trim"
     date: date
     time: str
     end_time: str
@@ -195,6 +213,7 @@ class AppointmentPublic(BaseModel):
             barber_id=doc["barber_id"],
             barber_name=doc["barber_name"],
             service_id=doc["service_id"],
+            service_ids=service_ids_of(doc),
             service_name=doc["service_name"],
             date=start.date(),
             time=start.strftime("%H:%M"),

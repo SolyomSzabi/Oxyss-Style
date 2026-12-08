@@ -18,6 +18,7 @@ from app.models.appointments import (
     Source,
     Status,
     normalize_phone,
+    service_ids_of,
 )
 from app.services import availability, barbers, catalog
 from app.services.locks import BookingBusyError, barber_day_lock
@@ -99,30 +100,33 @@ async def create_booking(
     duration = data.duration_minutes if isinstance(data, BarberBookingCreate) else None
 
     async with barber_day_lock(db, data.barber_id, data.date):
+        # The full bundle first, so a too long manual duration is told apart from a taken slot.
+        bundle = await availability.get_bundle(db, data.barber_id, data.service_ids)
+        if duration is not None and duration > bundle.duration_minutes:
+            raise DurationTooLongError("duration can only be shortened")
         found = await availability.find_free_slot(
-            db, data.barber_id, data.service_id, start, now, duration
+            db, data.barber_id, data.service_ids, start, now, duration
         )
         if found is None:
             raise SlotUnavailableError(f"{data.barber_id} {start.isoformat()}")
-        offer, slot = found
-        if duration is not None and duration > offer.duration_minutes:
-            raise DurationTooLongError("duration can only be shortened")
+        bundle, slot = found
         barber = await barbers.get_barber(db, data.barber_id)
         if barber is None:  # deactivated between the slot check and now
             raise availability.OfferNotFoundError(data.barber_id)
         start_utc = start.astimezone(UTC)
         doc = {
             "barber_id": data.barber_id,
-            "service_id": data.service_id,
+            "service_id": bundle.service_ids[0],
+            "service_ids": bundle.service_ids,
             "start": start_utc,
-            "end": start_utc + timedelta(minutes=offer.duration_minutes),
+            "end": start_utc + timedelta(minutes=bundle.duration_minutes),
             "status": (
                 ONLINE_BOOKING_STATUS if source == Source.ONLINE else Status.CONFIRMED
             ).value,
             "after_hours": slot.after_hours,
-            "price_minor": availability.slot_price_minor(offer, slot),
-            "duration_minutes": offer.duration_minutes,
-            "service_name": offer.service["name"],
+            "price_minor": availability.slot_price_minor(bundle, slot),
+            "duration_minutes": bundle.duration_minutes,
+            "service_name": bundle.name,
             "barber_name": barber["name"],
             "customer_name": data.customer_name,
             "customer_phone": data.customer_phone,
@@ -236,8 +240,8 @@ async def move_appointment(
 
     A barber (acting_barber_id set) may only move their own appointment within their own
     column; None means an admin or the CLI, who may also move it to a colleague who offers
-    the service. Duration and price stay as booked. `moved_by` is the account id, kept for
-    the audit trail. Raises AppointmentNotFoundError, NotAllowedError (403),
+    every booked service. Duration and price stay as booked. `moved_by` is the account id,
+    kept for the audit trail. Raises AppointmentNotFoundError, NotAllowedError (403),
     InvalidTransitionError (409, e.g. stale `expected`), availability.OfferNotFoundError
     (404), SlotUnavailableError and BookingBusyError (409).
     """
@@ -270,19 +274,23 @@ async def move_appointment(
 
     if await barbers.get_barber(db, target.barber_id) is None:
         raise availability.OfferNotFoundError(target.barber_id)
-    if target.barber_id != doc["barber_id"] and not await db.barber_services.find_one(
-        {"barber_id": target.barber_id, "service_id": doc["service_id"]}
-    ):
-        raise availability.OfferNotFoundError(f"{target.barber_id} does not offer the service")
+    service_ids = service_ids_of(doc)
+    if target.barber_id != doc["barber_id"] and await db.barber_services.count_documents(
+        {"barber_id": target.barber_id, "service_id": {"$in": service_ids}}
+    ) != len(service_ids):
+        raise availability.OfferNotFoundError(f"{target.barber_id} does not offer the services")
 
     hour, minute = (int(part) for part in target.time.split(":"))
     start = local(target.date, time(hour, minute))
     async with barber_day_lock(db, target.barber_id, target.date):
-        service = await catalog.get_service(db, doc["service_id"], active_only=False)
-        if service is None:
-            raise availability.OfferNotFoundError(doc["service_id"])
+        services = []
+        for service_id in service_ids:
+            service = await catalog.get_service(db, service_id, active_only=False)
+            if service is None:
+                raise availability.OfferNotFoundError(service_id)
+            services.append(service)
         slot = await availability.find_staff_slot(
-            db, target.barber_id, service, start, doc["duration_minutes"], now, exclude_id=oid
+            db, target.barber_id, services, start, doc["duration_minutes"], now, exclude_id=oid
         )
         if slot is None:
             raise SlotUnavailableError(f"{target.barber_id} {start.isoformat()}")

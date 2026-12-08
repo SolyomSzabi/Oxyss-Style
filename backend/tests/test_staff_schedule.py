@@ -43,11 +43,17 @@ async def test_barber_manages_own_breaks(staff: Staff):
     )
     assert slots.status_code == 200
 
-    listed = await staff.client.get(BREAKS, params={"barber_id": "amy"}, headers=staff.h("bob"))
+    # A fixed day, so the test does not depend on MONDAY still being upcoming.
+    day = {"from": MONDAY.isoformat(), "to": MONDAY.isoformat()}
+    listed = await staff.client.get(
+        BREAKS, params={"barber_id": "amy", **day}, headers=staff.h("bob")
+    )
     assert [b["id"] for b in listed.json()] == [out["id"]]  # everyone may look
-    assert (await staff.client.get(BREAKS, headers=staff.h("bob"))).json() == listed.json()
+    assert (await staff.client.get(BREAKS, params=day, headers=staff.h("bob"))).json() == (
+        listed.json()
+    )
     assert (
-        await staff.client.get(BREAKS, params={"barber_id": "bob"}, headers=staff.h("bob"))
+        await staff.client.get(BREAKS, params={"barber_id": "bob", **day}, headers=staff.h("bob"))
     ).json() == []
 
     gone = await staff.client.delete(f"{BREAKS}/{out['id']}", headers=staff.h("amy"))

@@ -348,7 +348,13 @@
       "none": "Most nem lehet online foglalni. Hívj minket, és mi beírunk."
     },
     "service": {
-      "none": "Ennél a fodrásznál nincs online foglalható szolgáltatás. Válassz mást, vagy hívj minket."
+      "none": "Ennél a fodrásznál nincs online foglalható szolgáltatás. Válassz mást, vagy hívj minket.",
+      "hint": "Egyszerre több szolgáltatást is kiválaszthatsz (legfeljebb {{max}}-et), és egy időpontban, egymás után megcsináljuk mindet.",
+      "count_one": "{{count}} szolgáltatás kiválasztva",
+      "count_other": "{{count}} szolgáltatás kiválasztva",
+      "max": "egyszerre legfeljebb {{max}} foglalható",
+      "pickOne": "Válassz legalább egy szolgáltatást.",
+      "continue": "Tovább"
     },
     "time": {
       "prevMonth": "Előző hónap",
@@ -378,7 +384,8 @@
       "when": "Mikor",
       "price": "Ár",
       "change": "Módosítás",
-      "payAtShop": "Fizetni a szalonban kell, a szolgáltatás után."
+      "payAtShop": "Fizetni a szalonban kell, a szolgáltatás után.",
+      "service_other": "Szolgáltatások"
     },
     "done": {
       "title": "Várunk!",

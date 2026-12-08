@@ -6,7 +6,7 @@ import Toast from '../../../../components/staff/Toast.jsx'
 import { shopNowTime, shopToday } from '../../../../lib/dates.js'
 import { localized } from '../../../../lib/format.js'
 import { postMove } from '../../../../lib/moveRequest.js'
-import { canDrag, canDrop, dropTargets } from '../../../../lib/moveRules.js'
+import { afterHoursAllowed, canDrag, canDrop, dropTargets } from '../../../../lib/moveRules.js'
 import { useAuth } from '../../../../lib/staffAuth.jsx'
 import { errorKey, moveErrorKey } from '../../../../lib/staffErrors.js'
 import { blocksFor, columnZones, dayRange, toMinutes, toTime } from '../../../../lib/timeline.js'
@@ -30,12 +30,6 @@ const MOVE_LIMIT = 'errors.moveLimit'
 const QUARTER = 15
 // The drag hint is shown until the first successful drag on this view. Kept in component
 // state on purpose: the cookie policy lists everything the site stores in the browser.
-
-/** Whether the booking's service has an after-hours price (falls back to how it was booked). */
-function afterHoursAllowed(appointment, services) {
-  const service = services?.find((s) => s.id === appointment.service_id)
-  return service ? service.after_hours_price != null : appointment.after_hours
-}
 
 /**
  * The staff day view: one column per barber on a time grid. Loads the day's bookings,

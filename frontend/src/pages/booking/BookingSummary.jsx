@@ -1,17 +1,24 @@
 import { useTranslation } from 'react-i18next'
 
+import { bundleTotals } from '../../lib/bundle.js'
 import { formatPrice, localeFor, localized } from '../../lib/format.js'
 import { formatDay } from '../../lib/dates.js'
 
-/** What has been chosen so far; each line links back to its step. */
-export default function BookingSummary({ barber, service, date, time, slotPrice, onEdit }) {
+/** What has been chosen so far; each line links back to its step. `services` are booked
+    together, so duration and price are their sums (the slot price wins after hours). */
+export default function BookingSummary({ barber, services, date, time, slotPrice, onEdit }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage
-  const price = slotPrice ?? service?.price
+  const totals = services ? bundleTotals(services) : null
+  const price = slotPrice ?? totals?.price
 
   const rows = [
     { step: 'barber', label: t('booking.summary.barber'), value: barber?.name },
-    { step: 'service', label: t('booking.summary.service'), value: service && localized(service.name, lang) },
+    {
+      step: 'service',
+      label: t('booking.summary.service', { count: services?.length ?? 1 }),
+      value: services && services.map((s) => localized(s.name, lang)).join(' + '),
+    },
     {
       step: 'time',
       label: t('booking.summary.when'),
@@ -37,10 +44,10 @@ export default function BookingSummary({ barber, service, date, time, slotPrice,
           </div>
         ))}
       </dl>
-      {service && (
+      {totals && (
         <p className="mt-4 flex items-baseline justify-between">
           <span className="text-bone-dim">
-            {t('services.durationMinutes', { minutes: service.duration_minutes })}
+            {t('services.durationMinutes', { minutes: totals.duration })}
           </span>
           <span className="font-display text-3xl text-mustard tabular-nums">{formatPrice(price, lang)}</span>
         </p>

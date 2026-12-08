@@ -348,7 +348,13 @@
       "none": "Online booking is not available right now. Call us and we’ll book you in."
     },
     "service": {
-      "none": "This stylist has no services to book online. Choose another stylist or call us."
+      "none": "This stylist has no services to book online. Choose another stylist or call us.",
+      "hint": "You can pick several services at once (up to {{max}}); we do them one after the other in a single appointment.",
+      "count_one": "{{count}} service selected",
+      "count_other": "{{count}} services selected",
+      "max": "up to {{max}} at once",
+      "pickOne": "Pick at least one service.",
+      "continue": "Continue"
     },
     "time": {
       "prevMonth": "Previous month",
@@ -378,7 +384,8 @@
       "when": "When",
       "price": "Price",
       "change": "Change",
-      "payAtShop": "You pay at the shop, after the service."
+      "payAtShop": "You pay at the shop, after the service.",
+      "service_other": "Services"
     },
     "done": {
       "title": "See you soon!",
