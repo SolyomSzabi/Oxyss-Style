@@ -33,7 +33,7 @@ export default function StaffLayout() {
       >
         {t('layout.skip')}
       </a>
-      <header className="neon-edge-b relative z-40 shrink-0 bg-ink text-bone">
+      <header className="trim-b relative z-40 shrink-0 bg-ink text-bone">
         <div className="site-container flex min-h-14 items-center gap-3 md:gap-6">
           <Link to="/staff/appointments" className="flex items-center text-bone" aria-label="Oxyss">
             <Logo className="h-9" label={null} />

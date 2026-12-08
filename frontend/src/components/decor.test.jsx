@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import FramedPhoto from './FramedPhoto.jsx'
-import LedBars from './LedBars.jsx'
 import Patch from './Patch.jsx'
 import RacePlate from './RacePlate.jsx'
 import RacingStripes from './RacingStripes.jsx'
@@ -38,12 +37,10 @@ describe('decorations', () => {
     for (const el of container.children) expect(el).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('colours LED bars per bar and hides them', () => {
-    const { container } = render(<LedBars bars={[{ left: '0', top: '0', length: '10px', color: 'pink' }, { left: '0', top: '0', length: '10px' }]} />)
-    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true')
-    const bars = container.querySelectorAll('.led-bar')
-    expect(bars[0]).toHaveClass('led-bar--pink')
-    expect(bars[1]).not.toHaveClass('led-bar--pink')
+  it('switches the racing stripes to colours that show on ink', () => {
+    const { container } = render(<RacingStripes tone="dark" />)
+    expect(container.querySelector('.bg-bone')).toBeInTheDocument()
+    expect(container.querySelector('.bg-racing-green')).toBeNull()
   })
 })
 

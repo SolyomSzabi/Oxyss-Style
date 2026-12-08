@@ -59,7 +59,7 @@ export default function StaffLogin() {
 
   return (
     <div className="flex min-h-svh flex-col bg-ink text-bone">
-      <div className="neon-edge-b site-container relative flex h-16 items-center justify-between">
+      <div className="trim-b site-container relative flex h-16 items-center justify-between">
         <Logo className="h-9" label="Oxyss" />
         <LanguageSwitcher />
       </div>

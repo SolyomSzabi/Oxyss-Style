@@ -23,7 +23,7 @@ export default function SiteHeader() {
   const menuOpen = openOn === pathname
 
   return (
-    <header className="neon-edge-b sticky top-0 z-40 bg-ink text-bone">
+    <header className="trim-b sticky top-0 z-40 bg-ink text-bone">
       <div className="site-container flex h-16 items-center gap-3 sm:gap-6">
         <Link to="/" className="flex items-center text-bone" aria-label={t('nav.homeLabel')}>
           <Logo className="h-11" label={null} />

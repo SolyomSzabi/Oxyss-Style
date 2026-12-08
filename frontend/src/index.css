@@ -9,8 +9,8 @@
 
 /*
   The shop as a garage barber: warm paper, the ink of the leather and the dark walls,
-  oxblood (the bomber jacket), mustard (the headlight), racing green, and coloured neon
-  used only as light (lines, bars, the now-line), never as a text or fill colour.
+  oxblood (the bomber jacket), mustard (the headlight) and racing green. The neon of the
+  shop lives in the photos; the design itself uses no glowing lines (owner, 2026-12-08).
 */
 @theme {
   --color-paper: #efe6d2;
@@ -25,23 +25,15 @@
   --color-oxblood-hover: #561818;
   --color-mustard: #d9a21b;
   --color-racing-green: #2e5b45;
-  --color-neon: #e0218a;
-  --color-neon-red: #ff3b30;
-  --color-neon-green: #2bd67b;
   /* Text on ink. */
   --color-bone: #f4ecdc;
   --color-bone-dim: #cfc4b0;
   /* Secondary text on paper (6.8:1 on paper, 5.9:1 on paper-2). */
   --color-muted: #5c4a3a;
-  /* Cool white, for the ceiling LED bars only. */
-  --color-led: #eaf0ff;
 
   --font-display: 'Alfa Slab One', Georgia, serif;
   --font-label: 'Oswald', 'Arial Narrow', sans-serif;
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
-
-  /* The angle of the LED bars on the shop ceiling. */
-  --led-angle: -24deg;
 }
 
 @layer base {
@@ -191,87 +183,27 @@
     color: var(--color-ink);
   }
 
-  /* A glowing neon tube along the bottom or top edge of a (relative) dark band. */
-  .neon-edge-b::after,
-  .neon-edge-t::before {
+  /* A mustard trim along the bottom or top edge of a (relative) dark band. */
+  .trim-b::after,
+  .trim-t::before {
     content: '';
     position: absolute;
     inset-inline: 0;
-    height: 3px;
-    background: var(--color-neon);
-    box-shadow:
-      0 0 12px var(--color-neon),
-      0 0 28px rgb(224 33 138 / 0.6);
+    height: 4px;
+    background: var(--color-mustard);
     pointer-events: none;
   }
 
-  .neon-edge-b::after {
+  .trim-b::after {
     bottom: 0;
   }
 
-  .neon-edge-t::before {
+  .trim-t::before {
     top: 0;
-  }
-
-  /* One LED bar: a thin bright line with a soft glow, tilted like the ceiling lights. */
-  .led-bar {
-    --bar: var(--color-led);
-    position: absolute;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--bar);
-    box-shadow:
-      0 0 6px var(--bar),
-      0 0 18px color-mix(in srgb, var(--bar) 50%, transparent);
-    transform: rotate(var(--led-angle));
-    transform-origin: left center;
-  }
-
-  .led-bar--pink {
-    --bar: var(--color-neon);
-  }
-
-  .led-bar--red {
-    --bar: var(--color-neon-red);
-  }
-
-  .led-bar--green {
-    --bar: var(--color-neon-green);
-  }
-
-  /* The bars switch on one after another, once, when the page loads. */
-  .led-bar--switch-on {
-    animation: led-switch-on 900ms steps(1, end) both;
-    animation-delay: calc(var(--led-index, 0) * 160ms + 200ms);
-  }
-}
-
-@keyframes led-switch-on {
-  0% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.8;
-  }
-  40% {
-    opacity: 0.1;
-  }
-  55% {
-    opacity: 1;
-  }
-  65% {
-    opacity: 0.4;
-  }
-  100% {
-    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .led-bar--switch-on {
-    animation: none;
-  }
-
   html {
     scroll-behavior: auto;
   }

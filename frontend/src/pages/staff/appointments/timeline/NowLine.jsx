@@ -13,10 +13,11 @@ export default function NowLine({ minute, time, rangeStart }) {
       className="pointer-events-none absolute inset-x-0 z-[15] flex items-center"
       style={{ top: `calc(${HEADER_REM}rem + ${minuteToPx(minute, rangeStart)}px)`, height: 0 }}
     >
-      <span className="sticky left-0 -translate-y-1/2 border border-neon bg-ink px-1 text-center text-[0.7rem] leading-4 font-semibold text-bone" style={{ width: '3rem' }}>
+      <span className="sticky left-0 -translate-y-1/2 border border-mustard bg-ink px-1 text-center text-[0.7rem] leading-4 font-semibold text-bone" style={{ width: '3rem' }}>
         {time}
       </span>
-      <span className="h-0.5 flex-1 -translate-y-px bg-neon shadow-[0_0_8px_var(--color-neon)]" />
+      {/* Mustard with an ink outline: visible on the light grid and across dark booking blocks. */}
+      <span className="h-[3px] flex-1 -translate-y-px bg-mustard shadow-[0_0_0_1px_var(--color-ink)]" />
     </div>
   )
 }

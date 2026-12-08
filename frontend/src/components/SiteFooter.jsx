@@ -18,7 +18,7 @@ export default function SiteFooter() {
   const { openSettings } = useConsent()
 
   return (
-    <footer className="neon-edge-t relative bg-ink text-bone">
+    <footer className="trim-t relative bg-ink text-bone">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo className="h-16" />

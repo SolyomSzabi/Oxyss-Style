@@ -41,7 +41,7 @@ export default function StaffNav({ variant }) {
           const active = isActive(item, pathname)
           const style = bar
             ? `flex min-h-14 items-center justify-center px-1 text-center text-sm leading-tight ${
-                active ? 'bg-ink text-bone shadow-[inset_0_3px_0_var(--color-neon)]' : 'text-bone-dim'
+                active ? 'bg-ink text-bone shadow-[inset_0_4px_0_var(--color-mustard)]' : 'text-bone-dim'
               }`
             : `relative flex min-h-11 items-center ${
                 active
