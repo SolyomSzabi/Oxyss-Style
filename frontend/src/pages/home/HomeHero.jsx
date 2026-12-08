@@ -19,10 +19,6 @@ export default function HomeHero() {
   const { t } = useTranslation()
   const [lead, place] = splitTitle(t('home.hero.title'))
   const status = useOpenStatus()
-  // "+40 74 116 1016": the first two groups on one line, the rest on the next.
-  const phoneParts = SHOP.phoneDisplay.split(' ')
-  const phoneTop = phoneParts.slice(0, 2).join(' ')
-  const phoneBottom = phoneParts.slice(2).join(' ')
 
   return (
     <section className="site-container grid items-center gap-12 py-10 md:grid-cols-[1.05fr_1fr] md:gap-12 md:py-16 lg:gap-16">
@@ -44,8 +40,18 @@ export default function HomeHero() {
             {t('home.hero.seePrices')}
           </a>
         </div>
+        {/* The phone stays a readable, one-line number (not squeezed into a patch). */}
+        <p className="mt-5 text-ink-2">
+          {t('home.closing.call')}{' '}
+          <a
+            href={SHOP.phoneHref}
+            className="font-semibold whitespace-nowrap tabular-nums underline decoration-oxblood decoration-2 underline-offset-4"
+          >
+            {SHOP.phoneDisplay}
+          </a>
+        </p>
 
-        {/* What people look for first: are you open, where are you, how do I call. */}
+        {/* What people look for first: are you open and where. */}
         <ul className="mt-9 flex flex-wrap gap-3 sm:gap-4">
           <li>
             <Patch variant="green">
@@ -58,12 +64,6 @@ export default function HomeHero() {
               {t('home.hero.place.kind')}
               <Patch.Big>{t('home.hero.place.name')}</Patch.Big>
               {t('home.hero.place.region')}
-            </Patch>
-          </li>
-          <li>
-            <Patch as="a" variant="mustard" href={SHOP.phoneHref} aria-label={t('home.hero.call', { phone: SHOP.phoneDisplay })}>
-              <Patch.Big>{phoneTop}</Patch.Big>
-              {phoneBottom}
             </Patch>
           </li>
         </ul>
