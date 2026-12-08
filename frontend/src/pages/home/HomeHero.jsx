@@ -1,74 +1,77 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import heroImage from '../../assets/hero2.jpg'
-import LedBars from '../../components/LedBars.jsx'
-import OpenStatus from '../../components/OpenStatus.jsx'
+import motorcycle from '../../assets/shop-motorcycle.jpg'
+import FramedPhoto from '../../components/FramedPhoto.jsx'
+import Patch from '../../components/Patch.jsx'
+import RacePlate from '../../components/RacePlate.jsx'
+import RacingStripes from '../../components/RacingStripes.jsx'
+import { useOpenStatus } from '../../lib/useOpenStatus.js'
 import { SHOP } from '../../lib/shop.js'
 
-/*
-  A cluster of ceiling light bars in a band above the headline. Positions are relative
-  to that band (start bottom-left, rising to the right), so they never cross the text;
-  the first ones start off the left edge of the page like the bars in the photo do.
-*/
-const BARS = [
-  { left: '-40%', top: '92%', length: 'min(48%, 300px)' },
-  { left: '-8%', top: '100%', length: 'min(40%, 260px)' },
-  { left: '14%', top: '86%', length: 'min(26%, 170px)' },
-  { left: '30%', top: '98%', length: 'min(18%, 110px)' },
-]
+/** Splits "Haircuts and shaves in Crasna" into the lead and its last word (set in oxblood). */
+function splitTitle(title) {
+  const index = title.lastIndexOf(' ')
+  return index === -1 ? [title, ''] : [title.slice(0, index), title.slice(index + 1)]
+}
 
 export default function HomeHero() {
   const { t } = useTranslation()
+  const [lead, place] = splitTitle(t('home.hero.title'))
+  const status = useOpenStatus()
+  // "+40 74 116 1016": the first two groups on one line, the rest on the next.
+  const phoneParts = SHOP.phoneDisplay.split(' ')
+  const phoneTop = phoneParts.slice(0, 2).join(' ')
+  const phoneBottom = phoneParts.slice(2).join(' ')
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-ink text-bone">
-      <img
-        src={heroImage}
-        alt=""
-        className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-40 md:w-[62%] md:opacity-100"
-      />
-      {/* The photo fades into the wall colour so the text side stays calm. */}
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink via-ink/85 to-ink/10 md:from-[38%] md:via-ink/45 md:via-[52%] md:to-transparent md:to-[78%]" />
-
-      <div className="site-container flex flex-1 flex-col justify-center pt-12 pb-16">
-        <div className="relative mb-8 h-28 md:h-32" aria-hidden="true">
-          <LedBars bars={BARS} switchOn clip={false} />
-        </div>
-        <h1 className="max-w-[12ch] text-5xl font-bold sm:text-6xl lg:text-7xl 2xl:text-8xl">{t('home.hero.title')}</h1>
-        <p className="mt-6 max-w-[38ch] text-lg text-bone-dim sm:text-xl 2xl:text-2xl">{t('home.hero.subtitle')}</p>
-        <div className="mt-10 flex flex-wrap items-center gap-4">
-          <Link
-            to="/booking"
-            className="inline-flex min-h-12 items-center bg-oxblood px-6 text-lg font-semibold text-bone transition-colors hover:bg-oxblood-hover"
-          >
+    <section className="site-container grid items-center gap-12 py-10 md:grid-cols-[1.05fr_1fr] md:gap-12 md:py-16 lg:gap-16">
+      <div className="min-w-0">
+        <h1 className="text-[2.5rem] leading-[0.98] sm:text-6xl lg:text-7xl 2xl:text-8xl">
+          {lead}
+          {place && <span className="block text-oxblood">{place}</span>}
+        </h1>
+        <RacingStripes className="my-6" />
+        <p className="max-w-[34ch] text-lg text-ink-2 sm:text-xl">{t('home.hero.subtitle')}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Link to="/booking" className="btn-primary min-h-14 px-6 text-lg sm:px-7 sm:text-xl">
             {t('home.hero.bookNow')}
           </Link>
           <a
             href="#prices"
-            className="inline-flex min-h-12 items-center px-2 text-lg text-bone underline decoration-bone-dim underline-offset-4 hover:decoration-bone"
+            className="inline-flex min-h-12 items-center font-semibold underline decoration-oxblood decoration-2 underline-offset-4"
           >
             {t('home.hero.seePrices')}
           </a>
         </div>
+
+        {/* What people look for first: are you open, where are you, how do I call. */}
+        <ul className="mt-9 flex flex-wrap gap-3 sm:gap-4">
+          <li>
+            <Patch variant="green">
+              <Patch.Big>{status.label}</Patch.Big>
+              {status.detail}
+            </Patch>
+          </li>
+          <li>
+            <Patch as="a" variant="oxblood" href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer">
+              {t('home.hero.place.kind')}
+              <Patch.Big>{t('home.hero.place.name')}</Patch.Big>
+              {t('home.hero.place.region')}
+            </Patch>
+          </li>
+          <li>
+            <Patch as="a" variant="mustard" href={SHOP.phoneHref} aria-label={t('home.hero.call', { phone: SHOP.phoneDisplay })}>
+              <Patch.Big>{phoneTop}</Patch.Big>
+              {phoneBottom}
+            </Patch>
+          </li>
+        </ul>
       </div>
 
-      {/* What people look for first: are you open, where are you, how do I call. */}
-      <div className="border-t border-ink-line bg-ink/80 backdrop-blur-sm">
-        <div className="site-container grid gap-x-10 gap-y-3 py-5 text-sm sm:grid-cols-3 md:text-base">
-          <OpenStatus />
-          <a
-            href={SHOP.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-bone-dim transition-colors hover:text-bone"
-          >
-            {t('home.hero.address')}
-          </a>
-          <a href={SHOP.phoneHref} className="font-semibold text-bone tabular-nums sm:justify-self-end">
-            {SHOP.phoneDisplay}
-          </a>
-        </div>
+      <div className="relative mx-2 mb-8 min-w-0 md:mx-0 md:mb-0">
+        <FramedPhoto src={motorcycle} alt={t('home.hero.photoAlt')} loading="eager" aspect="aspect-[5/4] md:aspect-[4/5]" />
+        <RacePlate className="absolute bottom-[-1.6rem] left-3 md:bottom-9 md:left-[-2.2rem]" />
       </div>
     </section>
   )

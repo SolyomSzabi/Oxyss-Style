@@ -15,7 +15,7 @@
   },
   "home": {
     "hero": {
-      "title": "Hajvágás és borotválás Krasznán",
+      "title": "Hajvágás, szakáll, borotva Krasznán",
       "subtitle": "Válaszd ki a fodrászt, a szolgáltatást és az időpontot, a foglalást azonnal visszaigazoljuk.",
       "bookNow": "Időpontot foglalok",
       "viewServices": "Szolgáltatások Megtekintése",
@@ -23,7 +23,14 @@
       "hours": "Nyitva 9:00 - 19:00",
       "rating": "5/5 Értékelés",
       "seePrices": "Árak",
-      "address": "Str. Ratinului 959, Kraszna"
+      "address": "Str. Ratinului 959, Kraszna",
+      "place": {
+        "kind": "Borbély",
+        "name": "Kraszna",
+        "region": "Szilágy m."
+      },
+      "call": "Hívj minket: {{phone}}",
+      "photoAlt": "A 71-es rajtszámú café racer a szalonban"
     },
     "services": {
       "title": "Szolgáltatásaink",
@@ -87,7 +94,8 @@
     "closing": {
       "title": "Foglald le a helyed a székben",
       "call": "Inkább telefonon? Hívj minket:",
-      "text": "A bicikli a kőfalnak támaszkodik, a pultot bikakoponya őrzi. Neked csak az időpontot kell kiválasztanod."
+      "text": "A bicikli a kőfalnak támaszkodik, a pultot bikakoponya őrzi. Neked csak az időpontot kell kiválasztanod.",
+      "photoAlt": "A szalon váró része zöld és piros neonnal"
     }
   },
   "services": {
@@ -197,7 +205,12 @@
       "interior": "A szalon a mennyezeti fényekkel",
       "textured": "Texturált vágás közepes fade-del és szakállal",
       "longBeard": "Rövid vágás hosszú szakállal",
-      "bike": "A szalon kerékpárja"
+      "bike": "A szalon kerékpárja",
+      "shopDesk": "A pult a bikakoponyával",
+      "shopChairs": "Párnázott borbélyszékek a LED-sorok alatt",
+      "shopFloor": "A székek és a tükrök a neon alatt",
+      "shopLounge": "A váró zöld és piros neonnal, a bicikli és a bársonyfotelek",
+      "shopMotorcycle": "A café racer a 71-es rajtszámmal"
     }
   },
   "contact": {
@@ -469,7 +482,13 @@
     "openUntil": "Nyitva {{time}}-ig",
     "opensToday": "Most zárva, ma {{time}}-kor nyitunk",
     "opensTomorrow": "Most zárva, holnap {{time}}-kor nyitunk",
-    "opensOn": "Most zárva, {{day}} {{time}}-kor nyitunk"
+    "opensOn": "Most zárva, {{day}} {{time}}-kor nyitunk",
+    "openShort": "Nyitva",
+    "closedShort": "Zárva",
+    "untilShort": "{{time}}-ig",
+    "todayShort": "ma {{time}}",
+    "tomorrowShort": "holnap {{time}}",
+    "onShort": "{{day}} {{time}}"
   },
   "legal": {
     "romanianOnly": "Ez a dokumentum csak románul érhető el; a román változat a hivatalos."

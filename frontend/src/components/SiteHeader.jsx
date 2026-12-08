@@ -8,9 +8,9 @@ import Logo from './Logo.jsx'
 
 function navClass({ isActive }) {
   return [
-    'relative py-2 transition-colors',
+    'relative py-2 font-medium transition-colors',
     isActive
-      ? 'text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:-skew-x-[24deg] after:bg-oxblood'
+      ? 'text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-mustard'
       : 'text-bone-dim hover:text-bone',
   ].join(' ')
 }
@@ -23,8 +23,8 @@ export default function SiteHeader() {
   const menuOpen = openOn === pathname
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-line bg-ink text-bone">
-      <div className="site-container flex h-16 items-center gap-6">
+    <header className="neon-edge-b sticky top-0 z-40 bg-ink text-bone">
+      <div className="site-container flex h-16 items-center gap-3 sm:gap-6">
         <Link to="/" className="flex items-center text-bone" aria-label={t('nav.homeLabel')}>
           <Logo className="h-11" label={null} />
         </Link>
@@ -45,7 +45,7 @@ export default function SiteHeader() {
           <LanguageSwitcher className="hidden md:flex" />
           <Link
             to="/booking"
-            className="inline-flex min-h-11 items-center bg-oxblood px-4 font-semibold text-bone transition-colors hover:bg-oxblood-hover md:ml-3"
+            className="btn-primary btn-primary--on-ink min-h-11 px-2.5 text-[0.8rem] tracking-[0.06em] sm:px-4 sm:text-base sm:tracking-[0.1em] md:ml-3"
           >
             {t('nav.bookAppointment')}
           </Link>
@@ -62,7 +62,7 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <div id="mobile-menu" hidden={!menuOpen} className="border-t border-ink-line md:hidden">
+      <div id="mobile-menu" hidden={!menuOpen} className="border-t border-ink-line pb-1 md:hidden">
         <nav aria-label={t('nav.main')} className="site-container pb-4">
           <ul className="flex flex-col text-lg">
             {NAV_LINKS.map((link) => (

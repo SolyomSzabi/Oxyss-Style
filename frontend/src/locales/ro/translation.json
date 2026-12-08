@@ -15,7 +15,7 @@
   },
   "home": {
     "hero": {
-      "title": "Tuns și bărbierit în Crasna",
+      "title": "Tuns, barbă și bărbierit în Crasna",
       "subtitle": "Alegi frizerul, serviciul și ora, iar programarea e confirmată pe loc.",
       "bookNow": "Programează-te",
       "viewServices": "Vezi Serviciile",
@@ -23,7 +23,14 @@
       "hours": "Deschis 9:00 - 19:00",
       "rating": "Rating 5/5",
       "seePrices": "Vezi prețurile",
-      "address": "Str. Ratinului 959, Crasna"
+      "address": "Str. Ratinului 959, Crasna",
+      "place": {
+        "kind": "Frizerie",
+        "name": "Crasna",
+        "region": "jud. Sălaj"
+      },
+      "call": "Sună-ne: {{phone}}",
+      "photoAlt": "Motocicleta café racer cu numărul 71, în salon"
     },
     "services": {
       "title": "Serviciile Noastre",
@@ -87,7 +94,8 @@
     "closing": {
       "title": "Rezervă-ți locul în scaun",
       "call": "Preferi la telefon? Sună-ne:",
-      "text": "Bicicleta stă rezemată de peretele de piatră, iar craniul de longhorn păzește recepția. Tu alegi doar ora."
+      "text": "Bicicleta stă rezemată de peretele de piatră, iar craniul de longhorn păzește recepția. Tu alegi doar ora.",
+      "photoAlt": "Zona de așteptare a salonului, cu neon verde și roșu"
     }
   },
   "services": {
@@ -197,7 +205,12 @@
       "interior": "Salonul, cu luminile din tavan",
       "textured": "Tunsoare texturată cu fade mediu și barbă",
       "longBeard": "Tunsoare scurtă cu barbă lungă",
-      "bike": "Bicicleta din salon"
+      "bike": "Bicicleta din salon",
+      "shopDesk": "Recepția cu craniul de taur",
+      "shopChairs": "Scaune de frizerie capitonate sub barele LED",
+      "shopFloor": "Scaunele și oglinzile sub neon",
+      "shopLounge": "Zona de așteptare cu neon verde și roșu, bicicleta și fotolii de catifea",
+      "shopMotorcycle": "Café racer-ul cu numărul de cursă 71"
     }
   },
   "contact": {
@@ -471,7 +484,13 @@
     "openUntil": "Deschis până la {{time}}",
     "opensToday": "Închis acum, deschidem azi la {{time}}",
     "opensTomorrow": "Închis acum, deschidem mâine la {{time}}",
-    "opensOn": "Închis acum, deschidem {{day}} la {{time}}"
+    "opensOn": "Închis acum, deschidem {{day}} la {{time}}",
+    "openShort": "Deschis",
+    "closedShort": "Închis",
+    "untilShort": "până la {{time}}",
+    "todayShort": "azi {{time}}",
+    "tomorrowShort": "mâine {{time}}",
+    "onShort": "{{day}} {{time}}"
   },
   "legal": {
     "romanianOnly": ""

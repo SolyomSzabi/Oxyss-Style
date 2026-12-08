@@ -15,7 +15,7 @@
   },
   "home": {
     "hero": {
-      "title": "Haircuts and shaves in Crasna",
+      "title": "Haircuts, beards and shaves in Crasna",
       "subtitle": "Pick your barber, the service and a time, and your booking is confirmed straight away.",
       "bookNow": "Book an appointment",
       "viewServices": "View Services",
@@ -23,7 +23,14 @@
       "hours": "Open 9AM - 7PM",
       "rating": "5/5 Rating",
       "seePrices": "See prices",
-      "address": "Str. Ratinului 959, Crasna"
+      "address": "Str. Ratinului 959, Crasna",
+      "place": {
+        "kind": "Barber",
+        "name": "Crasna",
+        "region": "Sălaj county"
+      },
+      "call": "Call us: {{phone}}",
+      "photoAlt": "The café racer with race number 71 in the shop"
     },
     "services": {
       "title": "Our Services",
@@ -87,7 +94,8 @@
     "closing": {
       "title": "Save your place in the chair",
       "call": "Rather call? Phone us:",
-      "text": "The bike leans on the stone wall and a longhorn skull keeps watch over the desk. All you pick is the time."
+      "text": "The bike leans on the stone wall and a longhorn skull keeps watch over the desk. All you pick is the time.",
+      "photoAlt": "The shop lounge with green and red neon"
     }
   },
   "services": {
@@ -197,7 +205,12 @@
       "interior": "The shop under its ceiling lights",
       "textured": "Textured crop with a mid fade and beard",
       "longBeard": "Short cut with a long beard",
-      "bike": "The bike on display in the shop"
+      "bike": "The bike on display in the shop",
+      "shopDesk": "The desk with the longhorn skull",
+      "shopChairs": "Tufted barber chairs under the LED bars",
+      "shopFloor": "The chairs and mirrors under the neon",
+      "shopLounge": "The lounge with green and red neon, the bike and velvet armchairs",
+      "shopMotorcycle": "The café racer with race number 71"
     }
   },
   "contact": {
@@ -469,7 +482,13 @@
     "openUntil": "Open until {{time}}",
     "opensToday": "Closed now, opens today at {{time}}",
     "opensTomorrow": "Closed now, opens tomorrow at {{time}}",
-    "opensOn": "Closed now, opens {{day}} at {{time}}"
+    "opensOn": "Closed now, opens {{day}} at {{time}}",
+    "openShort": "Open",
+    "closedShort": "Closed",
+    "untilShort": "until {{time}}",
+    "todayShort": "today {{time}}",
+    "tomorrowShort": "tomorrow {{time}}",
+    "onShort": "{{day}} {{time}}"
   },
   "legal": {
     "romanianOnly": "This document is available in Romanian only; the Romanian version is the official one."

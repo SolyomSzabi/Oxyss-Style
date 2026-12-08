@@ -49,6 +49,8 @@
     background: var(--color-ink);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    /* Alfa Slab One has no bold: never fake one. */
+    font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

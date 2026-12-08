@@ -1,37 +1,31 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import bikeImage from '../../assets/hero.jpg'
+import lounge from '../../assets/shop-lounge.jpg'
+import FramedPhoto from '../../components/FramedPhoto.jsx'
 import { SHOP } from '../../lib/shop.js'
 
-/*
-  The page ends on the shop's custom bike against the stone wall. Mirrors the hero:
-  photo on the left here, text on the right.
-*/
+/* The page ends in the lounge, under the green and red neon, with the booking button. */
 export default function HomeClosing() {
   const { t } = useTranslation()
 
   return (
-    <section aria-labelledby="closing-title" className="relative isolate overflow-hidden bg-ink text-bone">
-      <img
-        src={bikeImage}
-        alt=""
-        loading="lazy"
-        className="absolute inset-y-0 left-0 -z-10 h-full w-full object-cover object-[50%_60%] opacity-30 md:w-[48%] md:opacity-100"
-      />
-      <div className="absolute inset-0 -z-10 bg-linear-to-l from-ink via-ink/85 to-ink/20 md:from-[50%] md:via-ink/50 md:via-[62%] md:to-transparent md:to-[90%]" />
-
-      <div className="site-container grid py-20 md:min-h-[38rem] md:grid-cols-2 md:py-28">
-        <div className="md:col-start-2 md:self-center md:pl-8">
-          <h2 id="closing-title" className="max-w-[14ch] text-4xl font-bold md:text-6xl">
+    <section aria-labelledby="closing-title" className="bg-ink text-bone">
+      <div className="site-container grid items-center gap-12 py-16 md:grid-cols-[2fr_3fr] md:gap-16 md:py-24">
+        <FramedPhoto
+          src={lounge}
+          alt={t('home.closing.photoAlt')}
+          aspect="aspect-[4/3] md:aspect-[4/5]"
+          onInk
+          className="mr-2 md:mr-0"
+        />
+        <div>
+          <h2 id="closing-title" className="max-w-[16ch] text-4xl md:text-6xl">
             {t('home.closing.title')}
           </h2>
           <p className="mt-4 max-w-[40ch] text-lg text-bone-dim">{t('home.closing.text')}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Link
-              to="/booking"
-              className="inline-flex min-h-14 items-center bg-oxblood px-8 text-lg font-semibold text-bone transition-colors hover:bg-oxblood-hover"
-            >
+            <Link to="/booking" className="btn-primary btn-primary--on-ink min-h-14 px-7 text-lg">
               {t('home.hero.bookNow')}
             </Link>
             <p className="text-bone-dim">
