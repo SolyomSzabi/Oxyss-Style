@@ -26,7 +26,7 @@ function Zone({ zone, rangeStart }) {
   }
   if (zone.kind === 'break') {
     return (
-      <div className={`${common} border-y border-ink/30 text-ink/80`} style={{ ...style, ...hatch('rgb(36 38 43 / 0.2)') }}>
+      <div className={`${common} border-y border-ink/30 text-ink/80`} style={{ ...style, ...hatch('rgb(31 27 23 / 0.2)') }}>
         <span className="bg-paper/90 px-0.5 font-semibold">{zone.title}</span>{' '}
         <span className="bg-paper/90 px-0.5">
           {toTime(zone.start)}–{toTime(zone.end)}
@@ -95,7 +95,7 @@ export default function BarberColumn({
       aria-label={barber.name}
       data-barber={barber.id}
       data-column=""
-      className={`relative border-l border-paper-line ${highlight === 'ok' ? 'bg-emerald-50' : ''}`}
+      className={`relative border-l border-paper-line ${highlight === 'ok' ? 'bg-racing-green/10' : ''}`}
       style={{ height, ...gridLines }}
       {...tapProps}
     >

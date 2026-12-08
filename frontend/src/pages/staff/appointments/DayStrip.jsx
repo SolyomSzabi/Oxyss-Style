@@ -28,7 +28,7 @@ export default function DayStrip({ date, onChange, onPick = onChange, step = 1 }
         >
           ‹
         </button>
-        <h2 className="min-w-0 flex-1 text-center text-lg font-bold first-letter:uppercase md:text-xl">
+        <h2 className="min-w-0 flex-1 text-center text-lg first-letter:uppercase md:text-xl">
           {step === 1
             ? formatDay(date, locale, { weekday: 'long', day: 'numeric', month: 'long' })
             : `${formatDay(days[0], locale, { day: 'numeric', month: 'short' })} – ${formatDay(days[6], locale, { day: 'numeric', month: 'short' })}`}
@@ -62,8 +62,8 @@ export default function DayStrip({ date, onChange, onPick = onChange, step = 1 }
                 aria-current={day === today ? 'date' : undefined}
                 onClick={() => onPick(day)}
                 className={`flex min-h-14 w-full flex-col items-center justify-center border text-sm leading-tight transition-colors ${
-                  selected ? 'border-ink bg-ink text-bone' : 'border-paper-line bg-white hover:border-ink'
-                } ${day === today && !selected ? 'border-b-2 border-b-neon' : ''}`}
+                  selected ? 'border-ink bg-ink text-bone' : 'border-paper-line bg-bone hover:border-ink'
+                } ${day === today && !selected ? 'border-b-4 border-b-oxblood' : ''}`}
               >
                 <span className="text-xs uppercase">
                   {formatDay(day, locale, { weekday: 'short' })}

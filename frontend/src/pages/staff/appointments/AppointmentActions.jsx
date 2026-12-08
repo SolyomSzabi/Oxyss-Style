@@ -76,7 +76,7 @@ export default function AppointmentActions({ appointment, onChanged, onStale }) 
               value={duration}
               disabled={busy}
               onChange={(event) => setDuration(event.target.value)}
-              className="min-h-11 border border-muted/40 bg-white px-2"
+              className="min-h-11 border border-muted/40 bg-bone px-2"
             >
               <option value="">{t('appointments.actions.shortenPick')}</option>
               {shorterDurations(appointment).map((minutes) => (

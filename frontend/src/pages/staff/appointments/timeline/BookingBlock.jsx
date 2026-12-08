@@ -7,9 +7,9 @@ import { hatch } from './layout.js'
 const TONES = {
   pending: 'border-muted bg-paper text-ink',
   confirmed: 'border-ink bg-ink text-bone',
-  completed: 'border-emerald-800 bg-emerald-50 text-emerald-950',
-  no_show: 'border-oxblood bg-rose-50 text-rose-950',
-  cancelled: 'border-ink/40 bg-white text-ink/70 line-through',
+  completed: 'border-racing-green bg-racing-green/15 text-ink',
+  no_show: 'border-oxblood bg-oxblood/10 text-ink',
+  cancelled: 'border-ink/40 bg-bone text-muted line-through',
 }
 
 // A block shows more lines the taller it is (2 px per minute).
@@ -66,7 +66,7 @@ export default function BookingBlock({
         height,
         left: `calc(${(lane / lanes) * 100}% + 1px)`,
         width: `calc(${100 / lanes}% - 2px)`,
-        ...(past ? hatch() : null),
+        ...(past ? hatch(a.status === 'confirmed' ? 'rgb(244 236 220 / 0.22)' : undefined) : null),
       }}
       {...dragProps}
     >

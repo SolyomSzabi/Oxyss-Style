@@ -264,7 +264,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           onHeaderTap={setDayOff}
         />
       )}
-      {all && !hintDone && <p className="shrink-0 truncate text-xs text-ink/60">{t('appointments.move.hint')}</p>}
+      {all && !hintDone && <p className="shrink-0 truncate text-xs text-muted">{t('appointments.move.hint')}</p>}
 
       {dragging?.phase === 'confirm' && (
         <MoveConfirmBar

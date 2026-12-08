@@ -94,8 +94,8 @@ export default function ServiceForm({ service, onSaved, onCancel }) {
   const fieldError = (name) => errors[name] && <p className="mt-1 text-sm text-oxblood">{errors[name]}</p>
 
   return (
-    <form onSubmit={submit} method="post" className="space-y-4 border border-ink bg-white p-4">
-      <h2 className="text-xl font-bold">{creating ? t('admin.services.new') : service.name.ro}</h2>
+    <form onSubmit={submit} method="post" className="space-y-4 border border-ink bg-bone p-4">
+      <h2 className="text-xl">{creating ? t('admin.services.new') : service.name.ro}</h2>
       {creating && (
         <div>
           <label htmlFor="service-id" className="font-semibold">

@@ -20,7 +20,7 @@ export default function DayBar({ date, onChange, className = '' }) {
       <button type="button" className={arrow} aria-label={t('appointments.day.prev')} onClick={() => onChange(addDays(date, -1))}>
         ‹
       </button>
-      <label className="relative flex min-h-11 min-w-0 flex-1 items-center justify-center border border-paper-line bg-white px-2">
+      <label className="relative flex min-h-11 min-w-0 flex-1 items-center justify-center border border-paper-line bg-bone px-2">
         {/* Short on phones ("sze, dec. 2."), long from md up. */}
         <span className="truncate text-center text-base font-bold first-letter:uppercase md:hidden">
           {formatDay(date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}

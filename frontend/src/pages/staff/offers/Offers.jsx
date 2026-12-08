@@ -27,7 +27,7 @@ export default function Offers() {
 
   return (
     <section className="space-y-5">
-      <h1 className="text-3xl font-bold">{t('offers.title')}</h1>
+      <h1 className="text-3xl">{t('offers.title')}</h1>
       <p className="max-w-prose">{t('offers.intro')}</p>
 
       {isAdmin && (

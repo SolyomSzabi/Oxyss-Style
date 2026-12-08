@@ -158,7 +158,7 @@ export default function ManualBooking() {
           {t('manual.back')}
         </Link>
       )}
-      <h1 className="text-3xl font-bold">{t('manual.title')}</h1>
+      <h1 className="text-3xl">{t('manual.title')}</h1>
 
       <form onSubmit={submit} method="post" className="space-y-8">
         <div className="space-y-5">

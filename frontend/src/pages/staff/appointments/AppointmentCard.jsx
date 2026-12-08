@@ -20,11 +20,11 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
   const dimmed = a.status === 'cancelled' || a.status === 'no_show'
 
   return (
-    <article className={`border border-paper-line bg-white p-4 ${dimmed ? 'opacity-80' : ''}`}>
+    <article className={`border border-paper-line bg-bone p-4 ${dimmed ? 'opacity-80' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="font-display text-2xl leading-none font-bold">
+        <p className="font-display text-2xl leading-none">
           {a.time}
-          <span className="text-ink/60">–{a.end_time}</span>
+          <span className="text-muted">–{a.end_time}</span>
         </p>
         <StatusBadge status={a.status} />
       </div>
@@ -76,7 +76,7 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
             {a.note}
           </p>
         )}
-        <p className="mt-2 text-xs text-ink/60">
+        <p className="mt-2 text-xs text-muted">
           {a.source === 'online' ? t('appointments.card.sourceOnline') : t('appointments.card.sourceBarber')}
         </p>
       </div>

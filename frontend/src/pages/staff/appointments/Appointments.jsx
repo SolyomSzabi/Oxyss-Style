@@ -89,7 +89,7 @@ export default function Appointments() {
       <span aria-hidden="true">↻</span>
     </button>
   )
-  const title = <h1 className="sr-only text-3xl font-bold md:not-sr-only md:mr-auto">{t('appointments.title')}</h1>
+  const title = <h1 className="sr-only text-3xl md:not-sr-only md:mr-auto">{t('appointments.title')}</h1>
   const views = (
     <div role="group" aria-label={t('appointments.view.label')} className="flex shrink-0">
       {['day', 'week'].map((view) => (
@@ -99,7 +99,7 @@ export default function Appointments() {
           aria-pressed={params.view === view}
           onClick={() => update({ view })}
           className={`min-h-11 border border-ink px-4 font-medium transition-colors ${
-            params.view === view ? 'bg-ink text-bone' : 'bg-white hover:bg-paper-2'
+            params.view === view ? 'bg-ink text-bone' : 'bg-bone hover:bg-paper-2'
           }`}
         >
           {t(`appointments.view.${view}`)}

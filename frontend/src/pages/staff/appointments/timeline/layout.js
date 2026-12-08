@@ -15,6 +15,6 @@ export const gridLines = {
 }
 
 /** A diagonal hatch over `color`, for breaks and past bookings. */
-export function hatch(stripe = 'rgb(36 38 43 / 0.16)') {
+export function hatch(stripe = 'rgb(31 27 23 / 0.16)') {
   return { backgroundImage: `repeating-linear-gradient(135deg, transparent 0 6px, ${stripe} 6px 8px)` }
 }

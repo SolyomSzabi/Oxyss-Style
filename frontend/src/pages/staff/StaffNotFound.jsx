@@ -7,7 +7,7 @@ export default function StaffNotFound() {
   const { t } = useTranslation('staff')
   return (
     <section>
-      <h1 className="text-3xl font-bold">{t('notFound.title')}</h1>
+      <h1 className="text-3xl">{t('notFound.title')}</h1>
       <Link to="/staff/appointments" className={`${secondaryButton} mt-6`}>
         {t('notFound.back')}
       </Link>

@@ -56,7 +56,7 @@ export default function BlockList({ query, barberName, serviceName, onChanged })
   return (
     <div className="space-y-3">
       <Notice tone="error">{failure && t(failure)}</Notice>
-      <ul className="divide-y divide-paper-line border border-paper-line bg-white">
+      <ul className="divide-y divide-paper-line border border-paper-line bg-bone">
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
             <div className="min-w-0">

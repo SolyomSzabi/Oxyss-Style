@@ -25,7 +25,7 @@ export default function Services() {
 
   return (
     <section className="space-y-5">
-      <h1 className="text-3xl font-bold">{t('admin.services.title')}</h1>
+      <h1 className="text-3xl">{t('admin.services.title')}</h1>
       <AdminTabs />
       {editing !== 'new' && (
         <button type="button" className={primaryButton} onClick={() => setEditing('new')}>
@@ -45,7 +45,7 @@ export default function Services() {
                 <ServiceForm service={service} onSaved={saved} onCancel={() => setEditing(null)} />
               </li>
             ) : (
-              <li key={service.id} className="flex flex-wrap items-center justify-between gap-3 border border-paper-line bg-white p-4">
+              <li key={service.id} className="flex flex-wrap items-center justify-between gap-3 border border-paper-line bg-bone p-4">
                 <div className="min-w-0">
                   <p className="font-semibold break-words">{localized(service.name, lang)}</p>
                   <p className="text-sm break-all text-ink/70">

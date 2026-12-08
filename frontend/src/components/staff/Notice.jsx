@@ -1,7 +1,7 @@
 const TONES = {
-  info: 'border-ink-line bg-paper-2 text-ink',
-  success: 'border-emerald-700 bg-emerald-50 text-emerald-900',
-  error: 'border-oxblood bg-rose-50 text-rose-950',
+  info: 'border-ink bg-paper-2 text-ink',
+  success: 'border-racing-green bg-racing-green/10 text-ink',
+  error: 'border-oxblood bg-oxblood/10 text-ink',
 }
 
 /** A short message. Errors use role="alert" so screen readers announce them at once. */

@@ -6,7 +6,7 @@ const STATUSES = ['pending', 'confirmed', 'completed', 'no_show', 'cancelled']
 
 function chip(active) {
   return `inline-flex min-h-11 shrink-0 items-center border px-4 font-medium whitespace-nowrap transition-colors ${
-    active ? 'border-ink bg-ink text-bone' : 'border-ink/40 bg-white hover:border-ink'
+    active ? 'border-ink bg-ink text-bone' : 'border-ink/40 bg-bone hover:border-ink'
   }`
 }
 
@@ -85,7 +85,7 @@ export default function AppointmentFilters({
             <select
               value={status}
               onChange={(event) => onChange({ status: event.target.value })}
-              className="min-h-11 border border-muted/40 bg-white px-2"
+              className="min-h-11 border border-muted/40 bg-bone px-2"
             >
               <option value="">{t('appointments.filters.anyStatus')}</option>
               {STATUSES.map((value) => (

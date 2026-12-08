@@ -31,10 +31,10 @@ export default function Schedule() {
 
   return (
     <div className="space-y-12">
-      <h1 className="text-3xl font-bold">{t('schedule.title')}</h1>
+      <h1 className="text-3xl">{t('schedule.title')}</h1>
 
       <section aria-labelledby="breaks-title" className="space-y-4">
-        <h2 id="breaks-title" className="text-2xl font-bold">
+        <h2 id="breaks-title" className="text-2xl">
           {t('schedule.breaks.title')}
         </h2>
         <p className="text-ink/80">{t('schedule.breaks.hint')}</p>
@@ -47,7 +47,7 @@ export default function Schedule() {
       </section>
 
       <section aria-labelledby="blocks-title" className="space-y-4">
-        <h2 id="blocks-title" className="text-2xl font-bold">
+        <h2 id="blocks-title" className="text-2xl">
           {t('schedule.blocks.title')}
         </h2>
         <p className="text-ink/80">{t('schedule.blocks.hint')}</p>

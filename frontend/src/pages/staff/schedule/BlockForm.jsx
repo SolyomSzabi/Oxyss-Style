@@ -67,8 +67,8 @@ export default function BlockForm({ barbers, services, onCreated }) {
   const barberOptions = barbers ?? [{ id: account.barber_id, name: account.barber_name ?? account.username }]
 
   return (
-    <form onSubmit={submit} method="post" className="space-y-4 border border-paper-line bg-white p-4">
-      <h3 className="text-lg font-bold">{isAdmin ? t('schedule.blocks.add') : t('schedule.blocks.away')}</h3>
+    <form onSubmit={submit} method="post" className="space-y-4 border border-paper-line bg-bone p-4">
+      <h3 className="text-lg">{isAdmin ? t('schedule.blocks.add') : t('schedule.blocks.away')}</h3>
 
       {isAdmin && (
         <>

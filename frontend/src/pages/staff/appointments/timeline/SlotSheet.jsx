@@ -27,7 +27,7 @@ export default function SlotSheet({ slot, date, range, breaks, appointments, onB
 
   return (
     <BottomSheet label={t('appointments.timeline.slot.sheet', { time, barber: slot.barber.name })} onClose={onClose}>
-      <h2 className="mb-3 text-xl font-bold">{t('appointments.timeline.slot.sheet', { time, barber: slot.barber.name })}</h2>
+      <h2 className="mb-3 text-xl">{t('appointments.timeline.slot.sheet', { time, barber: slot.barber.name })}</h2>
       <div className="grid gap-2">
         <button type="button" className={primaryButton} onClick={addBooking}>
           {t('appointments.timeline.slot.addBooking')}
@@ -40,7 +40,7 @@ export default function SlotSheet({ slot, date, range, breaks, appointments, onB
       </div>
       {adding && (
         <div className="mt-3">
-          <h3 className="mb-2 font-semibold">{t('appointments.timeline.slot.addBreak')}</h3>
+          <h3 className="mb-2">{t('appointments.timeline.slot.addBreak')}</h3>
           <BreakHere
             barber={slot.barber}
             date={date}

@@ -67,7 +67,7 @@ export default function TimelineGrid({
       role="region"
       aria-label={t('appointments.timeline.label')}
       data-date={date}
-      className="relative min-h-48 flex-1 overflow-auto overscroll-contain border border-paper-line bg-white"
+      className="relative min-h-48 flex-1 overflow-auto overscroll-contain border border-paper-line bg-bone"
     >
       <div
         className="relative grid"

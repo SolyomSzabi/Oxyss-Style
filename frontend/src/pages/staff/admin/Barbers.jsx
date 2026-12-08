@@ -23,7 +23,7 @@ export default function Barbers() {
 
   return (
     <section className="space-y-5">
-      <h1 className="text-3xl font-bold">{t('admin.barbers.title')}</h1>
+      <h1 className="text-3xl">{t('admin.barbers.title')}</h1>
       <AdminTabs />
       {editing !== 'new' && (
         <button type="button" className={primaryButton} onClick={() => setEditing('new')}>
@@ -43,7 +43,7 @@ export default function Barbers() {
                 <BarberForm barber={barber} onSaved={saved} onCancel={() => setEditing(null)} />
               </li>
             ) : (
-              <li key={barber.id} className="flex flex-wrap items-center justify-between gap-3 border border-paper-line bg-white p-4">
+              <li key={barber.id} className="flex flex-wrap items-center justify-between gap-3 border border-paper-line bg-bone p-4">
                 <div className="flex min-w-0 items-center gap-3">
                   {barber.image_url && <img src={barber.image_url} alt="" referrerPolicy="no-referrer" className="size-12 object-cover" />}
                   <div className="min-w-0">

@@ -66,8 +66,8 @@ export default function BarberForm({ barber, onSaved, onCancel }) {
   }
 
   return (
-    <form onSubmit={submit} method="post" className="space-y-4 border border-ink bg-white p-4">
-      <h2 className="text-xl font-bold">{creating ? t('admin.barbers.new') : barber.name}</h2>
+    <form onSubmit={submit} method="post" className="space-y-4 border border-ink bg-bone p-4">
+      <h2 className="text-xl">{creating ? t('admin.barbers.new') : barber.name}</h2>
       {creating && (
         <div>
           <label htmlFor="barber-id" className="font-semibold">

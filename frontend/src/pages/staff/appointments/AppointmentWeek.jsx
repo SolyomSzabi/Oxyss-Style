@@ -22,7 +22,7 @@ export default function AppointmentWeek({ days, items, renderActions }) {
       <div className="grid grid-cols-7 gap-3">
         {days.map((day) => (
           <section key={day} aria-label={heading(day)} className="min-w-0 space-y-3">
-            <h3 className="border-b-2 border-ink pb-1 text-sm font-bold first-letter:uppercase">
+            <h3 className="border-b-2 border-ink pb-1 text-sm first-letter:uppercase">
               {formatDay(day, locale, { weekday: 'short', day: 'numeric' })}
             </h3>
             {(byDay.get(day) ?? []).map((item) => (
@@ -41,7 +41,7 @@ export default function AppointmentWeek({ days, items, renderActions }) {
         .filter((day) => byDay.has(day))
         .map((day) => (
           <section key={day} aria-label={heading(day)} className="space-y-3">
-            <h3 className="border-b-2 border-ink pb-1 text-lg font-bold first-letter:uppercase">{heading(day)}</h3>
+            <h3 className="border-b-2 border-ink pb-1 text-lg first-letter:uppercase">{heading(day)}</h3>
             {byDay.get(day).map((item) => (
               <AppointmentCard key={item.id} appointment={item} showBarber actions={renderActions?.(item)} />
             ))}

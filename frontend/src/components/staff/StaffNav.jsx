@@ -45,7 +45,7 @@ export default function StaffNav({ variant }) {
               }`
             : `relative flex min-h-11 items-center ${
                 active
-                  ? 'text-bone after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:-skew-x-[24deg] after:bg-oxblood'
+                  ? 'label text-bone after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:bg-mustard'
                   : 'text-bone-dim hover:text-bone'
               }`
           return (

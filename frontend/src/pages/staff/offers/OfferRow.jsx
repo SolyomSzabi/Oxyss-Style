@@ -65,7 +65,7 @@ export default function OfferRow({ service, offer, barberId, onChanged }) {
   const set = (name) => (event) => setValues((v) => ({ ...v, [name]: event.target.value }))
 
   return (
-    <li className="space-y-3 border border-paper-line bg-white p-4">
+    <li className="space-y-3 border border-paper-line bg-bone p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex min-h-11 items-center gap-3">
           <input

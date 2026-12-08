@@ -5,7 +5,7 @@ const RATIO = 758 / 326
 
 /**
  * The company logo, painted in the current text colour through a mask, so the same
- * file works on the dark walls (LED white) and on marble (slate).
+ * file works on ink (bone) and on paper (ink).
  * Size it with a height class, e.g. `h-10`. Pass `label={null}` when the surrounding
  * link already names it.
  */
