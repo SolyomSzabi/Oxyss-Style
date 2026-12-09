@@ -15,8 +15,8 @@
   },
   "home": {
     "hero": {
-      "title": "Coafură și frizerie în Crasna",
-      "subtitle": "Pentru femei, bărbați și copii. Alegi stilistul, serviciul și ora, iar programarea e confirmată pe loc.",
+      "title": "Frizerie și coafură în Crasna",
+      "subtitle": "Pentru bărbați, femei și copii. Alegi stilistul, serviciul și ora, iar programarea e confirmată pe loc.",
       "bookNow": "Programează-te",
       "viewServices": "Vezi Serviciile",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, România",
@@ -426,7 +426,7 @@
   "footer": {
     "brand": {
       "name": "Oxy'ss",
-      "tagline": "Salon de coafură și frizerie în Crasna, Sălaj",
+      "tagline": "Salon de frizerie și coafură în Crasna, Sălaj",
       "description": "Experimentează cele mai bune servicii de coafură la Oxy'ss. Stiliștii noștri calificați combină tehnicile tradiționale cu stilul modern pentru a-ți oferi tunsoarea perfectă."
     },
     "quickLinks": {
@@ -505,7 +505,7 @@
     "romanianOnly": ""
   },
   "meta": {
-    "title": "Oxyss – coafură și frizerie în Crasna",
-    "description": "Oxyss, salon de coafură și frizerie în Crasna pentru femei, bărbați și copii. Programare online."
+    "title": "Oxyss – frizerie și coafură în Crasna",
+    "description": "Oxyss, salon de frizerie și coafură în Crasna pentru bărbați, femei și copii. Programare online."
   }
 }

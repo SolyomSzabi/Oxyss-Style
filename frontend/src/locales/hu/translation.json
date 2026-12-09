@@ -15,8 +15,8 @@
   },
   "home": {
     "hero": {
-      "title": "Női és férfi fodrászat Krasznán",
-      "subtitle": "Nőknek, férfiaknak és gyerekeknek. Válaszd ki a fodrászt, a szolgáltatást és az időpontot, a foglalást azonnal visszaigazoljuk.",
+      "title": "Férfi és női fodrászat Krasznán",
+      "subtitle": "Férfiaknak, nőknek és gyerekeknek. Válaszd ki a fodrászt, a szolgáltatást és az időpontot, a foglalást azonnal visszaigazoljuk.",
       "bookNow": "Időpontot foglalok",
       "viewServices": "Szolgáltatások Megtekintése",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
@@ -29,7 +29,7 @@
         "name": "Kraszna",
         "region": "Szilágy m."
       },
-      "photoAlt": "A szalon: női és férfi fodrászszékek, tükrök és hajmosók a LED-fények alatt",
+      "photoAlt": "A szalon: férfi és női fodrászszékek, tükrök és hajmosók a LED-fények alatt",
       "directions": "Útvonal"
     },
     "services": {
@@ -501,7 +501,7 @@
     "romanianOnly": "Ez a dokumentum csak románul érhető el; a román változat a hivatalos."
   },
   "meta": {
-    "title": "Oxyss – női és férfi fodrászat Krasznán",
-    "description": "Oxyss, női és férfi fodrászat Krasznán, nőknek, férfiaknak és gyerekeknek. Online időpontfoglalás."
+    "title": "Oxyss – férfi és női fodrászat Krasznán",
+    "description": "Oxyss, férfi és női fodrászat Krasznán, férfiaknak, nőknek és gyerekeknek. Online időpontfoglalás."
   }
 }

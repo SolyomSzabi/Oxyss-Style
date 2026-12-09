@@ -15,8 +15,8 @@
   },
   "home": {
     "hero": {
-      "title": "Hair salon for women and men in Crasna",
-      "subtitle": "For women, men and children. Pick your stylist, the service and a time, and your booking is confirmed straight away.",
+      "title": "Hair salon for men and women in Crasna",
+      "subtitle": "For men, women and children. Pick your stylist, the service and a time, and your booking is confirmed straight away.",
       "bookNow": "Book an appointment",
       "viewServices": "View Services",
       "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
@@ -502,6 +502,6 @@
   },
   "meta": {
     "title": "Oxyss – hair salon in Crasna",
-    "description": "Oxyss, a hair salon in Crasna for women, men and children. Book online."
+    "description": "Oxyss, a hair salon in Crasna for men, women and children. Book online."
   }
 }
