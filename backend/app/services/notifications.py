@@ -16,6 +16,7 @@ from app.services.email_templates import (
     CHANGE_BODIES,
     CHANGE_SUBJECTS,
     PHONE_LINES,
+    SERVICE_LABELS,
     SUBJECTS,
 )
 from app.services.schedule import SHOP_TZ
@@ -80,6 +81,7 @@ def _build(
     msg["X-Oxyss-Mail"] = "booking"
     msg.set_content(
         bodies[lang].format(
+            service_label=SERVICE_LABELS[lang][len(doc.get("service_ids") or ()) > 1],
             service=doc["service_name"][lang],
             barber=doc["barber_name"],
             date=start.strftime("%d.%m.%Y"),

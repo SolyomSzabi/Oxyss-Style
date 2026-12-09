@@ -168,16 +168,17 @@ async def test_available_dates_skip_closed_full_and_blocked_days(mongo_db: Async
 async def test_find_free_slot(mongo_db: AsyncDatabase):
     await seed(mongo_db)
     await book(mongo_db, "amy", time(9), 30)
+    cut = await av.get_bundle(mongo_db, "amy", ["cut"])
 
     found = await av.find_free_slot(
-        mongo_db, "amy", ["cut"], local(MONDAY, time(9, 30)).astimezone(UTC), NOW
+        mongo_db, "amy", cut, local(MONDAY, time(9, 30)).astimezone(UTC), NOW
     )
 
     assert found is not None
     assert found[1].start == local(MONDAY, time(9, 30))
-    assert await av.find_free_slot(mongo_db, "amy", ["cut"], local(MONDAY, time(9)), NOW) is None
-    assert await av.find_free_slot(mongo_db, "amy", ["cut"], local(MONDAY, time(9, 7)), NOW) is None
-    late = await av.find_free_slot(mongo_db, "amy", ["cut"], local(MONDAY, time(19)), NOW)
+    assert await av.find_free_slot(mongo_db, "amy", cut, local(MONDAY, time(9)), NOW) is None
+    assert await av.find_free_slot(mongo_db, "amy", cut, local(MONDAY, time(9, 7)), NOW) is None
+    late = await av.find_free_slot(mongo_db, "amy", cut, local(MONDAY, time(19)), NOW)
     assert late is not None and late[1].after_hours
 
 

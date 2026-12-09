@@ -38,12 +38,15 @@ export default function Booking() {
   const barbers = useApi('/barbers')
   const barber = barbers.data?.find((b) => b.id === params.get('barber')) ?? null
   const services = useApi(barber ? `/barbers/${encodeURIComponent(barber.id)}/services` : null)
-  const serviceIds = parseServiceIds(params.get('services'))
+  // ?service=x is the single-service link format from before bundles.
+  const serviceIds = parseServiceIds(params.get('services') ?? params.get('service'))
   // Booked together in one slot; null until the customer confirmed the service step.
   const chosen = pickServices(services.data, serviceIds)
-  const date = barber && chosen ? params.get('date') : null
+  // "Change" keeps the ticked services in the URL so the service step starts from them.
+  const editingServices = params.get('step') === 'service'
+  const date = barber && chosen && !editingServices ? params.get('date') : null
 
-  const step = !barber ? 'barber' : !chosen ? 'service' : !date || !time ? 'time' : 'details'
+  const step = !barber ? 'barber' : !chosen || editingServices ? 'service' : !date || !time ? 'time' : 'details'
   const stepIndex = STEPS.indexOf(step)
 
   // Bring the next step into view (and to screen readers) after the user's own choice;
@@ -70,8 +73,8 @@ export default function Booking() {
   }
 
   function edit(target) {
-    if (target === 'barber') choose({ barber: null, services: null, date: null })
-    if (target === 'service') choose({ services: null, date: null })
+    if (target === 'barber') choose({ barber: null, services: null, service: null, step: null, date: null })
+    if (target === 'service') choose({ step: 'service', date: null })
     if (target === 'time') choose({ date: null })
   }
 
@@ -172,13 +175,13 @@ export default function Booking() {
             )}
             <div className="mt-6">
               {step === 'barber' && (
-                <BarberStep barbers={barbers} selectedId={barber?.id} onSelect={(id) => choose({ barber: id, services: null, date: null })} />
+                <BarberStep barbers={barbers} selectedId={barber?.id} onSelect={(id) => choose({ barber: id, services: null, service: null, step: null, date: null })} />
               )}
               {step === 'service' && (
                 <ServiceStep
                   services={services}
                   selectedIds={serviceIds}
-                  onConfirm={(ids) => choose({ services: ids.join(','), date: null })}
+                  onConfirm={(ids) => choose({ services: ids.join(','), service: null, step: null, date: null })}
                 />
               )}
               {step === 'time' && (

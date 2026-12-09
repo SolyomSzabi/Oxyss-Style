@@ -104,9 +104,7 @@ async def create_booking(
         bundle = await availability.get_bundle(db, data.barber_id, data.service_ids)
         if duration is not None and duration > bundle.duration_minutes:
             raise DurationTooLongError("duration can only be shortened")
-        found = await availability.find_free_slot(
-            db, data.barber_id, data.service_ids, start, now, duration
-        )
+        found = await availability.find_free_slot(db, data.barber_id, bundle, start, now, duration)
         if found is None:
             raise SlotUnavailableError(f"{data.barber_id} {start.isoformat()}")
         bundle, slot = found

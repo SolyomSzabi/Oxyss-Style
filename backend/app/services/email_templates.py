@@ -14,7 +14,7 @@ BODIES = {
     "ro": (
         "Bună,\n\n"
         "Programarea ta este confirmată.\n\n"
-        "Serviciu: {service}\n"
+        "{service_label}: {service}\n"
         "Stilist: {barber}\n"
         "Data: {date}\n"
         "Ora: {time}\n"
@@ -25,7 +25,7 @@ BODIES = {
     "hu": (
         "Szia!\n\n"
         "A foglalásod megerősítettük.\n\n"
-        "Szolgáltatás: {service}\n"
+        "{service_label}: {service}\n"
         "Fodrász: {barber}\n"
         "Dátum: {date}\n"
         "Időpont: {time}\n"
@@ -36,7 +36,7 @@ BODIES = {
     "en": (
         "Hello,\n\n"
         "Your appointment is confirmed.\n\n"
-        "Service: {service}\n"
+        "{service_label}: {service}\n"
         "Stylist: {barber}\n"
         "Date: {date}\n"
         "Time: {time}\n"
@@ -58,7 +58,7 @@ CHANGE_BODIES = {
     "ro": (
         "Bună,\n\n"
         "Programarea ta a fost modificată. Detaliile noi:\n\n"
-        "Serviciu: {service}\n"
+        "{service_label}: {service}\n"
         "Stilist: {barber}\n"
         "Data: {date}\n"
         "Ora: {time}\n"
@@ -69,7 +69,7 @@ CHANGE_BODIES = {
     "hu": (
         "Szia!\n\n"
         "A foglalásod módosult. Az új adatok:\n\n"
-        "Szolgáltatás: {service}\n"
+        "{service_label}: {service}\n"
         "Fodrász: {barber}\n"
         "Dátum: {date}\n"
         "Időpont: {time}\n"
@@ -80,7 +80,7 @@ CHANGE_BODIES = {
     "en": (
         "Hello,\n\n"
         "Your appointment has been changed. The new details:\n\n"
-        "Service: {service}\n"
+        "{service_label}: {service}\n"
         "Stylist: {barber}\n"
         "Date: {date}\n"
         "Time: {time}\n"
@@ -88,6 +88,13 @@ CHANGE_BODIES = {
         "{phone_line}"
         "Thank you for your understanding!\n"
     ),
+}
+
+# "Service" or "Services": a booking may hold several (joined in service_name).
+SERVICE_LABELS = {
+    "ro": ("Serviciu", "Servicii"),
+    "hu": ("Szolgáltatás", "Szolgáltatások"),
+    "en": ("Service", "Services"),
 }
 
 # Added only when SHOP_PHONE is set.

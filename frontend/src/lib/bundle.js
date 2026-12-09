@@ -15,7 +15,8 @@ export function bundleTotals(services) {
   )
 }
 
-/** Ids from a URL value like "cut,color"; empty for a missing or malformed value. */
+/** Ids from a URL value like "cut,color" (or an old ?service=cut link); empty for a
+    missing or malformed value. */
 export function parseServiceIds(value) {
   if (!value) return []
   const ids = value.split(',').filter(Boolean)

@@ -145,6 +145,19 @@ async def get_day_slots(
     """Slots of a day for the services booked together. `duration` (minutes) shortens the
     bundle's total duration, never lengthens it."""
     bundle = await get_bundle(db, barber_id, service_ids)
+    return await bundle_day_slots(db, barber_id, bundle, day, now, duration)
+
+
+async def bundle_day_slots(
+    db: AsyncDatabase,
+    barber_id: str,
+    bundle: Bundle,
+    day: date,
+    now: datetime,
+    duration: int | None = None,
+) -> tuple[Bundle, list[Slot]]:
+    """get_day_slots for a bundle already looked up. The returned bundle carries the
+    effective (possibly shortened) duration."""
     if duration is not None and duration < bundle.duration_minutes:
         bundle = dataclasses.replace(bundle, duration_minutes=duration)
     if not is_bookable_day(day, now):  # also keeps far dates away from datetime overflow
@@ -185,7 +198,7 @@ async def get_available_dates(
 async def find_free_slot(
     db: AsyncDatabase,
     barber_id: str,
-    service_ids: Sequence[str],
+    bundle: Bundle,
     start: datetime,
     now: datetime,
     duration: int | None = None,
@@ -195,7 +208,7 @@ async def find_free_slot(
     The returned bundle carries the effective duration (shortened when `duration` is given).
     """
     day = start.astimezone(SHOP_TZ).date()
-    bundle, slots = await get_day_slots(db, barber_id, service_ids, day, now, duration)
+    bundle, slots = await bundle_day_slots(db, barber_id, bundle, day, now, duration)
     for slot in slots:
         if slot.available and slot.start == start:
             return bundle, slot
@@ -256,18 +269,14 @@ def _slots(bundle: Bundle, day: date, busy: list[Interval], now: datetime) -> li
 async def get_bundle(db: AsyncDatabase, barber_id: str, service_ids: Sequence[str]) -> Bundle:
     """The barber's offers for these services, in the order given. Raises
     OfferNotFoundError if the barber is inactive or doesn't offer one of them."""
-    if not 1 <= len(service_ids) <= MAX_BUNDLE_SERVICES or len(set(service_ids)) != len(
-        service_ids
-    ):
+    ids = list(service_ids)
+    if not 1 <= len(ids) <= MAX_BUNDLE_SERVICES or len(set(ids)) != len(ids):
         raise OfferNotFoundError("invalid service selection")
     if await barber_service.get_barber(db, barber_id) is None:
         raise OfferNotFoundError(f"barber not found: {barber_id}")
-    offers = []
-    for service_id in service_ids:
-        offer = await catalog.get_offer(db, barber_id, service_id)
-        if offer is None:
-            raise OfferNotFoundError(f"{barber_id} does not offer {service_id}")
-        offers.append(offer)
+    offers = await catalog.get_offers(db, barber_id, ids)
+    if offers is None:
+        raise OfferNotFoundError(f"{barber_id} does not offer {', '.join(ids)}")
     return Bundle.of(offers)
 
 

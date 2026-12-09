@@ -192,6 +192,24 @@ async def list_barber_offers(db: AsyncDatabase, barber_id: str) -> list[Offer]:
     return [_offer(s, offer_by_service[s["_id"]]) for s in services]
 
 
+async def get_offers(
+    db: AsyncDatabase, barber_id: str, service_ids: list[str]
+) -> list[Offer] | None:
+    """The barber's offers for these active services, in the order given; None if any is
+    missing. Two queries whatever the number of services."""
+    offers = await db.barber_services.find(
+        {"barber_id": barber_id, "service_id": {"$in": service_ids}}
+    ).to_list(length=None)
+    services = await db.services.find({"_id": {"$in": service_ids}, "active": True}).to_list(
+        length=None
+    )
+    offer_by_id = {o["service_id"]: o for o in offers}
+    service_by_id = {s["_id"]: s for s in services}
+    if any(i not in offer_by_id or i not in service_by_id for i in service_ids):
+        return None
+    return [_offer(service_by_id[i], offer_by_id[i]) for i in service_ids]
+
+
 async def get_offer(db: AsyncDatabase, barber_id: str, service_id: str) -> Offer | None:
     """The bookable offer for one barber and service, or None if it isn't offered."""
     offer = await db.barber_services.find_one({"barber_id": barber_id, "service_id": service_id})

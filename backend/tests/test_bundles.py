@@ -163,3 +163,21 @@ async def test_availability_rejects_too_many_or_bad_service_ids(api: AsyncClient
     for params in (too_many, bad, []):
         resp = await api.get(f"/api/barbers/amy/{path}", params=[*params, extra])
         assert resp.status_code == 422, params
+
+
+async def test_old_clients_may_still_send_one_service_id(api: AsyncClient):
+    body = payload()
+    body["service_id"] = body.pop("service_ids")[0]
+    resp = await api.post("/api/appointments", json=body)
+    assert resp.status_code == 201 and resp.json()["service_ids"] == ["cut"]
+    both = await api.post(
+        "/api/appointments", json={**payload(time="11:00"), "service_id": "color"}
+    )
+    assert both.status_code == 422  # never both fields
+
+
+async def test_bundle_email_says_services(api: AsyncClient, mailer):
+    await api.post("/api/appointments", json=payload(service_ids=["cut", "color"], lang="en"))
+    await api.post("/api/appointments", json=payload(time="14:00", lang="en"))
+    first, second = (m.get_content() for m in mailer.sent)
+    assert "Services: " in first and "Service: " in second

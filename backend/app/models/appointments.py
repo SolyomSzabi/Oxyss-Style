@@ -96,6 +96,16 @@ class _BookingFields(StrictModel):
     def _near_date(cls, value: date) -> date:
         return check_near_date(value)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _legacy_service_id(cls, data: Any) -> Any:
+        # Clients from before bundles send one service_id. Frontend and backend deploy
+        # separately, so accept it for a while: {"service_id": x} -> {"service_ids": [x]}.
+        if isinstance(data, dict) and "service_id" in data and "service_ids" not in data:
+            data = {**data, "service_ids": [data["service_id"]]}
+            del data["service_id"]
+        return data
+
     @field_validator("service_ids")
     @classmethod
     def _distinct(cls, value: list[str]) -> list[str]:

@@ -27,7 +27,7 @@ export default function BookingDone({ appointment }) {
       <dl className="mt-8 grid gap-4 border-l-4 border-oxblood pl-5 sm:grid-cols-2">
         <Item label={t('booking.summary.when')} value={`${formatDay(appointment.date, localeFor(lang))}, ${appointment.time}–${appointment.end_time}`} />
         <Item label={t('booking.summary.barber')} value={appointment.barber_name} />
-        <Item label={t('booking.summary.service')} value={localized(appointment.service_name, lang)} />
+        <Item label={t('booking.summary.service', { count: appointment.service_ids?.length ?? 1 })} value={localized(appointment.service_name, lang)} />
         <Item label={t('booking.summary.price')} value={formatPrice(appointment.price, lang)} />
       </dl>
 
