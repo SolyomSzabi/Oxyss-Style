@@ -241,6 +241,7 @@
     "whenTitle": "Zi și oră",
     "customerTitle": "Client",
     "name": "Nume",
+    "suggestions": "Clienți anteriori: atinge unul pentru a completa datele",
     "phone": "Telefon",
     "email": "E-mail (opțional)",
     "emailHint": "Cu un e-mail, clientul primește confirmarea.",

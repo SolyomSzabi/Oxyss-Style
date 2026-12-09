@@ -241,6 +241,7 @@
     "whenTitle": "Nap és időpont",
     "customerTitle": "Ügyfél",
     "name": "Név",
+    "suggestions": "Korábbi vendégek: koppints egyre az adatok kitöltéséhez",
     "phone": "Telefon",
     "email": "E-mail (nem kötelező)",
     "emailHint": "E-mail címmel az ügyfél visszaigazolást kap.",

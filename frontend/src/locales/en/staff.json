@@ -241,6 +241,7 @@
     "whenTitle": "Day and time",
     "customerTitle": "Customer",
     "name": "Name",
+    "suggestions": "Earlier customers: tap one to fill in the details",
     "phone": "Phone",
     "email": "Email (optional)",
     "emailHint": "With an email, the customer gets a confirmation.",

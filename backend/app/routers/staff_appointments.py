@@ -12,6 +12,7 @@ from app.models.appointments import (
     AppointmentMove,
     AppointmentUpdate,
     BarberBookingCreate,
+    CustomerSuggestion,
     Source,
     Status,
     check_near_date,
@@ -31,6 +32,8 @@ MAX_RANGE_DAYS = 62
 # Per logged-in account, so one compromised or buggy login cannot fill the calendar.
 MANUAL_BOOKING_RATE_LIMIT = "30/hour"
 MOVE_RATE_LIMIT = "60/hour"  # per account; a busy day of drag and drop stays well below
+# Typing a name asks once per pause; this only stops a script from paging through everyone.
+CUSTOMER_SEARCH_RATE_LIMIT = "120/minute"
 
 Db = Annotated[AsyncDatabase, Depends(get_db)]
 
@@ -86,6 +89,20 @@ async def update_appointment(
 
 def _account_key(request: Request) -> str:
     return request.state.account_id  # set by current_account, which always runs first
+
+
+@router.get("/customers", response_model=list[CustomerSuggestion])
+@limiter.limit(CUSTOMER_SEARCH_RATE_LIMIT, key_func=_account_key)
+async def find_customers(
+    request: Request,
+    db: Db,
+    q: Annotated[str, Query(min_length=2, max_length=40)],
+) -> list[CustomerSuggestion]:
+    """Earlier customers matching a typed name or phone, to fill in a manual booking.
+    Every barber sees all appointments with contacts, so the same goes for this."""
+    if len(q.strip()) < 2:
+        return []
+    return [CustomerSuggestion(**row) for row in await appointments.find_customers(db, q)]
 
 
 @router.post("/appointments", response_model=AppointmentBarber, status_code=201)

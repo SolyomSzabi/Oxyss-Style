@@ -18,7 +18,12 @@ const SLOTS = {
   ],
 }
 
-function mount(account = barberAccount, post = () => jsonResponse(201, { id: 'new' }), path = '/staff/appointments/new') {
+function mount(
+  account = barberAccount,
+  post = () => jsonResponse(201, { id: 'new' }),
+  path = '/staff/appointments/new',
+  customers = [],
+) {
   signedIn(account)
   const fetchMock = stubFetch({
     'GET /auth/me': [200, account],
@@ -31,6 +36,7 @@ function mount(account = barberAccount, post = () => jsonResponse(201, { id: 'ne
     'GET /barbers/demo-2/slots': [200, SLOTS],
     'GET /barbers': [200, BARBERS],
     'POST /staff/appointments': post,
+    'GET /staff/customers': [200, customers],
   })
   renderStaff(
     <Routes>
@@ -62,6 +68,23 @@ afterEach(() => {
 })
 
 describe('ManualBooking', () => {
+  it('fills in an earlier customer picked from the list under the name', async () => {
+    const user = userEvent.setup()
+    const peter = { name: 'Szabó Péter', phone: '+40700000101', email: 'p@example.com', lang: 'hu' }
+    const fetchMock = mount(barberAccount, undefined, undefined, [peter])
+    await user.type(await screen.findByLabelText('Name'), 'pet')
+
+    await user.click(await screen.findByRole('button', { name: /Szabó Péter/ }))
+
+    expect(screen.getByLabelText('Name')).toHaveValue('Szabó Péter')
+    expect(screen.getByLabelText('Phone')).toHaveValue('+40700000101')
+    expect(screen.getByLabelText('Email (optional)')).toHaveValue('p@example.com')
+    expect(screen.getByLabelText('Email language')).toHaveValue('hu')
+    expect(screen.queryByRole('list', { name: /Earlier customers/ })).toBeNull()
+    const searches = fetchMock.mock.calls.map((c) => String(c[0])).filter((url) => url.includes('/staff/customers'))
+    expect(searches.at(-1)).toContain('q=pet')
+  })
+
   it('books for the signed-in barber and returns to that day', async () => {
     const user = userEvent.setup()
     const fetchMock = mount()

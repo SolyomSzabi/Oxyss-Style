@@ -223,6 +223,9 @@ export default function ManualBooking() {
             values={customer}
             errors={fieldErrors}
             onChange={(name, value) => setCustomer((c) => ({ ...c, [name]: value }))}
+            onPick={(found) =>
+              setCustomer((c) => ({ ...c, name: found.name, phone: found.phone, email: found.email ?? '', lang: found.lang }))
+            }
             durations={picked ? shorterThan(totalMinutes) : []}
           />
         </fieldset>

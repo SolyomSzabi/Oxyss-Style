@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { inputClass } from '../../../../components/staff/styles.js'
+import { useCustomerSuggestions } from './useCustomerSuggestions.js'
 
 const LANGUAGES = [
   { code: 'ro', name: 'Română' },
@@ -11,9 +13,13 @@ const LANGUAGES = [
 /**
  * The customer's details. The email is optional; the language select (for the
  * confirmation email) appears only when an email is given. `errors` maps field -> message.
+ * Typing a name lists earlier customers; picking one hands its details to `onPick`.
  */
-export default function CustomerFields({ values, errors, onChange, durations }) {
+export default function CustomerFields({ values, errors, onChange, onPick, durations }) {
   const { t } = useTranslation('staff')
+  const [listOpen, setListOpen] = useState(false)
+  const suggestions = useCustomerSuggestions(values.name)
+  const showList = listOpen && suggestions.length > 0
 
   function field(name) {
     return {
@@ -32,7 +38,54 @@ export default function CustomerFields({ values, errors, onChange, durations }) 
         <label htmlFor="manual-name" className="font-semibold">
           {t('manual.name')}
         </label>
-        <input {...field('name')} type="text" autoComplete="off" required minLength={2} maxLength={80} className={inputClass} />
+        <div className="relative">
+          <input
+            {...field('name')}
+            onChange={(event) => {
+              onChange('name', event.target.value)
+              setListOpen(true)
+            }}
+            onFocus={() => setListOpen(true)}
+            onBlur={() => setListOpen(false)}
+            onKeyDown={(event) => event.key === 'Escape' && setListOpen(false)}
+            aria-controls={showList ? 'manual-name-suggestions' : undefined}
+            aria-expanded={showList}
+            type="text"
+            autoComplete="off"
+            required
+            minLength={2}
+            maxLength={80}
+            className={inputClass}
+          />
+          {showList && (
+            <ul
+              id="manual-name-suggestions"
+              aria-label={t('manual.suggestions')}
+              className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto border border-ink bg-bone shadow-[4px_4px_0_var(--color-ink)]"
+            >
+              {suggestions.map((customer) => (
+                <li key={`${customer.name}|${customer.phone}`} className="border-b border-ink/15 last:border-b-0">
+                  <button
+                    type="button"
+                    // Keeps the focus in the name field, so the list is still there for the click.
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      onPick(customer)
+                      setListOpen(false)
+                    }}
+                    className="flex min-h-11 w-full flex-col items-start px-3 py-2 text-left hover:bg-ink/5 focus-visible:bg-ink/5"
+                  >
+                    <span className="font-semibold">{customer.name}</span>
+                    <span className="text-sm text-muted tabular-nums">
+                      {customer.phone}
+                      {customer.email && ` · ${customer.email}`}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <FieldError name="name" errors={errors} />
       </div>
       <div>

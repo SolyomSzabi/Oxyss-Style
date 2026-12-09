@@ -260,3 +260,12 @@ class AppointmentBarber(AppointmentPublic):
             created_at=doc["created_at"],
             moved_at=doc.get("moved_at"),
         )
+
+
+class CustomerSuggestion(BaseModel):
+    """A past customer, to fill in a manual booking (staff only: holds contact details)."""
+
+    name: str
+    phone: str
+    email: str | None
+    lang: Lang
