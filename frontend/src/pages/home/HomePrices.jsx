@@ -6,7 +6,7 @@ import PriceSign from '../../components/PriceSign.jsx'
 import { useApi } from '../../lib/useApi.js'
 
 // A few of each kind, so the home page shows that the salon is for women, men and children.
-const CATEGORIES = ['women', 'men', 'children']
+const CATEGORIES = ['men', 'women', 'children']
 const PER_CATEGORY = 2
 
 function sample(services) {
