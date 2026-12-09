@@ -153,3 +153,13 @@ async def test_find_staff_slot_checks_blocks_of_every_service(mongo_db: AsyncDat
     assert await av.find_staff_slot(mongo_db, "amy", services, at, 90, AV_NOW) is None
     cut = [s for s in services if s["_id"] == "cut"]
     assert await av.find_staff_slot(mongo_db, "amy", cut, at, 30, AV_NOW) is not None
+
+
+@pytest.mark.parametrize("path", ["slots", "available-dates"])
+async def test_availability_rejects_too_many_or_bad_service_ids(api: AsyncClient, path):
+    extra = ("date", next_monday().isoformat()) if path == "slots" else ("month", "2026-12")
+    too_many = [("service_id", f"s{i}x") for i in range(5)]
+    bad = [("service_id", "cut"), ("service_id", "Cut!")]
+    for params in (too_many, bad, []):
+        resp = await api.get(f"/api/barbers/amy/{path}", params=[*params, extra])
+        assert resp.status_code == 422, params
