@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import salon from '../../assets/shop-floor.jpg'
+import salon from '../../assets/shop-floor.webp'
 import FramedPhoto from '../../components/FramedPhoto.jsx'
 import Patch from '../../components/Patch.jsx'
 import RacingStripes from '../../components/RacingStripes.jsx'

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import lowFade from '../../assets/gallery1.jpg'
-import curlyTaper from '../../assets/gallery2.jpg'
-import textured from '../../assets/gallery3.jpg'
-import longBeard from '../../assets/gallery4.jpg'
+import lowFade from '../../assets/gallery1.webp'
+import curlyTaper from '../../assets/gallery2.webp'
+import textured from '../../assets/gallery3.webp'
+import longBeard from '../../assets/gallery4.webp'
 import FramedPhoto from '../../components/FramedPhoto.jsx'
 
 // Finished cuts only; the salon itself is on the gallery page.

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import lounge from '../../assets/shop-lounge.jpg'
+import lounge from '../../assets/shop-lounge.webp'
 import FramedPhoto from '../../components/FramedPhoto.jsx'
 import { SHOP } from '../../lib/shop.js'
 
