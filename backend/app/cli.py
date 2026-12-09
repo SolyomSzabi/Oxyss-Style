@@ -1,6 +1,6 @@
 """Admin CLI. Usage: python -m app.cli <group> <command> ...
 
-Groups: barbers, services, offers, breaks, blocks, appointments, accounts.
+Groups: barbers, services, offers, breaks, blocks, appointments, accounts, legacy.
 
 Login accounts exist only here: they are never created or changed over HTTP. Staff
 endpoints (/api/staff/...) cover day-to-day work; this CLI stays for setup and admin.
@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 from pydantic import ValidationError
+from pymongo import AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import get_settings
@@ -25,7 +26,7 @@ from app.models.availability import BlockCreate, BreakCreate
 from app.models.barbers import BarberAdmin, BarberCreate, BarberUpdate
 from app.models.common import from_minor
 from app.models.services import OfferSet, ServiceCategory, ServiceCreate, ServiceUpdate
-from app.services import accounts, appointments, availability, catalog, mailbox
+from app.services import accounts, appointments, availability, catalog, legacy_import, mailbox
 from app.services import barbers as barber_service
 from app.services.schedule import SHOP_TZ, day_bounds, shop_today
 
@@ -46,6 +47,11 @@ def build_parser() -> argparse.ArgumentParser:
     _add_block_commands(groups.add_parser("blocks", help="close services between two dates"))
     _add_appointment_commands(groups.add_parser("appointments", help="view and cancel bookings"))
     _add_account_commands(groups.add_parser("accounts", help="staff login accounts"))
+    legacy = groups.add_parser("legacy", help="one-off import from the old site's database")
+    legacy_import = legacy.add_subparsers(dest="command", required=True).add_parser(
+        "import", help="dry run unless --apply; reads LEGACY_MONGO_URL / LEGACY_DB_NAME"
+    )
+    legacy_import.add_argument("--apply", action="store_true", help="write to this database")
     return parser
 
 
@@ -498,6 +504,25 @@ def _state(active: bool) -> str:
     return "active" if active else "inactive"
 
 
+async def _legacy(db: AsyncDatabase, args: argparse.Namespace) -> str:
+    settings = get_settings()
+    if settings.legacy_mongo_url is None:
+        raise CliError("set LEGACY_MONGO_URL (read-only user of the old database) first")
+    source_client = AsyncMongoClient(
+        settings.legacy_mongo_url.get_secret_value(), tz_aware=True, timeoutMS=30_000
+    )
+    try:
+        source = await legacy_import.read_source(source_client[settings.legacy_db_name])
+    finally:
+        await source_client.close()
+    now = datetime.now(UTC)
+    plan = legacy_import.build_plan(source, now, shop_today(now))
+    if not args.apply:
+        return "dry run, nothing written\n" + plan.summary()
+    result = await legacy_import.apply_plan(db, plan, now, settings.customer_data_retention_days)
+    return f"{plan.summary()}\n\napplied:\n{result.summary()}"
+
+
 _HANDLERS = {
     "barbers": _barbers,
     "services": _services,
@@ -506,6 +531,7 @@ _HANDLERS = {
     "blocks": _blocks,
     "appointments": _appointments,
     "accounts": _accounts,
+    "legacy": _legacy,
 }
 
 

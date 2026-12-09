@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     google_api_key: SecretStr | None = None
     google_place_id: str | None = None
 
+    # The old site's database, read only by `python -m app.cli legacy import`. Set it just
+    # for the import (a temporary, read-only Atlas user) and unset it afterwards.
+    legacy_mongo_url: SecretStr | None = None
+    legacy_db_name: str = "oxys_barbershop"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:
