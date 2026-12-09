@@ -10,15 +10,17 @@ const CATEGORIES = ['men', 'women', 'children']
 
 /**
  * The chosen stylist's own services, with that stylist's price and duration. Several may
- * be ticked (up to MAX_SERVICES); they are booked together in one slot. `onConfirm` gets
- * the ids in the list's order.
+ * be ticked (up to MAX_SERVICES); they are booked together in one slot. `onPick` hears
+ * every tick (in tick order), `onConfirm` gets the ids in the list's order.
  */
-export default function ServiceStep({ services, selectedIds, onConfirm }) {
+export default function ServiceStep({ services, selectedIds, onPick, onConfirm }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState(selectedIds)
 
   function toggle(id) {
-    setPicked((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))
+    const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]
+    setPicked(next)
+    onPick?.(next)
   }
 
   return (

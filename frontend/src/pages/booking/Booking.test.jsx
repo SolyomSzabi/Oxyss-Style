@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { LocationProbe, stubFetch } from '../../test/staffTestUtils.jsx'
@@ -12,6 +12,15 @@ const SERVICES = [
   { id: 'color', name: name('Colouring'), description: null, category: 'women', price: 100, duration_minutes: 60 },
 ]
 
+function BrowserBack() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      browser back
+    </button>
+  )
+}
+
 function mount(path) {
   stubFetch({
     'GET /barbers/amy/services': [200, SERVICES],
@@ -21,6 +30,7 @@ function mount(path) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <LocationProbe />
+      <BrowserBack />
       <Booking />
     </MemoryRouter>,
   )
@@ -46,6 +56,20 @@ describe('Booking', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(screen.getByTestId('location')).toHaveTextContent('/booking?barber=amy&services=color')
+  })
+
+  it('comes back to the ticked services with the browser back button', async () => {
+    const user = userEvent.setup()
+    mount('/booking?barber=amy')
+    await user.click(await screen.findByRole('button', { name: /Haircut/ }))
+    await user.click(screen.getByRole('button', { name: /Colouring/ }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('heading', { name: 'Choose a day and time' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'browser back' }))
+
+    expect(await screen.findByRole('button', { name: /Haircut/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /Colouring/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('still understands old single-service links', async () => {

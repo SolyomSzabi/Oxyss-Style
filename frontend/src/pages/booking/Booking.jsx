@@ -72,6 +72,21 @@ export default function Booking() {
     setSlotPrice(null)
   }
 
+  // Ticks go into the current history entry (no new one), so the browser's Back from the
+  // time step returns to the service step with them still ticked.
+  function keepPicks(ids) {
+    const updated = new URLSearchParams(params)
+    updated.delete('service')
+    if (ids.length > 0) {
+      updated.set('services', ids.join(','))
+      updated.set('step', 'service')
+    } else {
+      updated.delete('services')
+      updated.delete('step')
+    }
+    setParams(updated, { replace: true })
+  }
+
   function edit(target) {
     if (target === 'barber') choose({ barber: null, services: null, service: null, step: null, date: null })
     if (target === 'service') choose({ step: 'service', date: null })
@@ -181,6 +196,7 @@ export default function Booking() {
                 <ServiceStep
                   services={services}
                   selectedIds={serviceIds}
+                  onPick={keepPicks}
                   onConfirm={(ids) => choose({ services: ids.join(','), service: null, step: null, date: null })}
                 />
               )}
