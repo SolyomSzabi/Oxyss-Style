@@ -24,10 +24,19 @@ export default function SiteHeader() {
   // On the booking page itself the button would only take room from the logo and menu.
   const onBooking = pathname.startsWith('/booking')
 
+  // A link to the page you are on changes nothing in the router, so the scroll-to-top in
+  // Layout never runs. Do it here instead (the logo on the home page, for one).
+  const toTopIfCurrent = (to) => () => {
+    if (to !== pathname) return
+    setOpenOn(null)
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+  }
+
   return (
     <header className="trim-b sticky top-0 z-40 bg-ink text-bone">
       <div className="site-container flex h-16 items-center gap-3 sm:gap-6">
-        <Link to="/" className="flex items-center text-bone" aria-label={t('nav.homeLabel')}>
+        <Link to="/" onClick={toTopIfCurrent('/')} className="flex items-center text-bone" aria-label={t('nav.homeLabel')}>
           <Logo className="h-11" label={null} />
         </Link>
 
@@ -35,7 +44,7 @@ export default function SiteHeader() {
           <ul className="flex gap-6 text-[0.95rem]">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
-                <NavLink to={link.to} end className={navClass}>
+                <NavLink to={link.to} end onClick={toTopIfCurrent(link.to)} className={navClass}>
                   {t(link.key)}
                 </NavLink>
               </li>
@@ -71,7 +80,7 @@ export default function SiteHeader() {
           <ul className="flex flex-col text-lg">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
-                <NavLink to={link.to} end className={({ isActive }) =>
+                <NavLink to={link.to} end onClick={toTopIfCurrent(link.to)} className={({ isActive }) =>
                   `flex min-h-12 items-center ${isActive ? 'text-bone' : 'text-bone-dim'}`
                 }>
                   {t(link.key)}
@@ -80,6 +89,13 @@ export default function SiteHeader() {
             ))}
           </ul>
           <LanguageSwitcher className="mt-2 -ml-2" />
+          {/* Quiet, but one tap away for the barbers on their phones. */}
+          <Link
+            to="/staff"
+            className="mt-3 flex min-h-11 items-center border-t border-ink-line pt-3 text-sm text-bone-dim hover:text-bone"
+          >
+            {t('footer.bottom.staffLogin')}
+          </Link>
         </nav>
       </div>
     </header>
