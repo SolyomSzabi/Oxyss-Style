@@ -1,6 +1,6 @@
 # Secrets (MONGO_URL, JWT_SECRET, CORS_ORIGINS, EMAIL_*, GOOGLE_*) are set with
 # `fly secrets set`, never here.
-app = "oxys-barbershop-api"
+app = "oxyss-api"
 primary_region = "ams"
 kill_signal = "SIGINT"
 kill_timeout = "5s"
@@ -12,7 +12,7 @@ kill_timeout = "5s"
   dockerfile = "Dockerfile"
 
 [env]
-  DB_NAME = "oxys_barbershop"
+  DB_NAME = "oxyss"
   BEHIND_FLY_PROXY = "true"
   SHOP_PHONE = "+40 74 116 1016"
 
