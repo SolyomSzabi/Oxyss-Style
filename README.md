@@ -131,7 +131,17 @@ python -m app.cli appointments purge [--dry-run]
 python -m app.cli appointments erase --phone "0741 123 456" [--email ...] [--dry-run]
 ```
 
-Run `appointments purge` regularly (for example a daily scheduled job). The retention
+Run `appointments purge` regularly. In production a scheduled Fly machine
+(`purge-daily` in `oxyss-api`) runs it once a day. It is not part of the app's
+process group, so `fly deploy` leaves it on the old image; after a deploy that
+changes the purge, point it at the new one:
+
+```bash
+fly machine list -a oxyss-api          # the image tag and the purge machine's id
+fly machine update <purge-id> -a oxyss-api --image registry.fly.io/oxyss-api:<tag> --yes
+```
+
+The retention
 period (`CUSTOMER_DATA_RETENTION_DAYS`, default 365, minimum 30) must match the shop's
 privacy policy. Optional `SHOP_PHONE` is printed in confirmation emails. Public booking
 is rate limited per IP to 10/minute and 50/hour (in memory, per instance).
