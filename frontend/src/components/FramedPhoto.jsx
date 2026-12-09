@@ -2,7 +2,7 @@
  * A photo in a cream frame with a thin ink outline and a hard offset shadow.
  * `caption` adds a figcaption inside the frame. `aspect` is a Tailwind aspect class;
  * `imgClassName` tunes the crop (e.g. `object-top`). Children render over the photo
- * (e.g. a RacePlate) outside the clipped frame. `onInk` swaps the ink shadow for a
+ * (e.g. a sticker-like Patch) outside the clipped frame. `onInk` swaps the ink shadow for a
  * mustard one, which stays visible on dark bands.
  */
 export default function FramedPhoto({

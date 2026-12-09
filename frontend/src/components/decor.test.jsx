@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 
 import FramedPhoto from './FramedPhoto.jsx'
 import Patch from './Patch.jsx'
-import RacePlate from './RacePlate.jsx'
 import RacingStripes from './RacingStripes.jsx'
 
 describe('Patch', () => {
@@ -26,15 +25,9 @@ describe('Patch', () => {
 })
 
 describe('decorations', () => {
-  it('hides the race plate and the stripes from assistive technology', () => {
-    const { container } = render(
-      <>
-        <RacePlate />
-        <RacingStripes />
-      </>,
-    )
-    expect(screen.queryByText('71')).toBeInTheDocument()
-    for (const el of container.children) expect(el).toHaveAttribute('aria-hidden', 'true')
+  it('hides the racing stripes from assistive technology', () => {
+    const { container } = render(<RacingStripes />)
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('switches the racing stripes to colours that show on ink', () => {

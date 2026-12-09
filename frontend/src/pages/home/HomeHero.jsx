@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import salon from '../../assets/shop-floor.jpg'
 import FramedPhoto from '../../components/FramedPhoto.jsx'
 import Patch from '../../components/Patch.jsx'
-import RacePlate from '../../components/RacePlate.jsx'
 import RacingStripes from '../../components/RacingStripes.jsx'
 import { useOpenStatus } from '../../lib/useOpenStatus.js'
 import { SHOP } from '../../lib/shop.js'
@@ -84,7 +83,6 @@ export default function HomeHero() {
 
       <div className="relative order-4 mt-7 mr-2 min-w-0 md:mt-0 md:mr-0 md:mb-0">
         <FramedPhoto src={salon} alt={t('home.hero.photoAlt')} loading="eager" aspect="aspect-[16/10] md:aspect-[4/5]" />
-        <RacePlate className="absolute bottom-9 left-[-2.2rem] max-md:hidden!" />
         {/* Stuck on the photo's corner like a sticker, on phones only. */}
         {statusPatch('absolute! -right-1 -bottom-6 size-24! rotate-6 p-3! text-[0.68rem]! md:hidden!')}
       </div>
