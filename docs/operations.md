@@ -12,7 +12,8 @@ Secrets are set with `fly secrets set`; the API refuses to start when a required
 ## When something breaks
 
 - `.github/workflows/uptime.yml` checks the API, its database and the site every hour. GitHub
-  emails the repository owner when it fails.
+  emails the repository owner when it fails. GitHub turns scheduled runs off after 60 days
+  without a commit; switch them on again on the Actions page.
 - Failed requests are one JSON line each in `fly logs -a oxyss-api`. The `request_id` is the one
   the visitor got in the `X-Request-ID` header. Addresses, query strings and bodies are not
   logged, because they can hold personal data.
