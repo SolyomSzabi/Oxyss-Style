@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import i18n from '../i18n.js'
@@ -27,7 +28,13 @@ const RESPONSES = {
 function List() {
   const { data, error } = usePriceList()
   if (error) return <p>failed</p>
-  return data && <PriceBoard {...data} labelledBy="x" />
+  return (
+    data && (
+      <MemoryRouter>
+        <PriceBoard {...data} labelledBy="x" />
+      </MemoryRouter>
+    )
+  )
 }
 
 function stubApi(responses) {
@@ -51,6 +58,10 @@ test('every barber has a column with their own price', async () => {
   expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Service', 'Oxy', 'Péter'])
   expect(cut[0]).toHaveTextContent('70')
   expect(cut[1]).toHaveTextContent('55')
+  expect(within(cut[1]).getByRole('link', { name: /cut.*Péter/ })).toHaveAttribute(
+    'href',
+    '/booking?barber=peter&services=cut',
+  )
 
   const brows = within(screen.getByRole('row', { name: /^brows/ })).getAllByRole('cell')
   expect(brows[1]).toHaveTextContent('does not do this')

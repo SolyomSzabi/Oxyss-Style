@@ -21,7 +21,7 @@ export default function SiteFooter() {
 
   return (
     <footer className="border-t border-paper-line bg-paper-2 text-ink">
-      <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="site-container grid gap-8 py-10 sm:grid-cols-2 sm:gap-10 sm:py-14 lg:grid-cols-4">
         <div>
           <Logo className="h-16" />
           <p className="mt-2 text-muted">{t('footer.brand.tagline')}</p>
@@ -66,7 +66,8 @@ export default function SiteFooter() {
           </ul>
         </div>
 
-        <nav aria-label={t('footer.quickLinks.title')}>
+        {/* Left out on a phone: the same links are in the menu that stays at the top. */}
+        <nav aria-label={t('footer.quickLinks.title')} className="hidden sm:block">
           <h2 className="text-base">{t('footer.quickLinks.title')}</h2>
           <ul className="mt-2 text-sm md:mt-3 md:space-y-2">
             {NAV_LINKS.map((link) => (

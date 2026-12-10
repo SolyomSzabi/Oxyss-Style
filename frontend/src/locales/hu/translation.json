@@ -137,7 +137,7 @@
     "durationMinutes": "{{minutes}} perc",
     "page": {
       "title": "Szolgáltatások és árak",
-      "intro": "Minden szolgáltatásnál látod, melyik fodrász mennyiért vállalja. A kötőjel azt jelenti, hogy azt a szolgáltatást az adott fodrász nem vállalja.",
+      "intro": "Minden szolgáltatásnál látod, melyik fodrász mennyiért vállalja. Válassz egy árat, és rögtön azt foglalod. A kötőjel azt jelenti, hogy azt a szolgáltatást az adott fodrász nem vállalja.",
       "error": "A szolgáltatásokat nem sikerült betölteni. Frissítsd az oldalt, vagy hívj minket:",
       "categories": {
         "men": "Férfiaknak",
@@ -147,7 +147,8 @@
       "noteTitle": "Fizetés",
       "note": "Fizetni a szalonban kell. Foglalás előtt még egyszer látod a választott fodrász árát és az időtartamot.",
       "service": "Szolgáltatás",
-      "notOffered": "ezt nem vállalja"
+      "notOffered": "ezt nem vállalja",
+      "book": "Foglalás: {{service}}, {{barber}}, {{price}}"
     }
   },
   "about": {
@@ -197,7 +198,9 @@
     "page": {
       "title": "Galéria",
       "intro": "Nálunk készült frizurák és néhány sarok a szalonból.",
-      "enlarge": "Nagyítás: {{what}}"
+      "enlarge": "Nagyítás: {{what}}",
+      "cuts": "Frizurák",
+      "salon": "A szalon"
     },
     "photos": {
       "lowFade": "Rövid fade, igazított szakállal",
@@ -210,7 +213,7 @@
       "shopChairs": "Párnázott borbélyszékek a LED-sorok alatt",
       "shopFloor": "A székek és a tükrök a neon alatt",
       "shopLounge": "A váró zöld és piros neonnal, a bicikli és a bársonyfotelek",
-      "shopMotorcycle": "A café racer a 71-es rajtszámmal"
+      "shopMotorcycle": "A szalon café racere"
     }
   },
   "contact": {
@@ -229,7 +232,7 @@
       },
       "call": {
         "title": "Hívj Minket",
-        "phone": "+40 74 116 1016",
+        "phone": "+40 741 161 016",
         "action": "Hívás Most"
       },
       "email": {
@@ -438,7 +441,7 @@
     "contactInfo": {
       "title": "Elérhetőség",
       "address": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
-      "phone": "+40 74 116 1016",
+      "phone": "+40 741 161 016",
       "email": "oxyssstyle@gmail.com",
       "hours": {
         "weekdays": "Hé-Pé: 9:00 - 19:00",
@@ -502,7 +505,25 @@
   },
   "meta": {
     "title": "Oxyss – férfi és női fodrászat Krasznán",
-    "description": "Oxyss, férfi és női fodrászat Krasznán, férfiaknak, nőknek és gyerekeknek. Online időpontfoglalás."
+    "description": "Oxyss, férfi és női fodrászat Krasznán, férfiaknak, nőknek és gyerekeknek. Online időpontfoglalás.",
+    "pages": {
+      "services": {
+        "title": "Szolgáltatások és árak – Oxyss fodrászat, Kraszna",
+        "description": "Árak az Oxyssban, Krasznán: férfi, női és gyerekhajvágás, szakálligazítás és csomagok, fodrászonként."
+      },
+      "gallery": {
+        "title": "Galéria – Oxyss fodrászat, Kraszna",
+        "description": "Nálunk készült frizurák és képek a krasznai Oxyss szalonból."
+      },
+      "contact": {
+        "title": "Kapcsolat és nyitvatartás – Oxyss fodrászat, Kraszna",
+        "description": "Az Oxyss szalon címe, telefonszáma és nyitvatartása: Str. Ratinului 959, Kraszna, Szilágy megye."
+      },
+      "booking": {
+        "title": "Időpontfoglalás – Oxyss fodrászat, Kraszna",
+        "description": "Válassz fodrászt, szolgáltatást és időpontot, és foglalj online a krasznai Oxyssba."
+      }
+    }
   },
   "barberBios": {
     "oxy": "Mesterborbély és alapító, kivételes szakértelemmel a klasszikus és modern hajvágások terén.",

@@ -137,7 +137,7 @@
     "durationMinutes": "{{minutes}} minutes",
     "page": {
       "title": "Services and prices",
-      "intro": "For every service you see what each stylist charges. A dash means that stylist does not do that service.",
+      "intro": "For every service you see what each stylist charges. Pick a price to book it right away. A dash means that stylist does not do that service.",
       "error": "Services could not be loaded. Reload the page or call us:",
       "categories": {
         "men": "Men",
@@ -147,7 +147,8 @@
       "noteTitle": "Payment",
       "note": "You pay at the shop. Before you confirm a booking you see your stylist’s price and the duration once more.",
       "service": "Service",
-      "notOffered": "does not do this"
+      "notOffered": "does not do this",
+      "book": "Book: {{service}}, {{barber}}, {{price}}"
     }
   },
   "about": {
@@ -197,7 +198,9 @@
     "page": {
       "title": "Gallery",
       "intro": "Cuts done here, and a few corners of the shop.",
-      "enlarge": "Enlarge: {{what}}"
+      "enlarge": "Enlarge: {{what}}",
+      "cuts": "Haircuts",
+      "salon": "The salon"
     },
     "photos": {
       "lowFade": "Low fade with a trimmed beard",
@@ -210,7 +213,7 @@
       "shopChairs": "Tufted barber chairs under the LED bars",
       "shopFloor": "The chairs and mirrors under the neon",
       "shopLounge": "The lounge with green and red neon, the bike and velvet armchairs",
-      "shopMotorcycle": "The café racer with race number 71"
+      "shopMotorcycle": "The café racer in the salon"
     }
   },
   "contact": {
@@ -229,7 +232,7 @@
       },
       "call": {
         "title": "Call Us",
-        "phone": "+40 74 116 1016",
+        "phone": "+40 741 161 016",
         "action": "Call Now"
       },
       "email": {
@@ -438,7 +441,7 @@
     "contactInfo": {
       "title": "Contact",
       "address": "Str. Ratinului, nr.959, Crasna, Sălaj, Romania",
-      "phone": "+40 74 116 1016",
+      "phone": "+40 741 161 016",
       "email": "oxyssstyle@gmail.com",
       "hours": {
         "weekdays": "Mon-Fri: 9AM - 7PM",
@@ -502,7 +505,25 @@
   },
   "meta": {
     "title": "Oxyss – hair salon in Crasna",
-    "description": "Oxyss, a hair salon in Crasna for men, women and children. Book online."
+    "description": "Oxyss, a hair salon in Crasna for men, women and children. Book online.",
+    "pages": {
+      "services": {
+        "title": "Services and prices – Oxyss hair salon, Crasna",
+        "description": "Prices at Oxyss in Crasna: haircuts for men, women and children, beard trims and packages, for each stylist."
+      },
+      "gallery": {
+        "title": "Gallery – Oxyss hair salon, Crasna",
+        "description": "Haircuts done at Oxyss and photos of the salon in Crasna."
+      },
+      "contact": {
+        "title": "Contact and opening hours – Oxyss hair salon, Crasna",
+        "description": "Address, phone number and opening hours of Oxyss: Str. Ratinului 959, Crasna, Sălaj."
+      },
+      "booking": {
+        "title": "Book online – Oxyss hair salon, Crasna",
+        "description": "Choose a stylist, a service and a time, and book online at Oxyss in Crasna."
+      }
+    }
   },
   "barberBios": {
     "oxy": "Master barber and founder with exceptional skills in classic and modern cuts.",

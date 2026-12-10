@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { formatPrice, localized } from '../lib/format.js'
 
 /**
  * One category as a price list with a column per barber, from usePriceList. Barbers who do
  * nothing in the category get no column; a dash marks a single service they don't do.
+ * A price opens the booking with that barber and service already chosen.
  * `labelledBy` is the id of the category heading.
  */
 export default function PriceBoard({ services, barbers, labelledBy, withDescriptions = false }) {
@@ -48,7 +50,18 @@ export default function PriceBoard({ services, barbers, labelledBy, withDescript
                 return (
                   <td key={barber.id} className="py-3 pl-3 text-right whitespace-nowrap tabular-nums">
                     {offer ? (
-                      <span className="text-lg font-semibold">{formatPrice(offer.price, lang)}</span>
+                      // The padding makes a finger-sized target without making the row taller.
+                      <Link
+                        to={`/booking?barber=${encodeURIComponent(barber.id)}&services=${encodeURIComponent(service.id)}`}
+                        aria-label={t('services.page.book', {
+                          service: localized(service.name, lang),
+                          barber: barber.name,
+                          price: formatPrice(offer.price, lang),
+                        })}
+                        className="-my-2 -ml-2 inline-block py-2 pl-2 text-lg font-semibold underline decoration-oak decoration-2 underline-offset-[0.3em] transition-colors hover:text-oak"
+                      >
+                        {formatPrice(offer.price, lang)}
+                      </Link>
                     ) : (
                       <>
                         <span aria-hidden="true" className="text-muted">
