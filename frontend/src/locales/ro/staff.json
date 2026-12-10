@@ -7,13 +7,11 @@
     "checkingSession": "Se verifică sesiunea…",
     "delete": "Șterge",
     "saved": "Salvat.",
-    "deleted": "Șters.",
     "saving": "Se salvează…"
   },
   "layout": {
     "skip": "Sari la conținut",
-    "nav": "Navigare personal",
-    "backToSite": "Pagina publică"
+    "nav": "Navigare personal"
   },
   "account": {
     "signOut": "Deconectare (toate dispozitivele)"
@@ -111,7 +109,6 @@
   },
   "appointments": {
     "title": "Programări",
-    "updating": "Se actualizează…",
     "day": {
       "prev": "Ziua precedentă",
       "next": "Ziua următoare",
@@ -306,7 +303,6 @@
       "dateOrder": "Ziua de sfârșit nu poate fi înaintea zilei de început.",
       "whoShop": "Tot salonul",
       "whoEveryone": "Toți stiliștii",
-      "allServices": "toate serviciile",
       "range": "{{from}} – {{to}}"
     }
   },

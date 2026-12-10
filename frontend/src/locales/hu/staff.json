@@ -7,13 +7,11 @@
     "checkingSession": "Munkamenet ellenőrzése…",
     "delete": "Törlés",
     "saved": "Elmentve.",
-    "deleted": "Törölve.",
     "saving": "Mentés…"
   },
   "layout": {
     "skip": "Ugrás a tartalomra",
-    "nav": "Személyzeti menü",
-    "backToSite": "Nyilvános oldal"
+    "nav": "Személyzeti menü"
   },
   "account": {
     "signOut": "Kijelentkezés (minden eszközről)"
@@ -111,7 +109,6 @@
   },
   "appointments": {
     "title": "Foglalások",
-    "updating": "Frissítés…",
     "day": {
       "prev": "Előző nap",
       "next": "Következő nap",
@@ -306,7 +303,6 @@
       "dateOrder": "A befejező nap nem lehet a kezdő nap előtt.",
       "whoShop": "Az egész szalon",
       "whoEveryone": "Minden fodrász",
-      "allServices": "minden szolgáltatás",
       "range": "{{from}} – {{to}}"
     }
   },

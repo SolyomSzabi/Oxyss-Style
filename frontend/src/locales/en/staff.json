@@ -7,13 +7,11 @@
     "checkingSession": "Checking your session…",
     "delete": "Delete",
     "saved": "Saved.",
-    "deleted": "Deleted.",
     "saving": "Saving…"
   },
   "layout": {
     "skip": "Skip to content",
-    "nav": "Staff navigation",
-    "backToSite": "Public site"
+    "nav": "Staff navigation"
   },
   "account": {
     "signOut": "Sign out (all devices)"
@@ -111,7 +109,6 @@
   },
   "appointments": {
     "title": "Appointments",
-    "updating": "Updating…",
     "day": {
       "prev": "Previous day",
       "next": "Next day",
@@ -306,7 +303,6 @@
       "dateOrder": "The last day cannot be before the first day.",
       "whoShop": "The whole shop",
       "whoEveryone": "All stylists",
-      "allServices": "all services",
       "range": "{{from}} – {{to}}"
     }
   },

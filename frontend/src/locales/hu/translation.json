@@ -3,7 +3,6 @@
     "home": "Főoldal",
     "services": "Szolgáltatások",
     "gallery": "Galéria",
-    "about": "Rólunk",
     "contact": "Kapcsolat",
     "bookAppointment": "Időpontfoglalás",
     "main": "Főmenü",
@@ -18,63 +17,8 @@
       "title": "Férfi és női fodrászat Krasznán",
       "subtitle": "Férfiaknak, nőknek és gyerekeknek. Válaszd ki a fodrászt, a szolgáltatást és az időpontot, a foglalást azonnal visszaigazoljuk.",
       "bookNow": "Időpontot foglalok",
-      "viewServices": "Szolgáltatások Megtekintése",
-      "location": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
-      "hours": "Nyitva 9:00 - 19:00",
-      "rating": "5/5 Értékelés",
       "seePrices": "Árak",
-      "address": "Str. Ratinului 959, Kraszna",
-      "place": {
-        "kind": "Fodrászat",
-        "name": "Kraszna",
-        "region": "Szilágy m."
-      },
       "photoAlt": "A szalon: a fehér motor a kőfal előtt, mellette a pult az Oxyss felirattal"
-    },
-    "services": {
-      "title": "Szolgáltatásaink",
-      "subtitle": "A klasszikus vágásoktól a modern stílusokig, átfogó ápolási szolgáltatásokat kínálunk az Ön igényeire szabva.",
-      "viewAll": "Összes Szolgáltatás Megtekintése",
-      "preview": {
-        "mensHaircut": {
-          "name": "Férfi Hajvágás",
-          "description": "Hajmosás • Vágás • Styling"
-        },
-        "mensBronze": {
-          "name": "Férfi BRONZE",
-          "description": "Hajvágás • Szakáll Igazítás"
-        },
-        "mensGold": {
-          "name": "Férfi OXY'SS GOLD",
-          "description": "Hajmosás fejmasszázzsal • Hajvágás • Szakáll • Styling • Szemöldök • Fül • Orr"
-        }
-      }
-    },
-    "whyChoose": {
-      "title": "Miért Válassz Minket?",
-      "subtitle": "Tapasztald meg a különbséget, amit a minőség, szakértelem és a részletekre való odafigyelés jelent.",
-      "experience": {
-        "title": "Szakértő Fodrászok",
-        "desc": "Képzett csapatunk több év tapasztalatot hoz"
-      },
-      "quality": {
-        "title": "Prémium Termékek",
-        "desc": "Csak a legjobb ápolási termékeket használjuk"
-      },
-      "atmosphere": {
-        "title": "Modern Légkör",
-        "desc": "Relaxálj kortárs, barátságos terünkben"
-      }
-    },
-    "gallery": {
-      "title": "A Munkánk Magáért Beszél",
-      "subtitle": "Lásd az átalakulást és a mesterséget, ami megkülönböztet minket.",
-      "viewFull": "Teljes Galéria Megtekintése"
-    },
-    "cta": {
-      "title": "Készen Állsz Egy Friss Megjelenésre?",
-      "subtitle": "Foglalj időpontot ma és tapasztald meg az Oxy'ss különbséget. Lépj be hétköznapiként, lépj ki rendkívüliként.",
-      "button": "Foglalj Időpontot Most"
     },
     "barbers": {
       "title": "Fodrászaink",
@@ -98,43 +42,7 @@
     }
   },
   "services": {
-    "title": "Szolgáltatásaink",
-    "subtitle": "Fedezd fel átfogó prémium ápolási szolgáltatásainkat, amelyek mindegyike precizitással és gondossággal készült, hogy tökéletes megjelenést biztosítsunk.",
-    "bookAppointment": "Időpontfoglalás",
-    "bookThisService": "Foglald Le Ezt a Szolgáltatást",
-    "priceFrom": "{{price}} {{currency}}-tól",
-    "tryAgain": "Próbáld Újra",
     "error": "Nem sikerült betölteni a szolgáltatásokat",
-    "categories": {
-      "men": "Férfi Szolgáltatások",
-      "women": "Női Szolgáltatások",
-      "children": "Gyermek Szolgáltatások"
-    },
-    "whatMakesSpecial": {
-      "title": "Mi Teszi Különlegessé Szolgáltatásainkat?",
-      "precision": {
-        "title": "Precíz Vágások",
-        "description": "Minden vágást aprólékos figyelemmel és több éves tapasztalattal hajtunk végre."
-      },
-      "products": {
-        "title": "Prémium Termékek",
-        "description": "Csak a legjobb ápolási termékeket és professzionális minőségű eszközöket használunk."
-      },
-      "consultation": {
-        "title": "Személyes Konzultáció",
-        "description": "Minden szolgáltatás egy konzultációval kezdődik, hogy megértsük stílusodat és preferenciáidat."
-      }
-    },
-    "pricing": {
-      "title": "Személyre Szabott Árazás",
-      "subtitle": "Tapasztalt fodrászaink különböző árszinteken kínálnak szolgáltatásokat szakértelmük és specializációjuk alapján. Válaszd ki kedvenc fodrászodat a foglalás során a pontos árak megtekintéséhez.",
-      "noteTitle": "*Árazási Megjegyzés",
-      "noteDescription": "A feltüntetett árak kezdő árak. Minden fodrásznak saját árképzése van tapasztalata és specializációja alapján. A végső árat akkor erősítjük meg, amikor a foglalási folyamat során kiválasztod a kívánt fodrászt.",
-      "bookButton": "Foglalj Ma a Szolgáltatásodra"
-    },
-    "duration": "Időtartam",
-    "startingFrom": "Már",
-    "bookNow": "Foglalj Most",
     "durationMinutes": "{{minutes}} perc",
     "page": {
       "title": "Szolgáltatások és árak",
@@ -152,50 +60,7 @@
       "book": "Foglalás: {{service}}, {{barber}}, {{price}}"
     }
   },
-  "about": {
-    "title": "Az Oxy's Fodrászatról",
-    "subtitle": "A prémium ápolás célpontja",
-    "story": {
-      "title": "Történetünk",
-      "text": "A klasszikus fodrászat és a modern stílus iránti szenvedéllyel alapítva, az Oxy's Fodrászat a közösség sarokköve lett. Ötvözzük a hagyományos technikákat a kortárs trendekkel, hogy kivételes ápolási élményeket nyújtsunk."
-    },
-    "team": {
-      "title": "Ismerje Meg Csapatunkat",
-      "subtitle": "Szakértő fodrászok, akik a stílusodnak szentelik magukat"
-    },
-    "values": {
-      "title": "Értékeink",
-      "quality": {
-        "title": "Minőség Mindenekelőtt",
-        "desc": "Soha nem alkudunk meg szolgáltatásaink minőségében"
-      },
-      "customer": {
-        "title": "Ügyfélközpontúság",
-        "desc": "Az Ön elégedettsége a legfőbb prioritásunk"
-      },
-      "innovation": {
-        "title": "Innováció",
-        "desc": "Naprakészek maradunk a legújabb trendekkel és technikákkal"
-      }
-    }
-  },
   "gallery": {
-    "title": "Galériánk",
-    "subtitle": "Fedezd fel portfóliónkat, amely bemutatja az Oxy'ss Hair Studio művészetét és mesterségbeli tudását. Minden vágás a precizitás és stílus történetét meséli el.",
-    "filters": {
-      "all": "Minden Munka",
-      "haircuts": "Hajvágások",
-      "beard": "Szakáll Munkák",
-      "styling": "Styling",
-      "shop": "Szalonunk"
-    },
-    "noResults": "Nincs kép ebben a kategóriában.",
-    "cta": {
-      "title": "Készen Állsz a Legjobb Megjelenésedre?",
-      "subtitle": "Csatlakozz elégedett ügyfeleinkhez és tapasztald meg az Oxy'ss különbséget. Foglalj időpontot és hagyd, hogy megalkossuk következő jellegzetes megjelenésedet.",
-      "bookButton": "Időpont Foglalása",
-      "servicesButton": "Szolgáltatások Megtekintése"
-    },
     "page": {
       "title": "Galéria",
       "intro": "Nálunk készült frizurák és néhány sarok a szalonból.",
@@ -218,41 +83,6 @@
     }
   },
   "contact": {
-    "title": "Lépj Kapcsolatba Velünk",
-    "subtitle": "Vedd fel velünk a kapcsolatot időpontfoglaláshoz, kérdésekhez, vagy csak hogy köszönj. Azért vagyunk itt, hogy segítsünk a legjobban kinézned és érezned magad.",
-    "getInTouch": {
-      "title": "Lépj Kapcsolatba",
-      "subtitle": "Szeretnénk hallani rólad. Akár időpontot szeretnél foglalni, kérdéseid vannak szolgáltatásainkkal kapcsolatban, vagy visszajelzést szeretnél adni, ne habozz kapcsolatba lépni velünk."
-    },
-    "info": {
-      "visit": {
-        "title": "Látogass Meg Minket",
-        "address1": "Str. Ratinului, nr.959",
-        "address2": "Crasna, Sălaj, Románia",
-        "action": "Útvonal Megtekintése"
-      },
-      "call": {
-        "title": "Hívj Minket",
-        "phone": "+40 741 161 016",
-        "action": "Hívás Most"
-      },
-      "email": {
-        "title": "Írj Nekünk",
-        "address": "oxyssstyle@gmail.com",
-        "action": "Email Küldése"
-      }
-    },
-    "hours": {
-      "title": "Nyitvatartási Idő",
-      "weekdays": "Hétfő - Péntek",
-      "weekdaysHours": "9:00 - 19:00",
-      "saturday": "Szombat",
-      "saturdayHours": "9:00 - 13:00",
-      "note": "6 napon át nyitva vagyunk az Ön kényelme érdekében"
-    },
-    "map": {
-      "title": "Találj Meg Minket"
-    },
     "page": {
       "title": "Kapcsolat",
       "intro": "Krasznán, a Ratinului utcában találsz minket. Időpontot a leggyorsabban online foglalhatsz.",
@@ -266,9 +96,6 @@
     }
   },
   "booking": {
-    "title": "Időpont Foglalás",
-    "subtitle": "Foglald le látogatásodat az Oxy'ss Style-ba néhány egyszerű lépésben.",
-    "loading": "Foglalási rendszer betöltése...",
     "steps": {
       "step1": {
         "title": "Válassz Szolgáltatást és Fodrászt",
@@ -326,17 +153,6 @@
       "service": "Szolgáltatás",
       "time": "Nap és időpont",
       "details": "Adataid"
-    },
-    "navigation": {
-      "previous": "Előző",
-      "nextStep": "Következő Lépés",
-      "bookAppointment": "Időpont Foglalása",
-      "booking": "Foglalás..."
-    },
-    "afterHours": {
-      "badge": "PROGRAM UTÁNI",
-      "noteSelected": "{{window}} – felárral foglalható",
-      "slotsHeader": "{{window}} – felárral foglalható"
     },
     "page": {
       "title": "Időpontfoglalás",
@@ -412,38 +228,19 @@
   },
   "common": {
     "loading": "Betöltés...",
-    "error": "Hiba",
-    "cancel": "Mégse",
-    "confirm": "Megerősítés",
     "close": "Bezárás",
-    "save": "Mentés",
-    "edit": "Szerkesztés",
-    "delete": "Törlés",
-    "back": "Vissza",
-    "next": "Következő",
-    "previous": "Előző",
-    "min": "perc",
-    "currency": "RON"
+    "delete": "Törlés"
   },
   "footer": {
     "brand": {
-      "name": "Oxy'ss",
-      "tagline": "Fodrászat Krasznán, Szilágy megyében",
-      "description": "Tapasztald meg a legjobb hajvágási szolgáltatásokat az Oxy'ss-nél. Képzett fodrászaink ötvözik a hagyományos technikákat a modern stílussal, hogy tökéletes vágást kapj."
+      "tagline": "Fodrászat Krasznán, Szilágy megyében"
     },
     "quickLinks": {
-      "title": "Oldalak",
-      "home": "Főoldal",
-      "services": "Szolgáltatások",
-      "gallery": "Galéria",
-      "about": "Rólunk",
-      "contact": "Kapcsolat"
+      "title": "Oldalak"
     },
     "contactInfo": {
       "title": "Elérhetőség",
       "address": "Str. Ratinului, nr.959, Crasna, Sălaj, Románia",
-      "phone": "+40 741 161 016",
-      "email": "oxyssstyle@gmail.com",
       "hours": {
         "weekdays": "Hé-Pé: 9:00 - 19:00",
         "saturday": "Szo: 9:00 - 13:00"
@@ -454,8 +251,7 @@
       "staffLogin": "Személyzeti Bejelentkezés"
     },
     "developer": {
-      "madeBy": "Weboldalt készítette",
-      "websiteDesign": "Egyedi Weboldal Tervezés és Fejlesztés"
+      "madeBy": "Weboldalt készítette"
     },
     "hoursTitle": "Nyitvatartás",
     "closedSunday": "Vasárnap: zárva",
@@ -468,10 +264,7 @@
   },
   "reviews": {
     "title": "Vendégeink véleménye",
-    "subtitle": "Amit ügyfeleink mondanak rólunk",
-    "ratings": "értékelés",
     "viewAll": "Az összes értékelés megtekintése a Google-on",
-    "noText": "Pozitív értékelés",
     "count_one": "{{count}} értékelés",
     "count_other": "{{count}} értékelés",
     "stars_one": "5-ből {{count}} csillag",
