@@ -12,7 +12,9 @@ export default function HomeHero() {
 
   return (
     <section className="hero">
-      <Logo label={null} className="hero-logo" />
+      <div className="hero-rest">
+        <Logo label={null} className="hero-logo" />
+      </div>
       <div className="hero-photo">
         <div className="hero-drift absolute inset-0">
           <img src={salon} alt={t('home.hero.photoAlt')} className="salon-tone" />
