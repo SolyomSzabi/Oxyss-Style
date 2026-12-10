@@ -48,3 +48,8 @@ HANDOFF.md
 
 # Playwright MCP snapshots
 .playwright-mcp/
+
+# Browser tests
+dist-e2e/
+playwright-report/
+test-results/

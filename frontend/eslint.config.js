@@ -6,7 +6,7 @@ import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  { ignores: ['dist', 'dist-ssr', 'src/api/schema.d.ts', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'dist-ssr', 'dist-e2e', 'src/api/schema.d.ts', 'playwright-report', 'test-results'] },
   js.configs.recommended,
   reactHooks.configs.flat.recommended,
   reactRefresh.configs.vite,
