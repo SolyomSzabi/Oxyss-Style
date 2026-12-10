@@ -1,165 +1,123 @@
-# Oxyss Barbershop
+# Oxyss
 
-Website and booking system for the Oxyss barbershop. Customers browse services,
-pick a barber and book a time slot; barbers log in to manage their schedule,
-breaks and appointments. The site is available in Romanian, Hungarian and English.
+Website and booking system for a hair salon in Crasna, Romania.
 
-## Stack
+**[Live site](https://oxyss-style.vercel.app/en)** · **[Try the staff panel](https://oxyss-style.vercel.app/demo)** (made-up data, no sign-in, nothing is sent to the server)
 
-| Part     | Tech                                                         | Hosting              |
-| -------- | ------------------------------------------------------------ | -------------------- |
-| Frontend | React 19, Vite, Tailwind CSS 4, React Router, i18next        | Vercel               |
-| Backend  | FastAPI, PyMongo (async), Pydantic v2, PyJWT, bcrypt         | Fly.io (`ams`)       |
-| Database | MongoDB                                                      | MongoDB Atlas (EU)   |
+Customers pick a stylist, one or more services and a free time, in Romanian, Hungarian or
+English, without a phone call. The stylists run their day from a calendar where a booking is
+moved by dragging it, on a computer or a phone. It is a new version, written from scratch, of
+the salon's earlier site.
 
-## Layout
+![The home page: the logo cut in half along its scissors, with the salon behind it](docs/images/home.jpg)
 
-```
-backend/
-  app/
-    main.py        app factory, middleware, router registration
-    config.py      settings from environment variables (fails fast if missing)
-    db.py          MongoDB client, indexes
-    routers/       HTTP endpoints, one module per resource
-    models/        Pydantic request/response models
-    services/      business logic (availability, booking rules, email)
-  tests/
-frontend/
-  src/
-    pages/         one folder per route
-    components/    shared UI
-    lib/           API client, helpers
-    locales/       translations (ro, hu, en)
+| The staff calendar | Booking on a phone |
+| --- | --- |
+| ![Dragging a booking to another stylist: a taken time is refused, a free one is accepted](docs/images/move.gif) | <img src="docs/images/booking-phone.png" width="240" alt="Choosing a day and a time"> |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  customer([Customer]) --> site
+  staff([Stylist]) --> site
+  site["React site<br/>Vercel"] -->|JSON over HTTPS| api["FastAPI<br/>Fly.io, Amsterdam"]
+  api --> db[("MongoDB<br/>Atlas, EU")]
+  api -.->|confirmation emails,<br/>once switched on| mail[Gmail SMTP]
+  build["Build on Vercel"] -->|reads services and prices| api
+  build -->|finished HTML in 3 languages| site
+  purge["Daily job"] -->|erases old contact details| db
 ```
 
-## Running locally
+| Part | Built with |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS 4, React Router, i18next. TypeScript for the API calls, the booking page and the demo; the rest is still JavaScript. |
+| Backend | Python 3.13, FastAPI, Pydantic 2, the async PyMongo driver |
+| Tests | pytest against a real MongoDB, Vitest, Playwright for the whole application together |
 
-Requirements: Python 3.12+, Node 22 (see `.nvmrc`), a MongoDB instance.
+## The hard parts
 
-### Backend
+**Two people must not get the same time.** A unique index on stylist and start time stops two
+bookings at 10:00, but not one at 10:00 and one at 10:15 that overlap. So the check and the
+insert run under a [short lock per stylist and day](backend/app/services/locks.py), kept in
+MongoDB because the API may run on several machines. The
+[race test](backend/tests/test_appointments.py) starts five overlapping bookings at once and
+expects one winner. A second test runs the same race with the lock taken out and has to fail;
+if it ever passes, the race test has stopped proving anything.
+
+**Dragging bookings, with a finger too.** On a touch screen the same movement can mean scrolling
+or moving a booking. Holding still for a moment picks the booking up, and from then on the page
+stops scrolling under it
+([useTimelineDrag](frontend/src/pages/staff/appointments/timeline/useTimelineDrag.js)). While it
+moves, the [rules](frontend/src/lib/moveRules.js) show where it may land, and why not elsewhere.
+The server checks everything again. The request also says where the booking was last seen, so two
+people moving the same one get a conflict instead of overwriting each other.
+
+**Personal data has to go away.** Contact details are never part of a public answer. A daily job
+erases them from old appointments, and a customer can ask for it at any time: their
+[appointments are anonymized](backend/app/services/customer_data.py), upcoming ones are cancelled,
+and the emails about them can be removed from the salon's mailbox as well. Prices and times stay,
+so the statistics survive.
+
+**Readable without JavaScript.** Search engines and AI assistants often do not run scripts. The
+build asks the live API for the services and writes
+[every public page as finished HTML](frontend/scripts/prerender.js), in three languages, each
+with its own address and structured data. The browser then takes over that HTML without drawing
+it again, and fetches the current prices.
+
+**A demo that cannot leak.** [`/demo`](https://oxyss-style.vercel.app/demo) is the real site with
+the network layer swapped out: a [small server in the browser](frontend/src/demo/server.ts)
+answers over made-up people. Every visitor has their own copy, and no request reaches the real
+API.
+
+## Quality
+
+- Every push to `main` and every pull request runs the linters, the type checks, the backend tests
+  against MongoDB, the frontend tests and four browser tests. One of those has two customers
+  confirm the same time at the same moment.
+- API types in the frontend are generated from the backend. Rename a field in Python without
+  updating the site, and CI fails.
+- Failed requests are logged as JSON with an id that the visitor also receives. An hourly check
+  asks the live API, its database and the site whether they still work.
+- No secrets or default accounts in the code. Sign-in is rate limited and tokens are short-lived.
+
+## Run it
+
+You need Python 3.12 or newer, Node 22 and Docker (for MongoDB).
 
 ```bash
+docker run -d --name oxyss-mongo -p 27017:27017 mongo:8
+
 cd backend
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-cp .env.example .env             # then fill in the values
+cp .env.example .env                                # then set JWT_SECRET
 uvicorn app.main:create_app --factory --reload --port 8001
 ```
-
-API docs are served at <http://localhost:8001/docs> when `EXPOSE_API_DOCS=true` (the
-`.env.example` default for local work; production keeps them off).
-
-Production installs dependencies from the hash-locked `requirements.lock`. After
-changing dependencies in `pyproject.toml`, regenerate it on Python 3.13 (the image's
-version), for example:
-
-```bash
-docker run --rm -v "$PWD:/src" -w /src python:3.13-slim sh -c \n  "pip install pip-tools && pip-compile --generate-hashes --strip-extras --allow-unsafe \n   --output-file requirements.lock pyproject.toml"
-```
-
-### Frontend
 
 ```bash
 cd frontend
 npm install
 cp .env.example .env.local
-npm run dev
+npm run dev                                         # http://localhost:5173
 ```
 
-## Checks
+The database starts empty. `http://localhost:5173/demo` works without the backend.
 
-```bash
-# backend
-cd backend && ruff check . && ruff format --check . && pytest
+More: [development](docs/development.md) (tests, generated types, dependencies) ·
+[running it in production](docs/operations.md) · [admin commands](docs/cli.md)
 
-# frontend
-cd frontend && npm run lint && npm run build
-```
+## Built with AI
 
-Tests that need a real database are skipped unless `MONGO_TEST_URL` is set:
+I built this with Claude Code, and the commits say so: Claude is named as co-author. Most of the
+code was written by it, under my direction.
 
-```bash
-docker run -d --name oxyss-mongo -p 27017:27017 mongo:8
-export MONGO_TEST_URL=mongodb://localhost:27017   # PowerShell: $env:MONGO_TEST_URL=...
-```
+My part was deciding what to build and whether it was good enough: what the salon needs, the look
+of the site, and the rules of the booking as the salon's owner wants them. I tried the results and
+sent back what was wrong. The [project rules](CLAUDE.md) that the AI had to follow, such as how
+personal data is handled, are in the repository.
 
-Each test uses a throwaway `oxyss_test_<uuid>` database that is dropped afterwards.
+## Licence
 
-### Managing barbers, services and offers
-
-There are no public write endpoints. Use the CLI (reads the same env/`.env` settings).
-Prices are in RON; `--help` on any command lists all options.
-
-```bash
-cd backend
-python -m app.cli barbers create <slug> --name "Name" [--image-url https://...] [--sort-order N]
-python -m app.cli barbers update <slug> [--name ...] [--image-url ...] [--sort-order N] [--active|--no-active]
-python -m app.cli barbers deactivate <slug>
-python -m app.cli barbers list
-
-python -m app.cli services create <slug> --name-ro ... --name-hu ... --name-en ... \
-    --category men|women|children --duration 30 --price 60 [--after-hours-price 120]
-python -m app.cli services update <slug> [--price ...] [--duration ...] [--active|--no-active] ...
-python -m app.cli services deactivate <slug>
-python -m app.cli services list
-
-# which barber offers which service; --price/--duration override the service defaults
-python -m app.cli offers set <barber> <service> [--price 70] [--duration 45]
-python -m app.cli offers remove <barber> <service>
-python -m app.cli offers list <barber>
-
-# breaks within one day, shop local time
-python -m app.cli breaks add <barber> --date 2026-12-14 --start 12:00 --end 13:00 [--title Lunch]
-python -m app.cli breaks remove <id>
-python -m app.cli breaks list <barber>
-
-# close services between two dates (inclusive). With no --barber/--service/--category
-# the whole shop is closed; each option narrows the block.
-python -m app.cli blocks add --from 2026-12-24 --to 2026-12-26 [--barber <id>] \
-    [--service <id> | --category men|women|children] [--reason "..."]
-python -m app.cli blocks remove <id>
-python -m app.cli blocks list
-
-# bookings (customers book through POST /api/appointments)
-python -m app.cli appointments list <barber> [--date 2026-12-14]
-python -m app.cli appointments cancel <id>
-# erase name, phone, email and note of appointments older than CUSTOMER_DATA_RETENTION_DAYS
-python -m app.cli appointments purge [--dry-run]
-# a customer asks for their data to be deleted: anonymize all their appointments and
-# cancel upcoming ones (phone is matched in any format, email case-insensitively)
-python -m app.cli appointments erase --phone "0741 123 456" [--email ...] [--dry-run]
-```
-
-Run `appointments purge` regularly. In production a scheduled Fly machine
-(`purge-daily` in `oxyss-api`) runs it once a day. It is not part of the app's
-process group, so `fly deploy` leaves it on the old image; after a deploy that
-changes the purge, point it at the new one:
-
-```bash
-fly machine list -a oxyss-api          # the image tag and the purge machine's id
-fly machine update <purge-id> -a oxyss-api --image registry.fly.io/oxyss-api:<tag> --yes
-```
-
-The retention
-period (`CUSTOMER_DATA_RETENTION_DAYS`, default 365, minimum 30) must match the shop's
-privacy policy. Optional `SHOP_PHONE` is printed in confirmation emails. Public booking
-is rate limited per IP to 10/minute and 50/hour (in memory, per instance).
-
-Opening hours, the after-hours window, the slot step (15 min) and how far ahead
-customers can book (60 days) are defined in `backend/app/services/schedule.py`.
-
-When the site moves to its own domain, update `CORS_ORIGINS` and the address written out
-in `frontend/public/robots.txt` and `siteUrl` in `frontend/src/lib/shop.ts`.
-
-`npm run build` also writes every public page in every language as finished HTML
-(`frontend/scripts/prerender.js`), with services and prices from the live API. Visitors
-always get fresh prices; the copy that search engines and AI assistants read is as old as
-the last deploy, so redeploy after changing prices.
-
-## Security notes
-
-- All secrets come from environment variables (`fly secrets set` in production).
-  The backend refuses to start if a required one is missing.
-- No default accounts or passwords are created.
-- CORS only allows the origins listed in `CORS_ORIGINS`.
+The code is under the [MIT licence](LICENSE). The Oxyss name and logo, the photos, the portraits
+and the texts about the salon are not: they belong to their owners and may not be reused.

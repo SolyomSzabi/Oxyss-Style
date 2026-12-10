@@ -2,7 +2,7 @@ FROM python:3.13-slim AS builder
 
 WORKDIR /app
 # Dependencies come from the hash-locked file (regenerate it with pip-compile, see
-# README), so a new or tampered release can't reach production unreviewed.
+# docs/development.md), so a new or tampered release can't reach production unreviewed.
 COPY requirements.lock .
 RUN pip install --no-cache-dir --prefix=/install --require-hashes -r requirements.lock
 COPY pyproject.toml .
