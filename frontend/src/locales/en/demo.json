@@ -1,0 +1,10 @@
+{
+  "title": "Demo",
+  "about": "Made-up data, only in your browser. Try anything you like.",
+  "role": "Acting as",
+  "owner": "Kata, owner",
+  "barber": "Alex, barber",
+  "toBooking": "Customer side",
+  "toPanel": "Staff side",
+  "reset": "Start over"
+}

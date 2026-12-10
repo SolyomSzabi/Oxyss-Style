@@ -295,6 +295,30 @@
   }
 }
 
+/* The strip of /demo. The staff panel fills the screen, so it gives up the strip's height. */
+[data-demo] {
+  --demo-bar: 3rem;
+
+  .h-dvh {
+    height: calc(100dvh - var(--demo-bar));
+  }
+}
+
+@layer components {
+  .demo-bar {
+    --focus-ring: #191715;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--demo-bar);
+    padding-inline: 0.75rem;
+    background: #c4935f;
+    color: #191715;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
 /* Uncovers its element along the cut once <Reveal> around it is in view. --i staggers. */
 @layer components {
   .cut-in {

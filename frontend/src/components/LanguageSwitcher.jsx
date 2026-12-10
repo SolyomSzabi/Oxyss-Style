@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
+import { IS_DEMO } from '../lib/demoMode.ts'
 import { localizedPath, rememberLanguage } from '../lib/language.ts'
 
 const LANGUAGES = [
@@ -10,12 +11,12 @@ const LANGUAGES = [
   { code: 'en', label: 'EN', name: 'English' },
 ]
 
-/** Links to the same page in the other languages; in the staff panel it switches in place. */
+/** Links to the same page in the other languages; the staff panel and the demo switch in place. */
 export default function LanguageSwitcher({ className = '' }) {
   const { t, i18n } = useTranslation()
   const { pathname, search } = useLocation()
   const current = i18n.resolvedLanguage
-  const inPlace = pathname.startsWith('/staff')
+  const inPlace = IS_DEMO || pathname.startsWith('/staff')
 
   useEffect(() => {
     document.documentElement.lang = current

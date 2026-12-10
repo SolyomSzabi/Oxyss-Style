@@ -86,7 +86,8 @@
     }
   ],
   "rewrites": [
-    { "source": "/staff/:path*", "destination": "/staff" }
+    { "source": "/staff/:path*", "destination": "/staff" },
+    { "source": "/demo/:path*", "destination": "/staff" }
   ],
   "headers": [
     {
@@ -102,6 +103,12 @@
     },
     {
       "source": "/staff",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/demo/:path*",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]

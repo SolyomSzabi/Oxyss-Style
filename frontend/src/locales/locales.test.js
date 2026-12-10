@@ -25,7 +25,7 @@ function isUsed(key) {
   return new RegExp(`(?<![\\w.])${key.replaceAll('.', '\\.')}(?![\\w.])`).test(code)
 }
 
-describe.each(['translation', 'staff'])('%s texts', (namespace) => {
+describe.each(['translation', 'staff', 'demo'])('%s texts', (namespace) => {
   it.each(['hu', 'en'])('has the same keys in ro and %s', (lang) => {
     expect(keysOf(lang, namespace)).toEqual(keysOf('ro', namespace))
   })

@@ -1,11 +1,12 @@
 import type { Lang } from '../api/types.ts'
+import { isDemoPath } from './demoMode.ts'
 
 /*
   The address decides the language of the public site: /services is Romanian,
   /hu/services Hungarian, /en/services English. vercel.json sends first-time visitors to
   the version their browser asks for, and those who picked a language to that one; the
-  `lang` cookie holds their pick. The staff panel has one address, so there the cookie or
-  the browser decides directly.
+  `lang` cookie holds their pick. The staff panel and the demo have one address each, so
+  there the cookie or the browser decides directly.
 */
 export const LANGUAGES: readonly Lang[] = ['ro', 'hu', 'en']
 const DEFAULT: Lang = 'ro'
@@ -40,7 +41,7 @@ export function initialLanguage({
   cookie?: string
   browser?: string
 }): Lang {
-  if (!/^\/staff(\/|$)/.test(pathname)) return languageOfPath(pathname)
+  if (!/^\/staff(\/|$)/.test(pathname) && !isDemoPath(pathname)) return languageOfPath(pathname)
   const picked = cookie.match(/(?:^|;\s*)lang=(\w+)/)?.[1]
   return [picked, browser.slice(0, 2).toLowerCase()].find(isLang) ?? DEFAULT
 }

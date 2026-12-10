@@ -1,4 +1,5 @@
 import type { Account, LoginAnswer } from '../api/types.ts'
+import { IS_DEMO } from './demoMode.ts'
 
 export interface StaffSession {
   token: string
@@ -11,7 +12,7 @@ export interface StaffSession {
   The staff session lives in sessionStorage only: it is gone when the tab closes and
   every tab signs in on its own. The key is named in the cookie policy; do not rename.
 */
-export const SESSION_KEY = 'oxyss_staff_session'
+export const SESSION_KEY = IS_DEMO ? 'oxyss_demo_session' : 'oxyss_staff_session'
 
 // Treat the token as expired a little early, so a request never races the expiry.
 const SAFETY_MARGIN_MS = 60 * 1000
