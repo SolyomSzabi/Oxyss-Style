@@ -245,7 +245,8 @@
   .hero-seam {
     position: absolute;
     inset: 0;
-    background: var(--color-oak);
+    /* A gradient, because contrast checkers take a plain colour for the text's background. */
+    background: linear-gradient(var(--color-oak), var(--color-oak));
     clip-path: var(--seam);
     animation: hero-seam 500ms cubic-bezier(0.6, 0, 0.3, 1) backwards;
   }

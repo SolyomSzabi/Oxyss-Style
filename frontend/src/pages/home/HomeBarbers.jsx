@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import Reveal from '../../components/Reveal.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
+import { portrait } from '../../lib/photos.js'
 import { useApi } from '../../lib/useApi.js'
 
 export default function HomeBarbers() {
@@ -22,7 +23,7 @@ export default function HomeBarbers() {
           {data.map((barber, index) => (
             <Reveal as="li" key={barber.id} style={{ '--i': index }} className="flex flex-col items-start">
               {barber.image_url ? (
-                <img src={barber.image_url} alt={t('home.barbers.photoAlt', { name: barber.name })} loading="lazy" className="cut-in block aspect-[4/5] w-full object-cover" />
+                <img {...portrait(barber.image_url)} sizes="(width >= 64rem) 25vw, 50vw" alt={t('home.barbers.photoAlt', { name: barber.name })} loading="lazy" className="cut-in block aspect-[4/5] w-full object-cover" />
               ) : (
                 // No photo yet: the initial stands in for it.
                 <div

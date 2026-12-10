@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { portrait } from '../../lib/photos.js'
 import ChoiceButton from './ChoiceButton.jsx'
 import StepStatus from './StepStatus.jsx'
 
@@ -15,7 +16,7 @@ export default function BarberStep({ barbers, selectedId, onSelect }) {
               <ChoiceButton selected={barber.id === selectedId} onClick={() => onSelect(barber.id)}>
                 <span className="flex items-center gap-4">
                   {barber.image_url ? (
-                    <img src={barber.image_url} alt="" className="h-16 w-16 shrink-0 rounded object-cover" />
+                    <img {...portrait(barber.image_url)} sizes="4rem" alt="" className="h-16 w-16 shrink-0 rounded object-cover" />
                   ) : (
                     <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center bg-ink rounded text-2xl font-semibold text-bone">
                       {barber.name.charAt(0)}
