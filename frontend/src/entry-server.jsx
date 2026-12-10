@@ -11,7 +11,7 @@ import { LEGAL_PAGES, PAGES, pageMeta, pageUrl } from './lib/pageMeta.js'
 import { photo } from './lib/photos.js'
 import { setPrefetched } from './lib/prefetched.js'
 import { SHOP } from './lib/shop.js'
-import { businessData } from './lib/structuredData.js'
+import { businessData, faqData } from './lib/structuredData.js'
 import { priceListPaths, prefetchedPriceList } from './lib/usePriceList.js'
 
 /* Build-time only: scripts/prerender.js turns this into the HTML files. */
@@ -49,11 +49,15 @@ export async function renderPage(path, lang, answers) {
     </StrictMode>,
   )
   const usedHere = { ...used }
+  const priceList = prefetchedPriceList()
+  const structuredData = path in PAGES ? [businessData(path, lang, i18n.t, priceList)] : []
+  if (path === '/services') structuredData.push(faqData(lang, i18n.t, priceList))
+
   return {
     html,
     answers: usedHere,
     meta: pageMeta(path, lang, i18n.t),
-    structuredData: path in PAGES ? businessData(path, lang, i18n.t, prefetchedPriceList()) : null,
+    structuredData,
     heroPhoto: path === '/' ? photo('shop-motorcycle') : null,
     shareImage: `${SHOP.siteUrl}/share.jpg`,
   }

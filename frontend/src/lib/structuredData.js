@@ -1,3 +1,4 @@
+import { faqItems } from './faq.js'
 import { localized } from './format.js'
 import { pageUrl } from './pageMeta.js'
 import { SHOP } from './shop.js'
@@ -42,6 +43,7 @@ export function businessData(path, lang, t, priceList) {
       { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '13:00' },
     ],
     currenciesAccepted: 'RON',
+    paymentAccepted: 'Cash, Credit Card',
     sameAs: SHOP.social.map((s) => s.href),
     potentialAction: { '@type': 'ReserveAction', target: pageUrl(lang, '/booking') },
   }
@@ -85,4 +87,17 @@ export function businessData(path, lang, t, priceList) {
   }
 
   return data
+}
+
+/** The questions on the services page as schema.org data. */
+export function faqData(lang, t, priceList) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems(t, lang, priceList).map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  }
 }

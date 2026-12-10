@@ -5,6 +5,7 @@ import PageHeader from '../../components/PageHeader.jsx'
 import PriceBoard from '../../components/PriceBoard.jsx'
 import { SHOP } from '../../lib/shop.js'
 import { usePriceList } from '../../lib/usePriceList.js'
+import Faq from './Faq.jsx'
 
 const CATEGORIES = ['men', 'women', 'children']
 
@@ -62,6 +63,8 @@ export default function Services() {
           </div>
         )}
       </div>
+
+      <Faq priceList={data} />
     </>
   )
 }

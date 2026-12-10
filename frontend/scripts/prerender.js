@@ -63,7 +63,7 @@ function head(lang, page) {
       `<link rel="preload" as="image" imagesrcset="${heroPhoto.srcSet}" imagesizes="(width >= 64rem) 65vw, 100vw" fetchpriority="high" />`,
     )
   }
-  if (structuredData) tags.push(`<script type="application/ld+json">${json(structuredData)}</script>`)
+  for (const data of structuredData) tags.push(`<script type="application/ld+json">${json(data)}</script>`)
   return tags.join('\n    ')
 }
 

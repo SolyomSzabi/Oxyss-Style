@@ -146,7 +146,7 @@
         "children": "Gyerekeknek"
       },
       "noteTitle": "Fizetés",
-      "note": "Fizetni a szalonban kell. Foglalás előtt még egyszer látod a választott fodrász árát és az időtartamot.",
+      "note": "Fizetni a szalonban kell, készpénzzel vagy kártyával. Foglalás előtt még egyszer látod a választott fodrász árát és az időtartamot.",
       "service": "Szolgáltatás",
       "notOffered": "ezt nem vállalja",
       "book": "Foglalás: {{service}}, {{barber}}, {{price}}"
@@ -529,5 +529,41 @@
   "barberBios": {
     "oxy": "Mesterborbély és alapító, kivételes szakértelemmel a klasszikus és modern hajvágások terén.",
     "peter": "Képzett borbély, a precíz hajvágások és a szakállápolás specialistája."
+  },
+  "faq": {
+    "title": "Gyakori kérdések",
+    "price": {
+      "q": "Mennyibe kerül egy férfi hajvágás?",
+      "a": "{{prices}}. Hajmosás és formázás is van benne."
+    },
+    "who": {
+      "q": "Vállaltok női és gyerekhajvágást is?",
+      "same": "Igen, jelenleg mindkettőt {{women}} vállalja.",
+      "each": "Igen. Női hajvágás: {{women}}. Gyerekhajvágás: {{children}}."
+    },
+    "book": {
+      "q": "Hogyan foglalhatok időpontot?",
+      "a": "Itt az oldalon, akár 60 napra előre, vagy telefonon: {{phone}}."
+    },
+    "walkIn": {
+      "q": "Be lehet menni időpont nélkül?",
+      "a": "Igen, bejöhetsz időpont nélkül is. Foglalással viszont biztosan van helyed, és nem kell várnod."
+    },
+    "pay": {
+      "q": "Lehet kártyával fizetni?",
+      "a": "Igen. A szalonban fizetsz, kártyával vagy készpénzzel."
+    },
+    "change": {
+      "q": "Hogyan mondhatom le vagy módosíthatom a foglalásom?",
+      "a": "Hívj minket: {{phone}}."
+    },
+    "hours": {
+      "q": "Mikor vagytok nyitva?",
+      "a": "Hétfőtől péntekig 9:00–19:00, szombaton 9:00–13:00. Vasárnap zárva vagyunk."
+    },
+    "where": {
+      "q": "Hol van a szalon, és lehet ott parkolni?",
+      "a": "Krasznán (Crasna, Szilágy megye), a Str. Ratinului 959. szám alatt. Van hol parkolni."
+    }
   }
 }

@@ -146,7 +146,7 @@
         "children": "Copii"
       },
       "noteTitle": "Plata",
-      "note": "Plătești la salon. Înainte să confirmi programarea vezi încă o dată prețul și durata la stilistul ales.",
+      "note": "Plătești la salon, cash sau cu cardul. Înainte să confirmi programarea vezi încă o dată prețul și durata la stilistul ales.",
       "service": "Serviciu",
       "notOffered": "nu face acest serviciu",
       "book": "Programează: {{service}}, {{barber}}, {{price}}"
@@ -533,5 +533,41 @@
   "barberBios": {
     "oxy": "Maestru barber și fondator, cu abilități excepționale în tunsori clasice și moderne.",
     "peter": "Barber priceput, specializat în tunsori precise și îngrijirea bărbii."
+  },
+  "faq": {
+    "title": "Întrebări frecvente",
+    "price": {
+      "q": "Cât costă o tunsoare pentru bărbați?",
+      "a": "{{prices}}. Spălatul și coafatul sunt incluse."
+    },
+    "who": {
+      "q": "Tundeți și femei și copii?",
+      "same": "Da, momentan de ambele se ocupă {{women}}.",
+      "each": "Da. Tunsori pentru femei: {{women}}. Tunsori pentru copii: {{children}}."
+    },
+    "book": {
+      "q": "Cum mă pot programa?",
+      "a": "Aici pe site, cu până la 60 de zile înainte, sau la telefon: {{phone}}."
+    },
+    "walkIn": {
+      "q": "Pot veni fără programare?",
+      "a": "Da, poți veni și fără programare. Cu programare ai însă locul asigurat și nu aștepți."
+    },
+    "pay": {
+      "q": "Pot plăti cu cardul?",
+      "a": "Da. Plătești la salon, cu cardul sau cash."
+    },
+    "change": {
+      "q": "Cum anulez sau modific o programare?",
+      "a": "Sună-ne la {{phone}}."
+    },
+    "hours": {
+      "q": "Care este programul?",
+      "a": "De luni până vineri 9:00–19:00, sâmbăta 9:00–13:00. Duminica este închis."
+    },
+    "where": {
+      "q": "Unde este salonul și am unde să parchez?",
+      "a": "În Crasna, județul Sălaj, pe Str. Ratinului nr. 959. Ai unde să parchezi."
+    }
   }
 }

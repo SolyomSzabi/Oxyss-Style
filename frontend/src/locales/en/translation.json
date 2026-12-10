@@ -146,7 +146,7 @@
         "children": "Children"
       },
       "noteTitle": "Payment",
-      "note": "You pay at the shop. Before you confirm a booking you see your stylist’s price and the duration once more.",
+      "note": "You pay at the shop, in cash or by card. Before you confirm a booking you see your stylist’s price and the duration once more.",
       "service": "Service",
       "notOffered": "does not do this",
       "book": "Book: {{service}}, {{barber}}, {{price}}"
@@ -529,5 +529,41 @@
   "barberBios": {
     "oxy": "Master barber and founder with exceptional skills in classic and modern cuts.",
     "peter": "Skilled barber specializing in precision cuts and beard grooming."
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "price": {
+      "q": "How much is a men’s haircut?",
+      "a": "{{prices}}. Washing and styling are included."
+    },
+    "who": {
+      "q": "Do you also cut women’s and children’s hair?",
+      "same": "Yes, both are currently done by {{women}}.",
+      "each": "Yes. Women’s cuts: {{women}}. Children’s cuts: {{children}}."
+    },
+    "book": {
+      "q": "How do I book an appointment?",
+      "a": "Here on the site, up to 60 days ahead, or by phone: {{phone}}."
+    },
+    "walkIn": {
+      "q": "Can I come without an appointment?",
+      "a": "Yes, you can walk in. With a booking your place is certain and you don’t have to wait."
+    },
+    "pay": {
+      "q": "Can I pay by card?",
+      "a": "Yes. You pay at the shop, by card or in cash."
+    },
+    "change": {
+      "q": "How do I cancel or change a booking?",
+      "a": "Call us on {{phone}}."
+    },
+    "hours": {
+      "q": "When are you open?",
+      "a": "Monday to Friday 9:00–19:00, Saturday 9:00–13:00. Closed on Sunday."
+    },
+    "where": {
+      "q": "Where is the salon, and can I park there?",
+      "a": "In Crasna, Sălaj county, at Str. Ratinului 959. There is room to park."
+    }
   }
 }
