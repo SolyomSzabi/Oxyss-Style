@@ -27,7 +27,7 @@ from app.models.appointments import Status, normalize_phone
 from app.models.availability import BreakCreate
 from app.models.barbers import BarberCreate
 from app.models.services import OfferSet, ServiceCreate
-from app.services import appointments, availability, catalog
+from app.services import availability, catalog, customer_data
 from app.services import barbers as barber_service
 from app.services.schedule import local
 
@@ -339,5 +339,5 @@ async def apply_plan(
     # Deactivate last: offers and bookings of an inactive stylist still come across.
     for barber_id in plan.inactive_barbers:
         await barber_service.deactivate_barber(db, barber_id)
-    result.anonymized = await appointments.purge_customer_data(db, now, retention_days)
+    result.anonymized = await customer_data.purge_customer_data(db, now, retention_days)
     return result

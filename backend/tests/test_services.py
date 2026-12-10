@@ -5,7 +5,8 @@ from httpx import AsyncClient
 from pydantic import ValidationError
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app.cli import CliError, _localized, build_parser
+from app.cli import build_parser
+from app.cli.common import CliError, localized
 from app.models.barbers import BarberCreate
 from app.models.common import to_minor
 from app.models.services import OfferSet, ServiceCreate, ServiceUpdate
@@ -244,7 +245,7 @@ def test_cli_localized_requires_all_languages():
     )
 
     with pytest.raises(CliError):
-        _localized(args, "name")
+        localized(args, "name")
 
 
 def test_cli_offer_parser():

@@ -9,6 +9,7 @@ from pydantic import SecretStr
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app import cli
+from app.cli import appointments as appointments_cli
 from app.config import Settings
 from app.services import mailbox
 from app.services.email_templates import CHANGE_SUBJECTS, SUBJECTS
@@ -226,8 +227,7 @@ async def test_a_login_failure_is_reported_without_the_password(
 # --- through the CLI -------------------------------------------------------------------
 
 
-def install(monkeypatch: pytest.MonkeyPatch, settings: Settings, session: FakeSession) -> None:
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+def install(monkeypatch: pytest.MonkeyPatch, session: FakeSession) -> None:
     monkeypatch.setattr(mailbox, "ImapLibSession", lambda _settings: session)
 
 
@@ -241,17 +241,19 @@ async def test_cli_erase_by_phone_cleans_the_mailbox_only_with_include_mail(
     await seed(mongo_db)
     await make(mongo_db, customer_email="ion@example.com")
     session = FakeSession({1: headers(), 2: headers(to="other@example.com")})
-    install(monkeypatch, mail_settings, session)
+    install(monkeypatch, session)
 
-    plain = await cli._appointments(mongo_db, cmd("erase", "--phone", "0700 000 101", "--dry-run"))
+    plain = await appointments_cli.run(
+        mongo_db, cmd("erase", "--phone", "0700 000 101", "--dry-run"), mail_settings
+    )
     assert "addresses on the matched appointments: 1" in plain
     assert "not cleaned" in plain and session.moves == []
 
     flags = ["erase", "--phone", "0700 000 101", "--include-mail"]
-    dry = await cli._appointments(mongo_db, cmd(*flags, "--dry-run"))
+    dry = await appointments_cli.run(mongo_db, cmd(*flags, "--dry-run"), mail_settings)
     assert "mailbox: 1 email(s) would be moved" in dry and session.moves == []
 
-    out = await cli._appointments(mongo_db, cmd(*flags))
+    out = await appointments_cli.run(mongo_db, cmd(*flags), mail_settings)
 
     assert "mailbox: 1 email(s) moved to the trash" in out
     assert session.moves == [([1], "[Gmail]/Kuka")]
@@ -262,21 +264,19 @@ async def test_cli_purge_reports_counts_and_dry_run_moves_nothing(
     mongo_db: AsyncDatabase, mail_settings: Settings, monkeypatch: pytest.MonkeyPatch
 ):
     session = FakeSession({1: headers(), 2: headers()})
-    install(monkeypatch, mail_settings, session)
+    install(monkeypatch, session)
 
-    dry = await cli._appointments(mongo_db, cmd("purge", "--dry-run"))
+    dry = await appointments_cli.run(mongo_db, cmd("purge", "--dry-run"), mail_settings)
     assert dry == "0\nmailbox: 2 email(s) would be moved to the trash" and session.moves == []
 
-    out = await cli._appointments(mongo_db, cmd("purge"))
+    out = await appointments_cli.run(mongo_db, cmd("purge"), mail_settings)
     assert out == "anonymized 0\nmailbox: 2 email(s) moved to the trash"
 
 
 async def test_cli_purge_without_email_config_still_purges(
-    mongo_db: AsyncDatabase, settings: Settings, monkeypatch: pytest.MonkeyPatch
+    mongo_db: AsyncDatabase, settings: Settings
 ):
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
-
-    out = await cli._appointments(mongo_db, cmd("purge"))
+    out = await appointments_cli.run(mongo_db, cmd("purge"), settings)
 
     assert out.startswith("anonymized 0\n") and "skipped" in out
 
@@ -290,11 +290,10 @@ async def test_cli_purge_fails_after_the_database_work_when_the_mailbox_fails(
     def refuse(_settings: Settings):
         raise OSError("app-password-123")
 
-    monkeypatch.setattr(cli, "get_settings", lambda: mail_settings)
     monkeypatch.setattr(mailbox, "ImapLibSession", refuse)
 
     with pytest.raises(cli.CliError) as info:
-        await cli._appointments(mongo_db, cmd("purge"))
+        await appointments_cli.run(mongo_db, cmd("purge"), mail_settings)
 
     shown = capsys.readouterr().out + str(info.value)
     assert "anonymized 0" in shown and "FAILED (OSError)" in shown

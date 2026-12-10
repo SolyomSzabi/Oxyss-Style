@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from app.models.appointments import BarberBookingCreate, Source
 from app.services import appointments as svc
+from app.services import customer_data
 from tests.staff_support import Staff
 from tests.test_staff_appointments import NOW, body
 
@@ -60,7 +61,7 @@ async def test_finds_by_phone_digits(staff: Staff):
 
 async def test_skips_anonymized_customers_and_treats_input_as_text(staff: Staff):
     await book(staff, "09:00", "Ana Pop", "0700 000 101")
-    await svc.purge_customer_data(staff.db, NOW + timedelta(days=400), retention_days=365)
+    await customer_data.purge_customer_data(staff.db, NOW + timedelta(days=400), retention_days=365)
     await book(staff, "10:00", "Ion (Nelu) Pop", "0700 000 102")
 
     assert (await search(staff, "ana")).json() == []

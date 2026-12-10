@@ -20,7 +20,7 @@ from app.models.appointments import (
 from app.models.common import SLUG_PATTERN
 from app.ratelimit import limiter
 from app.routers.appointments import MailerDep
-from app.services import appointments
+from app.services import appointments, customer_search
 from app.services.availability import OfferNotFoundError
 from app.services.clock import utcnow
 from app.services.notifications import send_booking_change, send_booking_confirmation
@@ -102,7 +102,7 @@ async def find_customers(
     Every barber sees all appointments with contacts, so the same goes for this."""
     if len(q.strip()) < 2:
         return []
-    return [CustomerSuggestion(**row) for row in await appointments.find_customers(db, q)]
+    return [CustomerSuggestion(**row) for row in await customer_search.find_customers(db, q)]
 
 
 @router.post("/appointments", response_model=AppointmentBarber, status_code=201)

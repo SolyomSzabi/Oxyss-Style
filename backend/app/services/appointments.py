@@ -1,7 +1,5 @@
 """Creating, listing and updating appointments."""
 
-import re
-from dataclasses import dataclass, field
 from datetime import UTC, datetime, time, timedelta
 from typing import Any
 
@@ -18,7 +16,6 @@ from app.models.appointments import (
     BarberBookingCreate,
     Source,
     Status,
-    normalize_phone,
     service_ids_of,
 )
 from app.services import availability, barbers, catalog
@@ -28,14 +25,11 @@ from app.services.schedule import SHOP_TZ, local
 __all__ = [
     "BookingBusyError",
     "DurationTooLongError",
-    "ErasureResult",
     "MoveLimitError",
     "NotAllowedError",
     "create_booking",
-    "erase_customer_data",
     "list_appointments",
     "move_appointment",
-    "purge_customer_data",
     "update_appointment",
 ]
 
@@ -352,162 +346,3 @@ async def move_appointment(
             raise MoveLimitError(appointment_id)
         raise InvalidTransitionError("appointment was changed concurrently")
     return updated
-
-
-async def purge_customer_data(
-    db: AsyncDatabase, now: datetime, retention_days: int, *, dry_run: bool = False
-) -> int:
-    """Erase contact details of appointments that ended more than `retention_days` ago.
-
-    Barber, service, times, status and price stay for statistics. Idempotent: already
-    anonymized appointments are skipped. Returns how many were (or, dry run, would be) changed.
-    """
-    query = {
-        "end": {"$lt": now - timedelta(days=retention_days)},
-        "anonymized_at": {"$exists": False},
-    }
-    if dry_run:
-        return await db.appointments.count_documents(query)
-    result = await db.appointments.update_many(query, {"$set": _anonymized(now)})
-    return result.modified_count
-
-
-@dataclass(frozen=True)
-class ErasureResult:
-    anonymized: int  # appointments whose contact details were erased
-    cancelled: int  # of those, upcoming ones that were also cancelled
-    # Addresses stored on the matched appointments, so the caller can also clean the mailbox.
-    # Personal data: use it, never print or log it.
-    emails: tuple[str, ...] = field(default=(), repr=False)
-
-
-async def erase_customer_data(
-    db: AsyncDatabase,
-    now: datetime,
-    *,
-    phone: str | None = None,
-    email: str | None = None,
-    dry_run: bool = False,
-) -> ErasureResult:
-    """GDPR erasure on request: anonymize every appointment of one customer.
-
-    Matches by phone (normalized like bookings) or email. Upcoming bookings are also
-    cancelled, since nobody could be contacted about them any more.
-    """
-    match: list[dict[str, Any]] = []
-    if phone:
-        match.append({"customer_phone": normalize_phone(phone)})
-    if email:
-        match.append({"customer_email": email.strip().lower()})
-    if not match:
-        raise ValueError("give a phone number or an email address")
-    query = {"$or": match, "anonymized_at": {"$exists": False}}
-    upcoming = {
-        **query,
-        "start": {"$gt": now},
-        "status": {"$in": [Status.PENDING.value, Status.CONFIRMED.value]},
-    }
-
-    emails = sorted(
-        {e.strip().lower() for e in await db.appointments.distinct("customer_email", query) if e}
-    )
-    if dry_run:
-        return ErasureResult(
-            anonymized=await db.appointments.count_documents(query),
-            cancelled=await db.appointments.count_documents(upcoming),
-            emails=tuple(emails),
-        )
-    cancelled = await db.appointments.update_many(
-        upcoming, {"$set": {"status": Status.CANCELLED.value, "updated_at": now}}
-    )
-    anonymized = await db.appointments.update_many(query, {"$set": _anonymized(now)})
-    return ErasureResult(
-        anonymized=anonymized.modified_count,
-        cancelled=cancelled.modified_count,
-        emails=tuple(emails),
-    )
-
-
-def _anonymized(now: datetime) -> dict[str, Any]:
-    """The fields that hold personal data, emptied. Used by purge and erasure alike."""
-    return {
-        "customer_name": "",
-        "customer_phone": None,
-        "customer_email": None,
-        "note": None,
-        "anonymized_at": now,
-        "updated_at": now,
-    }
-
-
-MAX_CUSTOMER_SUGGESTIONS = 8
-# Typed without accents, "peter" still finds "Péter" and "stefan" finds "Ștefan".
-_LOOSE_LETTERS = {
-    "a": "aáâăä",
-    "e": "eé",
-    "i": "iíî",
-    "o": "oóöő",
-    "u": "uúüű",
-    "s": "sșş",
-    "t": "tțţ",
-}
-
-
-def _loose_pattern(text: str) -> str:
-    parts = []
-    for char in text.lower():
-        letters = _LOOSE_LETTERS.get(char)
-        parts.append(f"[{letters}]" if letters else re.escape(char))
-    return "".join(parts)
-
-
-async def find_customers(
-    db: AsyncDatabase, text: str, limit: int = MAX_CUSTOMER_SUGGESTIONS
-) -> list[dict[str, Any]]:
-    """Earlier customers whose name (or phone, when digits are typed) contains `text`.
-
-    One row per name and phone, the most recent visit first. The email (and the language
-    its emails go out in) come from the newest booking that has one. Anonymized
-    appointments are never matched. A full scan of the appointments is fine at this shop's
-    size (a few thousand).
-    """
-    conditions: list[dict[str, Any]] = [
-        {"customer_name": {"$regex": _loose_pattern(text.strip()), "$options": "i"}}
-    ]
-    digits = re.sub(r"\D", "", text)
-    if len(digits) >= 3:
-        conditions.append({"customer_phone": {"$regex": re.escape(digits)}})
-    pipeline: list[dict[str, Any]] = [
-        {
-            "$match": {
-                "anonymized_at": {"$exists": False},
-                "customer_phone": {"$type": "string", "$ne": ""},
-                "$or": conditions,
-            }
-        },
-        {"$sort": {"start": -1}},
-        {
-            "$group": {
-                "_id": {"name": {"$toLower": "$customer_name"}, "phone": "$customer_phone"},
-                "name": {"$first": "$customer_name"},
-                "phone": {"$first": "$customer_phone"},
-                "contacts": {"$push": {"email": "$customer_email", "lang": "$lang"}},
-                "last": {"$first": "$start"},
-            }
-        },
-        {"$sort": {"last": -1}},
-        {"$limit": limit},
-    ]
-    rows = await (await db.appointments.aggregate(pipeline)).to_list()
-    suggestions = []
-    for row in rows:
-        contact = next((c for c in row["contacts"] if c.get("email")), row["contacts"][0])
-        suggestions.append(
-            {
-                "name": row["name"],
-                "phone": row["phone"],
-                "email": contact.get("email"),
-                "lang": contact.get("lang") or "ro",
-            }
-        )
-    return suggestions

@@ -13,7 +13,8 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app.cli import _appointments, build_parser
+from app.cli import appointments as appointments_cli
+from app.cli import build_parser
 from app.config import Settings
 from app.db import get_db
 from app.main import create_app
@@ -33,7 +34,7 @@ from app.routers.appointments import BOOKING_RATE_LIMIT
 from app.services import appointments as svc
 from app.services import availability as av
 from app.services import barbers as barber_service
-from app.services import catalog
+from app.services import catalog, customer_data
 from app.services.email_templates import SUBJECTS
 from app.services.locks import BookingBusyError, barber_day_lock
 from app.services.notifications import NullMailer
@@ -603,11 +604,11 @@ async def test_purge_anonymizes_old_appointments_only(mongo_db: AsyncDatabase):
     recent = await make(mongo_db, date="2026-12-21")
     now = local(date(2027, 12, 15), time(12))  # cutoff 2026-12-15
 
-    assert await svc.purge_customer_data(mongo_db, now, 365, dry_run=True) == 1
+    assert await customer_data.purge_customer_data(mongo_db, now, 365, dry_run=True) == 1
     assert (await mongo_db.appointments.find_one({"_id": old["_id"]}))["customer_phone"]
 
-    assert await svc.purge_customer_data(mongo_db, now, 365) == 1
-    assert await svc.purge_customer_data(mongo_db, now, 365) == 0
+    assert await customer_data.purge_customer_data(mongo_db, now, 365) == 1
+    assert await customer_data.purge_customer_data(mongo_db, now, 365) == 0
 
     gone = await mongo_db.appointments.find_one({"_id": old["_id"]})
     assert gone["customer_name"] == "" and gone["anonymized_at"] == now
@@ -618,18 +619,17 @@ async def test_purge_anonymizes_old_appointments_only(mongo_db: AsyncDatabase):
     assert AppointmentBarber.from_doc(gone).customer_phone is None
 
 
-async def test_cli_list_cancel_and_purge(mongo_db: AsyncDatabase):
+async def test_cli_list_and_cancel(mongo_db: AsyncDatabase, settings: Settings):
     await seed(mongo_db)
     doc = await make(mongo_db)
     parser = build_parser()
 
-    out = await _appointments(
-        mongo_db, parser.parse_args(["appointments", "list", "amy", "--date", "2026-12-07"])
-    )
+    args = parser.parse_args(["appointments", "list", "amy", "--date", "2026-12-07"])
+    out = await appointments_cli.run(mongo_db, args, settings)
     assert str(doc["_id"]) in out and "10:00-10:30" in out
 
     args = parser.parse_args(["appointments", "cancel", str(doc["_id"])])
-    assert "cancelled" in await _appointments(mongo_db, args)
+    assert "cancelled" in await appointments_cli.run(mongo_db, args, settings)
     assert (await mongo_db.appointments.find_one())["status"] == "cancelled"
 
     # purge reads the retention setting from the environment
@@ -716,11 +716,11 @@ async def test_erase_customer_data_on_request(mongo_db: AsyncDatabase):
     )
     now = local(MONDAY, time(12))  # after the first booking, before the second
 
-    dry = await svc.erase_customer_data(mongo_db, now, phone="+40700000101", dry_run=True)
+    dry = await customer_data.erase_customer_data(mongo_db, now, phone="+40700000101", dry_run=True)
     assert (dry.anonymized, dry.cancelled) == (2, 1)
     assert (await mongo_db.appointments.find_one({"_id": past["_id"]}))["customer_phone"]
 
-    result = await svc.erase_customer_data(mongo_db, now, phone="0700-000-101")
+    result = await customer_data.erase_customer_data(mongo_db, now, phone="0700-000-101")
 
     assert (result.anonymized, result.cancelled) == (2, 1)
     gone = await mongo_db.appointments.find_one({"_id": past["_id"]})
@@ -729,7 +729,7 @@ async def test_erase_customer_data_on_request(mongo_db: AsyncDatabase):
     assert (await mongo_db.appointments.find_one({"_id": upcoming["_id"]}))["status"] == "cancelled"
     kept = await mongo_db.appointments.find_one({"_id": other["_id"]})
     assert kept["customer_email"] == "ana@example.com" and "anonymized_at" not in kept
-    again = await svc.erase_customer_data(mongo_db, now, phone="0700000101")
+    again = await customer_data.erase_customer_data(mongo_db, now, phone="0700000101")
     assert (again.anonymized, again.cancelled) == (0, 0)
 
 
@@ -737,7 +737,7 @@ async def test_erase_by_email_is_case_insensitive(mongo_db: AsyncDatabase):
     await seed(mongo_db)
     await make(mongo_db)
 
-    result = await svc.erase_customer_data(mongo_db, NOW, email="  ION@Example.COM ")
+    result = await customer_data.erase_customer_data(mongo_db, NOW, email="  ION@Example.COM ")
 
     assert result.anonymized == 1 and result.cancelled == 1
 
@@ -745,7 +745,7 @@ async def test_erase_by_email_is_case_insensitive(mongo_db: AsyncDatabase):
 @pytest.mark.parametrize("kwargs", [{}, {"phone": "not a phone"}, {"phone": "", "email": ""}])
 async def test_erase_requires_a_valid_identifier(mongo_db: AsyncDatabase, kwargs: dict):
     with pytest.raises(ValueError):
-        await svc.erase_customer_data(mongo_db, NOW, **kwargs)
+        await customer_data.erase_customer_data(mongo_db, NOW, **kwargs)
 
 
 def test_cli_erase_parser():
@@ -761,12 +761,12 @@ def test_cli_erase_parser():
     )
 
 
-async def test_cli_list_shows_anonymized_appointments(mongo_db: AsyncDatabase):
+async def test_cli_list_shows_anonymized_appointments(mongo_db: AsyncDatabase, settings: Settings):
     await seed(mongo_db)
     await make(mongo_db)
-    await svc.erase_customer_data(mongo_db, NOW, phone="0700 000 101")
+    await customer_data.erase_customer_data(mongo_db, NOW, phone="0700 000 101")
     args = build_parser().parse_args(["appointments", "list", "amy", "--date", "2026-12-07"])
 
-    out = await _appointments(mongo_db, args)
+    out = await appointments_cli.run(mongo_db, args, settings)
 
     assert "(anonymized)" in out and "+40700000101" not in out
