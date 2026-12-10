@@ -4,13 +4,13 @@ import { Link } from 'react-router'
 import PageHeader from '../../components/PageHeader.jsx'
 import PriceBoard from '../../components/PriceBoard.jsx'
 import { SHOP } from '../../lib/shop.js'
-import { useApi } from '../../lib/useApi.js'
+import { usePriceList } from '../../lib/usePriceList.js'
 
 const CATEGORIES = ['men', 'women', 'children']
 
 export default function Services() {
   const { t } = useTranslation()
-  const { data, error, loading } = useApi('/services')
+  const { data, error, loading } = usePriceList()
 
   return (
     <>
@@ -31,16 +31,19 @@ export default function Services() {
           <div className="grid gap-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-20">
             <div className="space-y-16">
               {CATEGORIES.map((category) => {
-                const services = data.filter((s) => s.category === category)
+                const services = data.services.filter((s) => s.category === category)
                 if (!services.length) return null
                 return (
                   <section key={category} aria-labelledby={`cat-${category}`}>
                     <h2 id={`cat-${category}`} className="border-b-2 border-ink pb-3 text-3xl">
                       {t(`services.page.categories.${category}`)}
                     </h2>
-                    <div className="mt-2">
-                      <PriceBoard services={services} withDescriptions />
-                    </div>
+                    <PriceBoard
+                      services={services}
+                      barbers={data.barbers}
+                      labelledBy={`cat-${category}`}
+                      withDescriptions
+                    />
                   </section>
                 )
               })}

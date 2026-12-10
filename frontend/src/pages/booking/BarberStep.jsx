@@ -11,7 +11,7 @@ export default function BarberStep({ barbers, selectedId, onSelect }) {
       {(list) => (
         <ul className="grid gap-3 sm:grid-cols-2">
           {list.map((barber) => (
-            <li key={barber.id}>
+            <li key={barber.id} className="grid">
               <ChoiceButton selected={barber.id === selectedId} onClick={() => onSelect(barber.id)}>
                 <span className="flex items-center gap-4">
                   {barber.image_url ? (
@@ -21,7 +21,12 @@ export default function BarberStep({ barbers, selectedId, onSelect }) {
                       {barber.name.charAt(0)}
                     </span>
                   )}
-                  <span className="text-xl font-semibold">{barber.name}</span>
+                  <span>
+                    <span className="block text-xl font-semibold">{barber.name}</span>
+                    <span className="block text-sm leading-snug opacity-80">
+                      {t(`barberBios.${barber.id}`, { defaultValue: '' })}
+                    </span>
+                  </span>
                 </span>
               </ChoiceButton>
             </li>

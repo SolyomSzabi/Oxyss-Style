@@ -78,7 +78,7 @@
     },
     "prices": {
       "title": "Prețuri",
-      "text": "Prețul și durata pot varia puțin de la un stilist la altul; la programare vezi exact cât costă.",
+      "text": "Prețurile fiecărui stilist sunt în coloana lui. Liniuța înseamnă că stilistul respectiv nu face acel serviciu.",
       "all": "Toate serviciile",
       "error": "Prețurile nu s-au putut încărca. Reîncarcă pagina sau sună-ne."
     },
@@ -143,15 +143,17 @@
     "durationMinutes": "{{minutes}} minute",
     "page": {
       "title": "Servicii și prețuri",
-      "intro": "Prețurile de mai jos sunt cele de bază. Unii stiliști au prețuri sau durate proprii; la programare vezi exact cât costă la stilistul ales.",
+      "intro": "La fiecare serviciu vezi cât costă la fiecare stilist. Liniuța înseamnă că stilistul respectiv nu face acel serviciu.",
       "error": "Serviciile nu s-au putut încărca. Reîncarcă pagina sau sună-ne:",
       "categories": {
         "men": "Bărbați",
         "women": "Femei",
         "children": "Copii"
       },
-      "noteTitle": "Prețul exact",
-      "note": "Alegi stilistul la programare și vezi prețul și durata lui înainte să confirmi. Plătești la salon."
+      "noteTitle": "Plata",
+      "note": "Plătești la salon. Înainte să confirmi programarea vezi încă o dată prețul și durata la stilistul ales.",
+      "service": "Serviciu",
+      "notOffered": "nu face acest serviciu"
     }
   },
   "about": {
@@ -511,5 +513,9 @@
   "meta": {
     "title": "Oxyss – frizerie și coafură în Crasna",
     "description": "Oxyss, salon de frizerie și coafură în Crasna pentru bărbați, femei și copii. Programare online."
+  },
+  "barberBios": {
+    "oxy": "Maestru barber și fondator, cu abilități excepționale în tunsori clasice și moderne.",
+    "peter": "Barber priceput, specializat în tunsori precise și îngrijirea bărbii."
   }
 }

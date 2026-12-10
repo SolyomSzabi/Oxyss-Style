@@ -78,7 +78,7 @@
     },
     "prices": {
       "title": "Árak",
-      "text": "Az ár és az időtartam fodrászonként kicsit eltérhet; foglaláskor pontosan látod, mennyibe kerül.",
+      "text": "Minden fodrász ára a saját oszlopában van. A kötőjel azt jelenti, hogy azt a szolgáltatást az adott fodrász nem vállalja.",
       "all": "Összes szolgáltatás",
       "error": "Az árakat nem sikerült betölteni. Frissítsd az oldalt, vagy hívj minket."
     },
@@ -143,15 +143,17 @@
     "durationMinutes": "{{minutes}} perc",
     "page": {
       "title": "Szolgáltatások és árak",
-      "intro": "Az alábbi árak alapárak. Néhány fodrásznak saját ára vagy időtartama van; foglaláskor pontosan látod, mennyi a választott fodrásznál.",
+      "intro": "Minden szolgáltatásnál látod, melyik fodrász mennyiért vállalja. A kötőjel azt jelenti, hogy azt a szolgáltatást az adott fodrász nem vállalja.",
       "error": "A szolgáltatásokat nem sikerült betölteni. Frissítsd az oldalt, vagy hívj minket:",
       "categories": {
         "men": "Férfiaknak",
         "women": "Nőknek",
         "children": "Gyerekeknek"
       },
-      "noteTitle": "A pontos ár",
-      "note": "Foglaláskor kiválasztod a fodrászt, és a megerősítés előtt látod az ő árát és időtartamát. Fizetni a szalonban kell."
+      "noteTitle": "Fizetés",
+      "note": "Fizetni a szalonban kell. Foglalás előtt még egyszer látod a választott fodrász árát és az időtartamot.",
+      "service": "Szolgáltatás",
+      "notOffered": "ezt nem vállalja"
     }
   },
   "about": {
@@ -507,5 +509,9 @@
   "meta": {
     "title": "Oxyss – férfi és női fodrászat Krasznán",
     "description": "Oxyss, férfi és női fodrászat Krasznán, férfiaknak, nőknek és gyerekeknek. Online időpontfoglalás."
+  },
+  "barberBios": {
+    "oxy": "Mesterborbély és alapító, kivételes szakértelemmel a klasszikus és modern hajvágások terén.",
+    "peter": "Képzett borbély, a precíz hajvágások és a szakállápolás specialistája."
   }
 }

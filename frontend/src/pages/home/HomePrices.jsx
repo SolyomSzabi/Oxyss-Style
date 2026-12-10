@@ -2,15 +2,15 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import PriceBoard from '../../components/PriceBoard.jsx'
-import { useApi } from '../../lib/useApi.js'
+import { usePriceList } from '../../lib/usePriceList.js'
 
 // Two columns of about the same length: men's services next to women's and children's.
 const COLUMNS = [['men'], ['women', 'children']]
 
-/** The whole price list, so nobody has to leave the home page for it. */
+/** The whole price list with every barber's prices, so nobody has to leave the home page for it. */
 export default function HomePrices() {
   const { t } = useTranslation()
-  const { data, error, loading } = useApi('/services')
+  const { data, error, loading } = usePriceList()
 
   return (
     <section id="prices" aria-labelledby="prices-title" className="site-container scroll-mt-20 py-20 md:py-28">
@@ -34,16 +34,14 @@ export default function HomePrices() {
             {COLUMNS.map((categories) => (
               <div key={categories[0]} className="space-y-12">
                 {categories.map((category) => {
-                  const services = data.filter((s) => s.category === category)
+                  const services = data.services.filter((s) => s.category === category)
                   if (!services.length) return null
                   return (
                     <section key={category} aria-labelledby={`price-${category}`}>
                       <h3 id={`price-${category}`} className="border-b-2 border-ink pb-3 text-2xl">
                         {t(`services.page.categories.${category}`)}
                       </h3>
-                      <div className="mt-2">
-                        <PriceBoard services={services} />
-                      </div>
+                      <PriceBoard services={services} barbers={data.barbers} labelledBy={`price-${category}`} />
                     </section>
                   )
                 })}

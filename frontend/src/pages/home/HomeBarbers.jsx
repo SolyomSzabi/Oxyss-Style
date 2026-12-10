@@ -18,20 +18,21 @@ export default function HomeBarbers() {
         </h2>
         <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5">
           {data.map((barber) => (
-            <li key={barber.id}>
+            <li key={barber.id} className="flex flex-col items-start">
               {barber.image_url ? (
                 <img src={barber.image_url} alt="" loading="lazy" className="block aspect-[4/5] w-full object-cover" />
               ) : (
                 // No photo yet: the initial stands in for it.
                 <div
                   aria-hidden="true"
-                  className="grid aspect-[4/5] place-items-center bg-paper-2 text-7xl font-semibold text-muted"
+                  className="grid aspect-[4/5] w-full place-items-center bg-paper-2 text-7xl font-semibold text-muted"
                 >
                   {barber.name.charAt(0)}
                 </div>
               )}
               <h3 className="mt-4 text-2xl">{barber.name}</h3>
-              <Link to={`/booking?barber=${encodeURIComponent(barber.id)}`} className="text-link">
+              <p className="mt-1 max-w-[36ch] text-ink-2">{t(`barberBios.${barber.id}`, { defaultValue: '' })}</p>
+              <Link to={`/booking?barber=${encodeURIComponent(barber.id)}`} className="text-link mt-auto">
                 {t('home.barbers.book', { name: barber.name })}
               </Link>
             </li>

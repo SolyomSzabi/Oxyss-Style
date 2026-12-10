@@ -78,7 +78,7 @@
     },
     "prices": {
       "title": "Prices",
-      "text": "Price and duration can differ a little between stylists; you see the exact price when you book.",
+      "text": "Each stylist’s prices are in their own column. A dash means that stylist does not do that service.",
       "all": "All services",
       "error": "Prices could not be loaded. Reload the page or call us."
     },
@@ -143,15 +143,17 @@
     "durationMinutes": "{{minutes}} minutes",
     "page": {
       "title": "Services and prices",
-      "intro": "The prices below are base prices. Some stylists set their own price or duration; when you book you see exactly what your stylist charges.",
+      "intro": "For every service you see what each stylist charges. A dash means that stylist does not do that service.",
       "error": "Services could not be loaded. Reload the page or call us:",
       "categories": {
         "men": "Men",
         "women": "Women",
         "children": "Children"
       },
-      "noteTitle": "The exact price",
-      "note": "You choose your stylist when booking and see their price and duration before you confirm. You pay at the shop."
+      "noteTitle": "Payment",
+      "note": "You pay at the shop. Before you confirm a booking you see your stylist’s price and the duration once more.",
+      "service": "Service",
+      "notOffered": "does not do this"
     }
   },
   "about": {
@@ -507,5 +509,9 @@
   "meta": {
     "title": "Oxyss – hair salon in Crasna",
     "description": "Oxyss, a hair salon in Crasna for men, women and children. Book online."
+  },
+  "barberBios": {
+    "oxy": "Master barber and founder with exceptional skills in classic and modern cuts.",
+    "peter": "Skilled barber specializing in precision cuts and beard grooming."
   }
 }
