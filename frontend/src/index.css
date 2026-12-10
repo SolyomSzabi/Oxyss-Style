@@ -402,13 +402,15 @@
       animation-timeline: view();
     }
 
-    /* Wider than the screen, and slides past as the page scrolls. */
+    /*
+      Photos side by side start spread out past the right edge and close up while the row
+      scrolls in. They are in place while the whole row is on screen, so each is seen whole.
+    */
     @media (width >= 64rem) {
-      .work-strip {
-        width: 132vw;
-        animation: work-strip linear both;
+      .work-strip > li {
+        animation: close-up linear both;
         animation-timeline: view();
-        animation-range: cover 30% cover 90%;
+        animation-range: entry 10% contain 30%;
       }
     }
   }
@@ -435,9 +437,9 @@
   }
 }
 
-@keyframes work-strip {
-  to {
-    translate: -32vw 0;
+@keyframes close-up {
+  from {
+    translate: calc(var(--i) * 13vw) 0;
   }
 }
 

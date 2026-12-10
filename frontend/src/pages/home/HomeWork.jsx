@@ -32,7 +32,7 @@ export default function HomeWork() {
       {/* Edge to edge, side by side like the mirrors in the salon. */}
       <ul className="work-strip mt-10 grid grid-cols-2 gap-x-1 gap-y-6 md:mt-14 lg:grid-cols-4">
         {PHOTOS.map((photo, index) => (
-          <li key={photo.key}>
+          <li key={photo.key} style={{ '--i': index }}>
             <Photo
               src={photo.src}
               caption={<span className="block px-3 lg:px-4">{t(`gallery.photos.${photo.key}`)}</span>}
