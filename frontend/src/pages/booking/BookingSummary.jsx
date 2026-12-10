@@ -27,13 +27,13 @@ export default function BookingSummary({ barber, services, date, time, slotPrice
   ]
 
   return (
-    <aside aria-labelledby="summary-title" className={`rounded-lg bg-ink p-6 text-bone lg:sticky lg:top-28 lg:self-start ${className}`}>
+    <aside aria-labelledby="summary-title" className={`rounded-lg bg-paper-2 p-6 text-ink lg:sticky lg:top-28 lg:self-start ${className}`}>
       <h2 id="summary-title" className="text-2xl">{t('booking.summary.title')}</h2>
       <dl className="mt-4 space-y-3">
         {rows.map((row) => (
-          <div key={row.step} className="flex items-baseline justify-between gap-4 border-b border-ink-line pb-3">
+          <div key={row.step} className="flex items-baseline justify-between gap-4 border-b border-paper-line pb-3">
             <div>
-              <dt className="text-sm text-bone-dim">{row.label}</dt>
+              <dt className="text-sm text-muted">{row.label}</dt>
               <dd className="font-semibold">{row.value || '—'}</dd>
             </div>
             {row.value && (
@@ -46,13 +46,13 @@ export default function BookingSummary({ barber, services, date, time, slotPrice
       </dl>
       {totals && (
         <p className="mt-4 flex items-baseline justify-between">
-          <span className="text-bone-dim">
+          <span className="text-muted">
             {t('services.durationMinutes', { minutes: totals.duration })}
           </span>
           <span className="text-3xl font-semibold tabular-nums">{formatPrice(price, lang)}</span>
         </p>
       )}
-      <p className="mt-2 text-sm text-bone-dim">{t('booking.summary.payAtShop')}</p>
+      <p className="mt-2 text-sm text-muted">{t('booking.summary.payAtShop')}</p>
     </aside>
   )
 }

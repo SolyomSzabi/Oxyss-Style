@@ -14,6 +14,7 @@ import shopFloor from '../../assets/shop-floor.webp'
 import shopLounge from '../../assets/shop-lounge.webp'
 import shopMotorcycle from '../../assets/shop-motorcycle.webp'
 import PageHeader from '../../components/PageHeader.jsx'
+import Reveal from '../../components/Reveal.jsx'
 
 const PHOTOS = [
   { src: gallery1, key: 'lowFade' },
@@ -45,24 +46,26 @@ export default function Gallery() {
 
       <div className="site-container py-16 md:py-20">
         <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-10">
-          {PHOTOS.map((photo) => (
+          {PHOTOS.map((photo, index) => (
             <li key={photo.key}>
-              <figure>
+              <Reveal as="figure" style={{ '--i': index % 3 }}>
                 <button
                   type="button"
                   onClick={() => show(photo)}
-                  className="group block w-full overflow-hidden bg-paper-2"
+                  className="group block w-full"
                   aria-label={t('gallery.page.enlarge', { what: t(`gallery.photos.${photo.key}`) })}
                 >
-                  <img
-                    src={photo.src}
-                    alt=""
-                    loading="lazy"
-                    className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-                  />
+                  <span className="cut-in block overflow-hidden bg-paper-2">
+                    <img
+                      src={photo.src}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                  </span>
                 </button>
                 <figcaption className="mt-3 text-sm text-muted">{t(`gallery.photos.${photo.key}`)}</figcaption>
-              </figure>
+              </Reveal>
             </li>
           ))}
         </ul>
@@ -79,17 +82,17 @@ export default function Gallery() {
         ref={dialogRef}
         onClose={() => setOpen(null)}
         onClick={(event) => event.target === dialogRef.current && dialogRef.current.close()}
-        className="m-auto max-h-[92svh] max-w-[min(92vw,900px)] bg-transparent p-0 backdrop:bg-ink/90"
+        className="m-auto max-h-[92svh] max-w-[min(92vw,900px)] bg-transparent p-0 backdrop:bg-paper/90"
       >
         {open && (
           <figure className="flex flex-col">
             <img src={open.src} alt={t(`gallery.photos.${open.key}`)} className="max-h-[82svh] w-auto object-contain" />
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-bone">
+            <figcaption className="mt-3 flex items-center justify-between gap-4 text-ink">
               <span>{t(`gallery.photos.${open.key}`)}</span>
               <button
                 type="button"
                 onClick={() => dialogRef.current.close()}
-                className="btn-secondary btn-secondary--on-ink min-h-11 px-4 text-sm"
+                className="btn-secondary min-h-11 px-4 text-sm"
               >
                 {t('common.close')}
               </button>

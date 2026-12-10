@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import SectionTitle from '../../components/SectionTitle.jsx'
 import { useConsent } from '../../lib/consent.jsx'
 import { localeFor } from '../../lib/format.js'
 import { useApi } from '../../lib/useApi.js'
@@ -22,9 +23,9 @@ export default function HomeReviews() {
     <section aria-labelledby="reviews-title" className="bg-paper-2">
       <div className="site-container py-20 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="reviews-title" className="text-4xl md:text-6xl">
+          <SectionTitle id="reviews-title">
             {t('reviews.title')}
-          </h2>
+          </SectionTitle>
           {rating && (
             <p className="text-lg">
               <span className="text-4xl font-semibold">{rating}</span>

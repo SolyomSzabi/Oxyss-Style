@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import Reveal from '../../components/Reveal.jsx'
+import SectionTitle from '../../components/SectionTitle.jsx'
 import { useApi } from '../../lib/useApi.js'
 
 export default function HomeBarbers() {
@@ -13,14 +15,14 @@ export default function HomeBarbers() {
   return (
     <section aria-labelledby="barbers-title" className="site-container border-t border-paper-line py-20 md:py-28">
       <div className="grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-20">
-        <h2 id="barbers-title" className="text-4xl md:text-6xl">
+        <SectionTitle id="barbers-title">
           {t('home.barbers.title')}
-        </h2>
+        </SectionTitle>
         <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5">
-          {data.map((barber) => (
-            <li key={barber.id} className="flex flex-col items-start">
+          {data.map((barber, index) => (
+            <Reveal as="li" key={barber.id} style={{ '--i': index }} className="flex flex-col items-start">
               {barber.image_url ? (
-                <img src={barber.image_url} alt="" loading="lazy" className="block aspect-[4/5] w-full object-cover" />
+                <img src={barber.image_url} alt="" loading="lazy" className="cut-in block aspect-[4/5] w-full object-cover" />
               ) : (
                 // No photo yet: the initial stands in for it.
                 <div
@@ -35,7 +37,7 @@ export default function HomeBarbers() {
               <Link to={`/booking?barber=${encodeURIComponent(barber.id)}`} className="text-link mt-auto">
                 {t('home.barbers.book', { name: barber.name })}
               </Link>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>

@@ -11,7 +11,7 @@ const LEGAL_LINKS = [
   { to: '/terms', key: 'footer.legal.terms' },
 ]
 
-const linkClass = 'text-bone-dim transition-colors hover:text-bone'
+const linkClass = 'text-muted transition-colors hover:text-ink'
 // Footer links are small text; on a phone each still gets a 44px tall tap area.
 const tapClass = `${linkClass} inline-flex min-h-11 items-center md:min-h-0`
 
@@ -20,11 +20,11 @@ export default function SiteFooter() {
   const { openSettings } = useConsent()
 
   return (
-    <footer className="border-t border-ink-line bg-ink text-bone">
+    <footer className="border-t border-paper-line bg-paper-2 text-ink">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo className="h-16" />
-          <p className="mt-2 text-bone-dim">{t('footer.brand.tagline')}</p>
+          <p className="mt-2 text-muted">{t('footer.brand.tagline')}</p>
           <ul className="mt-3 flex gap-5 text-sm md:mt-5 md:gap-4">
             {SHOP.social.map((s) => (
               <li key={s.name}>
@@ -38,7 +38,7 @@ export default function SiteFooter() {
 
         <div>
           <h2 className="text-base">{t('footer.contactInfo.title')}</h2>
-          <address className="mt-2 text-sm not-italic text-bone-dim md:mt-3 md:space-y-2">
+          <address className="mt-2 text-sm not-italic text-muted md:mt-3 md:space-y-2">
             <p>
               <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className={tapClass}>
                 {t('footer.contactInfo.address')}
@@ -59,7 +59,7 @@ export default function SiteFooter() {
 
         <div>
           <h2 className="text-base">{t('footer.hoursTitle')}</h2>
-          <ul className="mt-3 space-y-2 text-sm text-bone-dim tabular-nums">
+          <ul className="mt-3 space-y-2 text-sm text-muted tabular-nums">
             <li>{t('footer.contactInfo.hours.weekdays')}</li>
             <li>{t('footer.contactInfo.hours.saturday')}</li>
             <li>{t('footer.closedSunday')}</li>
@@ -80,8 +80,8 @@ export default function SiteFooter() {
         </nav>
       </div>
 
-      <div className="border-t border-ink-line">
-        <div className="site-container flex flex-col gap-4 py-6 text-xs text-bone-dim lg:flex-row lg:items-center lg:justify-between">
+      <div className="border-t border-paper-line">
+        <div className="site-container flex flex-col gap-4 py-6 text-xs text-muted lg:flex-row lg:items-center lg:justify-between">
           <p>{t('footer.bottom.copyright')}</p>
           <ul className="flex flex-wrap gap-x-5 md:gap-y-2">
             {LEGAL_LINKS.map((link) => (
@@ -108,7 +108,7 @@ export default function SiteFooter() {
             </li>
           </ul>
         </div>
-        <p className="site-container pb-6 text-xs text-bone-dim">
+        <p className="site-container pb-6 text-xs text-muted">
           {t('footer.developer.madeBy')} {SHOP.developer.name},{' '}
           <a href={SHOP.developer.phoneHref} className={linkClass}>
             {SHOP.developer.phoneDisplay}

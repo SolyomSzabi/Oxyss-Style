@@ -12,16 +12,16 @@ export default function ConsentBanner() {
   return (
     <section
       aria-labelledby="consent-title"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-ink-line bg-ink text-bone"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-paper-line bg-paper-2 text-ink"
     >
       <div className="site-container flex flex-col gap-4 py-5 md:flex-row md:items-center md:gap-8">
         <div className="max-w-2xl">
           <h2 id="consent-title" className="text-xl">
             {t('consent.title')}
           </h2>
-          <p className="mt-1 text-sm text-bone-dim">
+          <p className="mt-1 text-sm text-muted">
             {t('consent.text')}{' '}
-            <Link to="/cookies" className="text-bone underline underline-offset-2">
+            <Link to="/cookies" className="text-ink underline underline-offset-2">
               {t('consent.policy')}
             </Link>
           </p>
@@ -30,14 +30,14 @@ export default function ConsentBanner() {
           <button
             type="button"
             onClick={() => choose(true)}
-            className="btn-primary btn-primary--on-ink min-h-11 px-4 text-sm"
+            className="btn-primary min-h-11 px-4 text-sm"
           >
             {t('consent.allowGoogle')}
           </button>
           <button
             type="button"
             onClick={() => choose(false)}
-            className="btn-secondary btn-secondary--on-ink min-h-11 px-4 text-sm"
+            className="btn-secondary min-h-11 px-4 text-sm"
           >
             {t('consent.necessaryOnly')}
           </button>

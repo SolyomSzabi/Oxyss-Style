@@ -1,16 +1,16 @@
-/** A photo with an optional caption under it. `aspect` is a Tailwind aspect class. */
-export default function Photo({
-  src,
-  alt = '',
-  caption,
-  aspect = 'aspect-[4/5]',
-  imgClassName = '',
-  className = '',
-}) {
+import Reveal from './Reveal.jsx'
+
+/**
+ * A photo, uncovered when it scrolls into view, with an optional caption under it.
+ * `order` staggers photos that stand side by side.
+ */
+export default function Photo({ src, alt = '', caption, order = 0, imgClassName = '', className = '' }) {
   return (
-    <figure className={className}>
-      <img src={src} alt={alt} loading="lazy" className={`block w-full object-cover ${aspect} ${imgClassName}`} />
+    <Reveal as="figure" className={className}>
+      <div className="cut-in overflow-hidden" style={{ '--i': order }}>
+        <img src={src} alt={alt} loading="lazy" className={`block aspect-[4/5] w-full object-cover ${imgClassName}`} />
+      </div>
       {caption && <figcaption className="mt-3 text-sm text-muted">{caption}</figcaption>}
-    </figure>
+    </Reveal>
   )
 }

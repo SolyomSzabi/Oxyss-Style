@@ -8,10 +8,10 @@ import Logo from './Logo.jsx'
 
 function navClass({ isActive }) {
   return [
-    'relative py-2 font-medium transition-colors',
+    'relative py-2 font-medium transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:bg-oak after:transition-transform after:duration-300',
     isActive
-      ? 'text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-oak'
-      : 'text-muted hover:text-ink',
+      ? 'text-ink'
+      : 'text-muted after:scale-x-0 hover:text-ink hover:after:scale-x-100',
   ].join(' ')
 }
 

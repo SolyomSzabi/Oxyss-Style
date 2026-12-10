@@ -6,7 +6,7 @@ import Logo from '../../components/Logo.jsx'
 import OpenStatus from '../../components/OpenStatus.jsx'
 import { SHOP } from '../../lib/shop.js'
 
-/* The logo crosses the edge of the photo and changes colour there; see .hero in index.css. */
+/* The photo opens along the scissors in the logo; see .hero in index.css. */
 export default function HomeHero() {
   const { t } = useTranslation()
 
@@ -14,14 +14,19 @@ export default function HomeHero() {
     <section className="hero">
       <Logo label={null} className="hero-logo" />
       <div className="hero-photo">
-        <img src={salon} alt={t('home.hero.photoAlt')} className="salon-tone" />
-        <div className="absolute inset-0 bg-ink/30" />
-        <Logo label={null} className="hero-logo text-bone" />
+        <div className="hero-drift absolute inset-0">
+          <img src={salon} alt={t('home.hero.photoAlt')} className="salon-tone" />
+          <div className="absolute inset-0 bg-paper/40" />
+        </div>
+        <Logo label={null} className="hero-logo" />
       </div>
+      <div aria-hidden="true" className="hero-seam" />
 
       <div className="relative site-container pb-12 lg:pb-0">
         <div className="lg:max-w-[29rem]">
-          <h1 className="text-3xl xl:text-4xl">{t('home.hero.title')}</h1>
+          <h1 className="text-3xl xl:text-4xl">
+            <span className="cut-in cut-in--now block">{t('home.hero.title')}</span>
+          </h1>
           <p className="mt-3 max-w-[40ch] text-ink-2 lg:text-lg">{t('home.hero.subtitle')}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 lg:mt-7">
             <Link to="/booking" className="btn-primary min-h-14 w-full px-8 text-lg sm:w-auto">

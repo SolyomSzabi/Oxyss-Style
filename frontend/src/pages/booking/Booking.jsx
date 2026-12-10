@@ -188,7 +188,7 @@ export default function Booking() {
             {errors.form && step === 'time' && (
               <p role="alert" className="mt-4 border-l-2 border-alert pl-3 text-lg">{errors.form}</p>
             )}
-            <div className="mt-6">
+            <div key={step} className="step-in mt-6">
               {step === 'barber' && (
                 <BarberStep barbers={barbers} selectedId={barber?.id} onSelect={(id) => choose({ barber: id, services: null, service: null, step: null, date: null })} />
               )}

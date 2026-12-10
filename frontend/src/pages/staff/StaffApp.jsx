@@ -25,43 +25,46 @@ for (const [lng, bundle] of Object.entries({ ro, hu, en })) {
 /** Everything under /staff. Loaded lazily, so public visitors never download it. */
 export default function StaffApp() {
   return (
-    <AuthProvider>
-      {/* React 19 moves this into <head>: the panel must not show up in search results. */}
-      <meta name="robots" content="noindex, nofollow" />
-      <Routes>
-        <Route path="login" element={<StaffLogin />} />
-        <Route
-          element={
-            <RequireStaff>
-              <StaffLayout />
-            </RequireStaff>
-          }
-        >
-          <Route index element={<Navigate to="appointments" replace />} />
-          <Route path="appointments" element={<Appointments />} />
-          <Route path="appointments/new" element={<ManualBooking />} />
-          <Route path="offers" element={<Offers />} />
-          <Route path="admin" element={<Navigate to="barbers" replace />} />
+    // .staff-panel switches the page to the light colours (index.css).
+    <div className="staff-panel contents">
+      <AuthProvider>
+        {/* React 19 moves this into <head>: the panel must not show up in search results. */}
+        <meta name="robots" content="noindex, nofollow" />
+        <Routes>
+          <Route path="login" element={<StaffLogin />} />
           <Route
-            path="admin/barbers"
             element={
-              <RequireAdmin>
-                <Barbers />
-              </RequireAdmin>
+              <RequireStaff>
+                <StaffLayout />
+              </RequireStaff>
             }
-          />
-          <Route
-            path="admin/services"
-            element={
-              <RequireAdmin>
-                <Services />
-              </RequireAdmin>
-            }
-          />
-          <Route path="schedule" element={<Schedule />} />
-          <Route path="*" element={<StaffNotFound />} />
-        </Route>
-      </Routes>
-    </AuthProvider>
+          >
+            <Route index element={<Navigate to="appointments" replace />} />
+            <Route path="appointments" element={<Appointments />} />
+            <Route path="appointments/new" element={<ManualBooking />} />
+            <Route path="offers" element={<Offers />} />
+            <Route path="admin" element={<Navigate to="barbers" replace />} />
+            <Route
+              path="admin/barbers"
+              element={
+                <RequireAdmin>
+                  <Barbers />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="admin/services"
+              element={
+                <RequireAdmin>
+                  <Services />
+                </RequireAdmin>
+              }
+            />
+            <Route path="schedule" element={<Schedule />} />
+            <Route path="*" element={<StaffNotFound />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </div>
   )
 }
