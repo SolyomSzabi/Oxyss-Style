@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton, secondaryButton } from '../../../components/staff/styles.js'
-import { patchDiff } from '../../../lib/patchDiff.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { patchDiff } from '../../../lib/patchDiff.ts'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
 
 const ID = /^[a-z0-9-]{2,32}$/

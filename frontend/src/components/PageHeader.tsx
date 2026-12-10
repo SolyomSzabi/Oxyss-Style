@@ -1,5 +1,5 @@
 /** The top of inner pages: a large title and an optional intro. */
-export default function PageHeader({ title, intro }) {
+export default function PageHeader({ title, intro }: { title: string; intro?: string }) {
   return (
     <header className="site-container pt-8 md:pt-20">
       <div className="border-b border-paper-line pb-7 md:pb-14">

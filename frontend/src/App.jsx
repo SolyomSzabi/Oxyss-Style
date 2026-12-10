@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 
 import Layout from './components/Layout.jsx'
-import Booking from './pages/booking/Booking.jsx'
+import Booking from './pages/booking/Booking.tsx'
 import Contact from './pages/contact/Contact.jsx'
 import Gallery from './pages/gallery/Gallery.jsx'
 import Home from './pages/home/Home.jsx'

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { faqItems } from '../../lib/faq.js'
+import { faqItems } from '../../lib/faq.ts'
 
 /** Questions that open one by one; the answers are in the page either way. */
 export default function Faq({ priceList }) {

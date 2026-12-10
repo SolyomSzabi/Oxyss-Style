@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
-import { localizedPath, rememberLanguage } from '../lib/language.js'
+import { localizedPath, rememberLanguage } from '../lib/language.ts'
 
 const LANGUAGES = [
   { code: 'ro', label: 'RO', name: 'Română' },

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { useAuth } from './staffAuth.jsx'
+import { useAuth } from './staffAuth.tsx'
 
 /**
  * GET `path` as the signed-in staff member. Returns { data, error, loading, reload, setData }.
@@ -12,20 +12,24 @@ import { useAuth } from './staffAuth.jsx'
  * - `pollMs`: refetch on that interval while the tab is visible, and when it comes back
  *   to the foreground.
  */
-export function useStaffQuery(path, { pollMs } = {}) {
+export function useStaffQuery<T>(path: string | null, { pollMs }: { pollMs?: number } = {}) {
   const { request } = useAuth()
-  const [result, setResult] = useState({ path: null, data: null, error: null })
+  const [result, setResult] = useState<{ path: string | null; data: T | null; error: unknown }>({
+    path: null,
+    data: null,
+    error: null,
+  })
   const [tick, setTick] = useState(0)
   const reload = useCallback(() => setTick((n) => n + 1), [])
 
   useEffect(() => {
     if (!path) return undefined
     let cancelled = false
-    request(path).then(
+    request<T>(path).then(
       (data) => {
         if (!cancelled) setResult({ path, data, error: null })
       },
-      (error) => {
+      (error: unknown) => {
         if (cancelled) return
         // Keep what we have for this path (a failed poll must not blank the screen).
         setResult((previous) => ({ path, data: previous.path === path ? previous.data : null, error }))
@@ -55,7 +59,7 @@ export function useStaffQuery(path, { pollMs } = {}) {
   }, [path, pollMs, reload])
 
   const setData = useCallback(
-    (updater) =>
+    (updater: (data: T | null) => T | null) =>
       setResult((previous) => (previous.path === path ? { ...previous, data: updater(previous.data) } : previous)),
     [path],
   )

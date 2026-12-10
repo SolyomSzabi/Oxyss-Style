@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import i18n from '../i18n.js'
 import { pageMeta } from './pageMeta.js'
-import { SHOP } from './shop.js'
+import { SHOP } from './shop.ts'
 
 const meta = (path, lang) => pageMeta(path, lang, i18n.getFixedT(lang))
 

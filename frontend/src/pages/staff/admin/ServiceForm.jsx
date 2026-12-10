@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton, secondaryButton } from '../../../components/staff/styles.js'
-import { parseDuration, parsePrice } from '../../../lib/offerInput.js'
-import { patchDiff } from '../../../lib/patchDiff.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { parseDuration, parsePrice } from '../../../lib/offerInput.ts'
+import { patchDiff } from '../../../lib/patchDiff.ts'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
 
 const LANGS = ['ro', 'hu', 'en']

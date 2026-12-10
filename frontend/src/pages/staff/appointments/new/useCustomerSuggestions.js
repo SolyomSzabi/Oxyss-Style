@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { useAuth } from '../../../../lib/staffAuth.jsx'
+import { useAuth } from '../../../../lib/staffAuth.tsx'
 
 const MIN_LENGTH = 2
 const PAUSE_MS = 250 // ask once the typing pauses, not on every key

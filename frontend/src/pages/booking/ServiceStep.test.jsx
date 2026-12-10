@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import '../../test/staffI18n.js'
-import { MAX_SERVICES } from '../../lib/bundle.js'
-import ServiceStep from './ServiceStep.jsx'
+import { MAX_SERVICES } from '../../lib/bundle.ts'
+import ServiceStep from './ServiceStep.tsx'
 
 const service = (id, name, category, price, minutes) => ({
   id,

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BARBERS } from '../../../test/appointmentFixtures.js'
 import { adminAccount, barberAccount, jsonResponse, renderStaff, signedIn, stubFetch } from '../../../test/staffTestUtils.jsx'
 import Offers from './Offers.jsx'
-import { parseDuration, parsePrice } from '../../../lib/offerInput.js'
+import { parseDuration, parsePrice } from '../../../lib/offerInput.ts'
 
 const SERVICES = [
   { id: 'cut', name: { ro: 'Tuns', hu: 'Hajvágás', en: 'Haircut' }, category: 'men', price: 60, duration_minutes: 30 },

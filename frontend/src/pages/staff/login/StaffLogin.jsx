@@ -6,7 +6,7 @@ import LanguageSwitcher from '../../../components/LanguageSwitcher.jsx'
 import Logo from '../../../components/Logo.jsx'
 import Notice from '../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../components/staff/styles.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 
 const REASONS = ['ended', 'expired', 'signedOut']
 

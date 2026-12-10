@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import PageHeader from '../../components/PageHeader.jsx'
+import PageHeader from '../../components/PageHeader.tsx'
 
 /*
   Shared frame for the legal pages. Their text is in Romanian only on purpose: the

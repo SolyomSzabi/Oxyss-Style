@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { serviceQuery } from '../../lib/bundle.js'
-import { formatPrice, localeFor } from '../../lib/format.js'
-import { useApi } from '../../lib/useApi.js'
+import type { Answer, Slot } from '../../api/types.ts'
+import { serviceQuery } from '../../lib/bundle.ts'
+import { formatPrice, localeFor } from '../../lib/format.ts'
+import { useApi } from '../../lib/useApi.ts'
 import {
   BOOKING_HORIZON_DAYS,
   addDays,
@@ -13,18 +14,37 @@ import {
   monthOf,
   shopToday,
   weekdayNames,
-} from '../../lib/dates.js'
+} from '../../lib/dates.ts'
 
-export default function TimeStep({ barberId, serviceIds, date, time, onSelectDate, onSelectTime, reloadKey }) {
+interface TimeStepProps {
+  barberId: string
+  serviceIds: string[]
+  date: string | null
+  time: string | null
+  onSelectDate: (date: string) => void
+  onSelectTime: (time: string, price: number) => void
+  /** Changes when availability must be fetched again. */
+  reloadKey: number
+}
+
+export default function TimeStep({
+  barberId,
+  serviceIds,
+  date,
+  time,
+  onSelectDate,
+  onSelectTime,
+  reloadKey,
+}: TimeStepProps) {
   const { t, i18n } = useTranslation()
   const locale = localeFor(i18n.resolvedLanguage)
   const today = shopToday()
   const lastDay = addDays(today, BOOKING_HORIZON_DAYS)
   const [month, setMonth] = useState(monthOf(date || today))
-  const slotsRef = useRef(null)
+  const slotsRef = useRef<HTMLElement>(null)
 
   // On a phone the times are under the calendar, out of sight: bring them up after a tap.
-  function pickDate(day) {
+  function pickDate(day: string) {
     onSelectDate(day)
     requestAnimationFrame(() => {
       const section = slotsRef.current
@@ -36,8 +56,12 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
 
   const base = `/barbers/${encodeURIComponent(barberId)}`
   const service = serviceQuery(serviceIds)
-  const available = useApi(`${base}/available-dates?${service}&month=${month}&r=${reloadKey}`)
-  const slots = useApi(date ? `${base}/slots?${service}&date=${date}&r=${reloadKey}` : null)
+  const available = useApi<Answer<'/barbers/{barber_id}/available-dates'>>(
+    `${base}/available-dates?${service}&month=${month}&r=${reloadKey}`,
+  )
+  const slots = useApi<Answer<'/barbers/{barber_id}/slots'>>(
+    date ? `${base}/slots?${service}&date=${date}&r=${reloadKey}` : null,
+  )
   const openDays = new Set(available.data?.dates ?? [])
 
   const canGoBack = month > monthOf(today)
@@ -87,7 +111,7 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
             ))}
           </tbody>
         </table>
-        {available.error && <p role="alert" className="mt-3">{t('booking.loadErrorShort')}</p>}
+        {available.error !== null && <p role="alert" className="mt-3">{t('booking.loadErrorShort')}</p>}
         {available.data && !available.data.dates.length && (
           <p className="mt-3 text-muted">{t('booking.time.noDaysThisMonth')}</p>
         )}
@@ -100,7 +124,7 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
         {date && (
           <div className="mt-4" aria-live="polite" aria-busy={slots.loading}>
             {slots.loading && <p className="text-muted">{t('common.loading')}</p>}
-            {slots.error && <p role="alert">{t('booking.loadErrorShort')}</p>}
+            {slots.error !== null && <p role="alert">{t('booking.loadErrorShort')}</p>}
             {slots.data && <SlotGrid slots={slots.data.slots} time={time} onSelect={onSelectTime} />}
           </div>
         )}
@@ -109,7 +133,16 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
   )
 }
 
-function DayButton({ day, open, selected, isToday, label, onClick }) {
+interface DayButtonProps {
+  day: string
+  open: boolean
+  selected: boolean
+  isToday: boolean
+  label: string
+  onClick: () => void
+}
+
+function DayButton({ day, open, selected, isToday, label, onClick }: DayButtonProps) {
   const number = Number(day.slice(8))
   if (!open) {
     return (
@@ -133,7 +166,14 @@ function DayButton({ day, open, selected, isToday, label, onClick }) {
   )
 }
 
-function MonthButton({ disabled, onClick, label, dir }) {
+interface MonthButtonProps {
+  disabled: boolean
+  onClick: () => void
+  label: string
+  dir: 'prev' | 'next'
+}
+
+function MonthButton({ disabled, onClick, label, dir }: MonthButtonProps) {
   return (
     <button
       type="button"
@@ -147,7 +187,13 @@ function MonthButton({ disabled, onClick, label, dir }) {
   )
 }
 
-function SlotGrid({ slots, time, onSelect }) {
+interface SlotGridProps {
+  slots: Slot[]
+  time: string | null
+  onSelect: TimeStepProps['onSelectTime']
+}
+
+function SlotGrid({ slots, time, onSelect }: SlotGridProps) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage
   const free = slots.filter((slot) => slot.available)

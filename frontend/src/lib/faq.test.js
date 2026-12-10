@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import i18n from '../i18n.js'
-import { faqItems } from './faq.js'
+import { faqItems } from './faq.ts'
 
 const service = (id, category, offers) => ({ id, category, offers })
 const barbers = [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { mailHref, telHref } from './contacts.js'
+import { mailHref, telHref } from './contacts.ts'
 
 describe('contact links', () => {
   it('builds tel: and mailto: links from valid values', () => {

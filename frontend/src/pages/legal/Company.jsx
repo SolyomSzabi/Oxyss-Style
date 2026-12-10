@@ -1,4 +1,4 @@
-import { SHOP } from '../../lib/shop.js'
+import { SHOP } from '../../lib/shop.ts'
 
 /** The legal identity of the business, shown on the legal pages (Romanian). */
 export default function Company() {

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 
 import OpenStatus from '../../components/OpenStatus.jsx'
-import PageHeader from '../../components/PageHeader.jsx'
+import PageHeader from '../../components/PageHeader.tsx'
 import { useConsent } from '../../lib/consent.jsx'
-import { SHOP } from '../../lib/shop.js'
+import { SHOP } from '../../lib/shop.ts'
 
 const MAP_EMBED =
   'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2712.6948477512888!2d22.86645967677371!3d47.16383061844748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x474865cedc1de883%3A0xeb99241c438a7776!2sOxyss%20Style!5e0!3m2!1shu!2sro!4v1763506134238!5m2!1shu!2sro'

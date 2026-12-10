@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import EmptyState from '../../../components/staff/EmptyState.jsx'
 import ErrorState from '../../../components/staff/ErrorState.jsx'
 import { primaryButton, secondaryButton } from '../../../components/staff/styles.js'
-import { useStaffQuery } from '../../../lib/useStaffQuery.js'
+import { useStaffQuery } from '../../../lib/useStaffQuery.ts'
 import AdminTabs from './AdminTabs.jsx'
 import BarberForm from './BarberForm.jsx'
 

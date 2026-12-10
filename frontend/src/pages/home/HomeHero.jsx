@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 
 import Logo from '../../components/Logo.jsx'
 import OpenStatus from '../../components/OpenStatus.jsx'
-import { photo } from '../../lib/photos.js'
-import { SHOP } from '../../lib/shop.js'
+import { photo } from '../../lib/photos.ts'
+import { SHOP } from '../../lib/shop.ts'
 
 /* The photo opens along the scissors in the logo; see .hero in index.css. */
 export default function HomeHero() {

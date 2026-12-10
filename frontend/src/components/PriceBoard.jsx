@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { formatPrice, localized } from '../lib/format.js'
+import { formatPrice, localized } from '../lib/format.ts'
 
 /**
  * One category as a price list with a column per barber, from usePriceList. Barbers who do

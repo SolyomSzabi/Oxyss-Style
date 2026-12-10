@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { localized } from '../../../../lib/format.js'
+import { localized } from '../../../../lib/format.ts'
 import { toMinutes, minuteToPx, PX_PER_MIN } from '../../../../lib/timeline.js'
 import { hatch } from './layout.js'
 

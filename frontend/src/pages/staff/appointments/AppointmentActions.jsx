@@ -5,8 +5,8 @@ import ConfirmButton from '../../../components/staff/ConfirmButton.jsx'
 import Notice from '../../../components/staff/Notice.jsx'
 import { primaryButton, secondaryButton } from '../../../components/staff/styles.js'
 import { allowedActions, shorterDurations } from '../../../lib/appointmentRules.js'
-import { shopNowTime, shopToday } from '../../../lib/dates.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { shopNowTime, shopToday } from '../../../lib/dates.ts'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
 
 /**

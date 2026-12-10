@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 
 import Reveal from '../../components/Reveal.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
-import { portrait } from '../../lib/photos.js'
-import { useApi } from '../../lib/useApi.js'
+import { portrait } from '../../lib/photos.ts'
+import { useApi } from '../../lib/useApi.ts'
 
 export default function HomeBarbers() {
   const { t } = useTranslation()

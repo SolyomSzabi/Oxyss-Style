@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
-import { addDays, formatDay, shopToday, weekDays } from '../../../lib/dates.js'
-import { localeFor } from '../../../lib/format.js'
+import { addDays, formatDay, shopToday, weekDays } from '../../../lib/dates.ts'
+import { localeFor } from '../../../lib/format.ts'
 
 const arrow =
   'inline-flex min-h-11 min-w-11 items-center justify-center border border-ink text-xl transition-colors hover:bg-ink hover:text-bone'

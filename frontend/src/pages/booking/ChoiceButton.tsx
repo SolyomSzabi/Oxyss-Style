@@ -1,8 +1,18 @@
+import type { ReactNode } from 'react'
+
+interface ChoiceButtonProps {
+  selected: boolean
+  onClick: () => void
+  disabled?: boolean
+  children: ReactNode
+  className?: string
+}
+
 /**
  * A large selectable option (stylist, service). The selected one turns ink with
  * white text.
  */
-export default function ChoiceButton({ selected, onClick, disabled = false, children, className = '' }) {
+export default function ChoiceButton({ selected, onClick, disabled = false, children, className = '' }: ChoiceButtonProps) {
   return (
     <button
       type="button"

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 
-import { useAuth } from '../../lib/staffAuth.jsx'
+import { useAuth } from '../../lib/staffAuth.tsx'
 
 const ITEMS = [
   { to: '/staff/appointments', key: 'nav.appointments', exact: true },

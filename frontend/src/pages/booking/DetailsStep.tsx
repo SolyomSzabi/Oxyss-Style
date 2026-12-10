@@ -1,25 +1,44 @@
+import type { ChangeEvent, SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 const inputClass =
   'mt-1 block w-full min-h-12 rounded-md border border-ink/40 bg-bone px-3 text-base focus:border-ink aria-[invalid=true]:border-alert'
 
+export interface BookingForm {
+  name: string
+  phone: string
+  email: string
+  note: string
+}
+
+/** Messages by field; `form` is for the ones that belong to no field. */
+export type BookingErrors = Partial<Record<keyof BookingForm | 'form', string>>
+
+interface DetailsStepProps {
+  values: BookingForm
+  onChange: (name: keyof BookingForm, value: string) => void
+  errors: BookingErrors
+  submitting: boolean
+  onSubmit: () => void
+}
+
 /** Contact details form. `errors` maps field names to messages from the server. */
-export default function DetailsStep({ values, onChange, errors, submitting, onSubmit }) {
+export default function DetailsStep({ values, onChange, errors, submitting, onSubmit }: DetailsStepProps) {
   const { t } = useTranslation()
 
-  function field(name) {
+  function field(name: keyof BookingForm) {
     return {
       id: `booking-${name}`,
       name,
       value: values[name],
-      onChange: (event) => onChange(name, event.target.value),
-      'aria-invalid': errors[name] ? true : undefined,
+      onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(name, event.target.value),
+      'aria-invalid': errors[name] ? (true as const) : undefined,
       'aria-describedby': errors[name] ? `booking-${name}-error` : undefined,
     }
   }
 
-  function handleSubmit(event) {
+  function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
     onSubmit()
   }
@@ -75,7 +94,7 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
   )
 }
 
-function FieldError({ name, errors }) {
+function FieldError({ name, errors }: { name: keyof BookingForm; errors: BookingErrors }) {
   if (!errors[name]) return null
   return (
     <p id={`booking-${name}-error`} className="mt-1 text-sm font-semibold text-alert">

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
 import { groupBy } from '../../../lib/appointmentList.js'
-import { formatDay } from '../../../lib/dates.js'
-import { localeFor } from '../../../lib/format.js'
+import { formatDay } from '../../../lib/dates.ts'
+import { localeFor } from '../../../lib/format.ts'
 import { useMediaQuery } from '../../../lib/useMediaQuery.js'
 import AppointmentCard from './AppointmentCard.jsx'
 

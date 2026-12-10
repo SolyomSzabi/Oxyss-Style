@@ -2,21 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
-import PageHeader from '../../components/PageHeader.jsx'
-import { ApiError, api } from '../../lib/api.js'
-import { parseServiceIds, pickServices } from '../../lib/bundle.js'
-import { useApi } from '../../lib/useApi.js'
-import BarberStep from './BarberStep.jsx'
-import BookingDone from './BookingDone.jsx'
-import BookingSummary from './BookingSummary.jsx'
-import DetailsStep from './DetailsStep.jsx'
-import ServiceStep from './ServiceStep.jsx'
-import TimeStep from './TimeStep.jsx'
+import type { Answer, BookingConfirmation, BookingRequest, Lang } from '../../api/types.ts'
+import PageHeader from '../../components/PageHeader.tsx'
+import { ApiError, api } from '../../lib/api.ts'
+import { parseServiceIds, pickServices } from '../../lib/bundle.ts'
+import { useApi } from '../../lib/useApi.ts'
+import BarberStep from './BarberStep.tsx'
+import BookingDone from './BookingDone.tsx'
+import BookingSummary, { type EditableStep } from './BookingSummary.tsx'
+import DetailsStep, { type BookingErrors, type BookingForm } from './DetailsStep.tsx'
+import ServiceStep from './ServiceStep.tsx'
+import TimeStep from './TimeStep.tsx'
 
-const STEPS = ['barber', 'service', 'time', 'details']
-const EMPTY_FORM = { name: '', phone: '', email: '', note: '' }
+const STEPS = ['barber', 'service', 'time', 'details'] as const
+const EMPTY_FORM: BookingForm = { name: '', phone: '', email: '', note: '' }
 // Server field names -> form field names, for 422 messages.
-const FIELD_OF = { customer_name: 'name', customer_phone: 'phone', customer_email: 'email', note: 'note' }
+const FIELD_OF: Partial<Record<string, keyof BookingForm>> = { customer_name: 'name', customer_phone: 'phone', customer_email: 'email', note: 'note' }
 
 /*
   Stylist, services (?services=cut,color) and day live in the URL, so links like
@@ -26,18 +27,20 @@ const FIELD_OF = { customer_name: 'name', customer_phone: 'phone', customer_emai
 export default function Booking() {
   const { t, i18n } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const [time, setTime] = useState(null)
-  const [slotPrice, setSlotPrice] = useState(null)
+  const [time, setTime] = useState<string | null>(null)
+  const [slotPrice, setSlotPrice] = useState<number | null>(null)
   const [form, setForm] = useState(EMPTY_FORM)
-  const [errors, setErrors] = useState({})
+  const [errors, setErrors] = useState<BookingErrors>({})
   const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(null)
+  const [done, setDone] = useState<BookingConfirmation | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const stepRef = useRef(null)
+  const stepRef = useRef<HTMLHeadingElement>(null)
 
-  const barbers = useApi('/barbers')
+  const barbers = useApi<Answer<'/barbers'>>('/barbers')
   const barber = barbers.data?.find((b) => b.id === params.get('barber')) ?? null
-  const services = useApi(barber ? `/barbers/${encodeURIComponent(barber.id)}/services` : null)
+  const services = useApi<Answer<'/barbers/{barber_id}/services'>>(
+    barber ? `/barbers/${encodeURIComponent(barber.id)}/services` : null,
+  )
   // ?service=x is the single-service link format from before bundles.
   const serviceIds = parseServiceIds(params.get('services') ?? params.get('service'))
   // Booked together in one slot; null until the customer confirmed the service step.
@@ -46,7 +49,7 @@ export default function Booking() {
   const editingServices = params.get('step') === 'service'
   const date = barber && chosen && !editingServices ? params.get('date') : null
 
-  const step = !barber ? 'barber' : !chosen || editingServices ? 'service' : !date || !time ? 'time' : 'details'
+  const step: (typeof STEPS)[number] = !barber ? 'barber' : !chosen || editingServices ? 'service' : !date || !time ? 'time' : 'details'
   const stepIndex = STEPS.indexOf(step)
 
   // Bring the next step into view (and to screen readers) after the user's own choice;
@@ -59,7 +62,7 @@ export default function Booking() {
     stepRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [step])
 
-  function choose(next) {
+  function choose(next: Partial<Record<'barber' | 'services' | 'service' | 'step' | 'date', string | null>>) {
     userMoved.current = true
     // Changing an earlier choice clears the ones after it.
     const updated = new URLSearchParams(params)
@@ -74,7 +77,7 @@ export default function Booking() {
 
   // Ticks go into the current history entry (no new one), so the browser's Back from the
   // time step returns to the service step with them still ticked.
-  function keepPicks(ids) {
+  function keepPicks(ids: string[]) {
     const updated = new URLSearchParams(params)
     updated.delete('service')
     if (ids.length > 0) {
@@ -87,31 +90,29 @@ export default function Booking() {
     setParams(updated, { replace: true })
   }
 
-  function edit(target) {
+  function edit(target: EditableStep) {
     if (target === 'barber') choose({ barber: null, services: null, service: null, step: null, date: null })
     if (target === 'service') choose({ step: 'service', date: null })
     if (target === 'time') choose({ date: null })
   }
 
   async function submit() {
+    if (!barber || !chosen || !date || !time) return
     setSubmitting(true)
     setErrors({})
     try {
-      const appointment = await api('/appointments', {
-        method: 'POST',
-        body: {
-          barber_id: barber.id,
-          service_ids: chosen.map((s) => s.id),
-          date,
-          time,
-          customer_name: form.name.trim(),
-          customer_phone: form.phone.trim(),
-          customer_email: form.email.trim(),
-          note: form.note.trim() || null,
-          lang: i18n.resolvedLanguage,
-        },
-      })
-      setDone(appointment)
+      const body: BookingRequest = {
+        barber_id: barber.id,
+        service_ids: chosen.map((s) => s.id),
+        date,
+        time,
+        customer_name: form.name.trim(),
+        customer_phone: form.phone.trim(),
+        customer_email: form.email.trim(),
+        note: form.note.trim() || null,
+        lang: i18n.resolvedLanguage as Lang,
+      }
+      setDone(await api<BookingConfirmation>('/appointments', { method: 'POST', body }))
       setForm(EMPTY_FORM)
       window.scrollTo({ top: 0 })
     } catch (error) {
@@ -121,8 +122,8 @@ export default function Booking() {
     }
   }
 
-  function handleError(error) {
-    const status = error instanceof ApiError ? error.status : 0
+  function handleError(error: unknown) {
+    const { status, detail } = error instanceof ApiError ? error : { status: 0, detail: null }
     if (status === 409) {
       // Someone else took the slot: back to the times, with fresh availability.
       userMoved.current = true
@@ -130,10 +131,10 @@ export default function Booking() {
       setSlotPrice(null)
       setReloadKey((k) => k + 1)
       setErrors({ form: t('booking.errors.slotTaken') })
-    } else if (status === 422 && Array.isArray(error.detail)) {
-      const fieldErrors = {}
-      for (const item of error.detail) {
-        const field = FIELD_OF[item.loc?.at(-1)]
+    } else if (status === 422 && Array.isArray(detail)) {
+      const fieldErrors: BookingErrors = {}
+      for (const item of detail as { loc?: string[] }[]) {
+        const field = FIELD_OF[item.loc?.at(-1) ?? '']
         if (field) fieldErrors[field] = t(`booking.errors.${field}`)
       }
       setErrors(Object.keys(fieldErrors).length ? fieldErrors : { form: t('booking.errors.generic') })
@@ -200,7 +201,7 @@ export default function Booking() {
                   onConfirm={(ids) => choose({ services: ids.join(','), service: null, step: null, date: null })}
                 />
               )}
-              {step === 'time' && (
+              {step === 'time' && barber && chosen && (
                 <TimeStep
                   barberId={barber.id}
                   serviceIds={chosen.map((s) => s.id)}

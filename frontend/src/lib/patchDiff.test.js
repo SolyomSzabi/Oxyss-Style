@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { patchDiff } from './patchDiff.js'
+import { patchDiff } from './patchDiff.ts'
 
 describe('patchDiff', () => {
   const original = { name: 'Amy', image_url: null, sort_order: 1, active: true, label: { ro: 'a', hu: 'b', en: 'c' } }

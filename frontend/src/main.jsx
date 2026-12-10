@@ -4,8 +4,8 @@ import { BrowserRouter } from 'react-router'
 
 import App from './App.jsx'
 import { ConsentProvider } from './lib/consent.jsx'
-import { languageOfPath, languagePrefix } from './lib/language.js'
-import { setPrefetched } from './lib/prefetched.js'
+import { languageOfPath, languagePrefix } from './lib/language.ts'
+import { setPrefetched } from './lib/prefetched.ts'
 import './i18n.js'
 import './index.css'
 

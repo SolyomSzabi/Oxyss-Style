@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import SectionTitle from '../../components/SectionTitle.jsx'
 import { useConsent } from '../../lib/consent.jsx'
-import { localeFor } from '../../lib/format.js'
-import { useApi } from '../../lib/useApi.js'
+import { localeFor } from '../../lib/format.ts'
+import { useApi } from '../../lib/useApi.ts'
 
 /*
   Review texts come through our own API, so they show for everyone. Reviewer photos load

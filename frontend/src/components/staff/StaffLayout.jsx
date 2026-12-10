@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router'
 
-import { useAuth } from '../../lib/staffAuth.jsx'
+import { useAuth } from '../../lib/staffAuth.tsx'
 import LanguageSwitcher from '../LanguageSwitcher.jsx'
 import Logo from '../Logo.jsx'
 import StaffNav from './StaffNav.jsx'

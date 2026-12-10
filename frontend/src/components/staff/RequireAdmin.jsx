@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { useAuth } from '../../lib/staffAuth.jsx'
+import { useAuth } from '../../lib/staffAuth.tsx'
 
 /** Admin pages show an inline "admin only" panel to everyone else. */
 export default function RequireAdmin({ children }) {

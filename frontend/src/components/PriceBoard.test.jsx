@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import i18n from '../i18n.js'
-import { usePriceList } from '../lib/usePriceList.js'
+import { usePriceList } from '../lib/usePriceList.ts'
 import PriceBoard from './PriceBoard.jsx'
 
 const service = (id, price, minutes = 30) => ({

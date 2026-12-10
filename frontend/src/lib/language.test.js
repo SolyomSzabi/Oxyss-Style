@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { initialLanguage, languageOfPath, localizedPath } from './language.js'
+import { initialLanguage, languageOfPath, localizedPath } from './language.ts'
 
 test('the address holds the language', () => {
   expect(localizedPath('ro', '/')).toBe('/')

@@ -4,15 +4,15 @@ import { StaticRouter } from 'react-router'
 
 import App from './App.jsx'
 import i18n from './i18n.js'
-import { api } from './lib/api.js'
+import { api } from './lib/api.ts'
 import { ConsentProvider } from './lib/consent.jsx'
-import { LANGUAGES, languagePrefix, localizedPath } from './lib/language.js'
+import { LANGUAGES, languagePrefix, localizedPath } from './lib/language.ts'
 import { LEGAL_PAGES, PAGES, pageMeta, pageUrl } from './lib/pageMeta.js'
-import { photo } from './lib/photos.js'
-import { setPrefetched } from './lib/prefetched.js'
-import { SHOP } from './lib/shop.js'
+import { photo } from './lib/photos.ts'
+import { setPrefetched } from './lib/prefetched.ts'
+import { SHOP } from './lib/shop.ts'
 import { businessData, faqData } from './lib/structuredData.js'
-import { priceListPaths, prefetchedPriceList } from './lib/usePriceList.js'
+import { priceListPaths, prefetchedPriceList } from './lib/usePriceList.ts'
 
 /* Build-time only: scripts/prerender.js turns this into the HTML files. */
 

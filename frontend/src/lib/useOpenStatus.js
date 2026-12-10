@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { localeFor } from './format.js'
-import { openingStatus, weekdayName } from './hours.js'
+import { localeFor } from './format.ts'
+import { openingStatus, weekdayName } from './hours.ts'
 
 /**
  * Whether the shop is open right now, refreshed every minute.

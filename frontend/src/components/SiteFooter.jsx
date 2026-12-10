@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { useConsent } from '../lib/consent.jsx'
-import { NAV_LINKS, SHOP } from '../lib/shop.js'
+import { NAV_LINKS, SHOP } from '../lib/shop.ts'
 import Logo from './Logo.jsx'
 
 const LEGAL_LINKS = [

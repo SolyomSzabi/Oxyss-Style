@@ -1,18 +1,39 @@
 import { useTranslation } from 'react-i18next'
 
-import { bundleTotals } from '../../lib/bundle.js'
-import { formatPrice, localeFor, localized } from '../../lib/format.js'
-import { formatDay } from '../../lib/dates.js'
+import type { Barber, Service } from '../../api/types.ts'
+import { bundleTotals } from '../../lib/bundle.ts'
+import { formatPrice, localeFor, localized } from '../../lib/format.ts'
+import { formatDay } from '../../lib/dates.ts'
+
+/** The steps the customer can go back to. */
+export type EditableStep = 'barber' | 'service' | 'time'
+
+interface BookingSummaryProps {
+  barber: Barber | null
+  services: Service[] | null
+  date: string | null
+  time: string | null
+  slotPrice: number | null
+  onEdit: (step: EditableStep) => void
+  className?: string
+}
 
 /** What has been chosen so far; each line links back to its step. `services` are booked
     together, so duration and price are their sums (the slot price wins after hours). */
-export default function BookingSummary({ barber, services, date, time, slotPrice, onEdit, className = '' }) {
+export default function BookingSummary({
+  barber,
+  services,
+  date,
+  time,
+  slotPrice,
+  onEdit,
+  className = '',
+}: BookingSummaryProps) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage
   const totals = services ? bundleTotals(services) : null
-  const price = slotPrice ?? totals?.price
 
-  const rows = [
+  const rows: { step: EditableStep; label: string; value: string | null | undefined }[] = [
     { step: 'barber', label: t('booking.summary.barber'), value: barber?.name },
     {
       step: 'service',
@@ -49,7 +70,7 @@ export default function BookingSummary({ barber, services, date, time, slotPrice
           <span className="text-muted">
             {t('services.durationMinutes', { minutes: totals.duration })}
           </span>
-          <span className="text-3xl font-semibold tabular-nums">{formatPrice(price, lang)}</span>
+          <span className="text-3xl font-semibold tabular-nums">{formatPrice(slotPrice ?? totals.price, lang)}</span>
         </p>
       )}
       <p className="mt-2 text-sm text-muted">{t('booking.summary.payAtShop')}</p>

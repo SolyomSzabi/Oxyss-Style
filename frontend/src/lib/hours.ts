@@ -4,7 +4,10 @@
 */
 export const SHOP_TIME_ZONE = 'Europe/Bucharest'
 
-export const OPENING_HOURS = {
+/** Hours by weekday; a closed day is missing. */
+type WeekHours = Partial<Record<number, [from: number, to: number]>>
+
+export const OPENING_HOURS: WeekHours = {
   0: [9, 19],
   1: [9, 19],
   2: [9, 19],
@@ -15,7 +18,7 @@ export const OPENING_HOURS = {
 
 // After closing, services with an after-hours price can still be booked (hours, shop time).
 // Must match AFTER_HOURS in backend/app/services/schedule.py.
-export const AFTER_HOURS = {
+export const AFTER_HOURS: WeekHours = {
   0: [19, 21],
   1: [19, 21],
   2: [19, 21],
@@ -24,9 +27,9 @@ export const AFTER_HOURS = {
   5: [13, 15],
 }
 
-const WEEKDAY_INDEX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
+const WEEKDAY_INDEX: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
 
-function shopClock(now) {
+function shopClock(now: Date) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: SHOP_TIME_ZONE,
     weekday: 'short',
@@ -34,9 +37,9 @@ function shopClock(now) {
     minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(now)
-  const get = (type) => parts.find((p) => p.type === type)?.value
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? ''
   return {
-    weekday: WEEKDAY_INDEX[get('weekday')],
+    weekday: WEEKDAY_INDEX[get('weekday')] ?? 0,
     minutes: Number(get('hour')) * 60 + Number(get('minute')),
   }
 }
@@ -62,7 +65,7 @@ export function openingStatus(now = new Date()) {
 }
 
 /** The weekday name `daysAhead` days from now, in the shop's time zone. */
-export function weekdayName(daysAhead, locale, now = new Date()) {
+export function weekdayName(daysAhead: number, locale: string, now = new Date()) {
   const later = new Date(now.getTime() + daysAhead * 24 * 60 * 60 * 1000)
   return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: SHOP_TIME_ZONE }).format(later)
 }

@@ -2,8 +2,8 @@ import { render } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { vi } from 'vitest'
 
-import { AuthProvider } from '../lib/staffAuth.jsx'
-import { saveSession } from '../lib/staffSession.js'
+import { AuthProvider } from '../lib/staffAuth.tsx'
+import { saveSession } from '../lib/staffSession.ts'
 import './staffI18n.js'
 
 export const barberAccount = { username: 'demo', barber_id: 'demo-1', barber_name: 'Demo', is_admin: false }

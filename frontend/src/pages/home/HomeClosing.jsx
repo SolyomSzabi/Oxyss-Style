@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import SectionTitle from '../../components/SectionTitle.jsx'
-import { photo } from '../../lib/photos.js'
-import { SHOP } from '../../lib/shop.js'
+import { photo } from '../../lib/photos.ts'
+import { SHOP } from '../../lib/shop.ts'
 
 /* The page ends in the lounge with the booking button; the photo is cut like the hero's. */
 export default function HomeClosing() {

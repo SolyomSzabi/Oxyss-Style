@@ -4,7 +4,7 @@ import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { LocationProbe, stubFetch } from '../../test/staffTestUtils.jsx'
-import Booking from './Booking.jsx'
+import Booking from './Booking.tsx'
 
 const name = (en) => ({ ro: en, hu: en, en })
 const SERVICES = [

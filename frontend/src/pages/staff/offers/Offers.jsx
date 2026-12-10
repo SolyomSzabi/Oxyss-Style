@@ -4,9 +4,9 @@ import { useSearchParams } from 'react-router'
 import EmptyState from '../../../components/staff/EmptyState.jsx'
 import ErrorState from '../../../components/staff/ErrorState.jsx'
 import { inputClass } from '../../../components/staff/styles.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
-import { useApi } from '../../../lib/useApi.js'
-import { useStaffQuery } from '../../../lib/useStaffQuery.js'
+import { useAuth } from '../../../lib/staffAuth.tsx'
+import { useApi } from '../../../lib/useApi.ts'
+import { useStaffQuery } from '../../../lib/useStaffQuery.ts'
 import OfferRow from './OfferRow.jsx'
 
 /** Which services the barber does, with their own price and duration. */

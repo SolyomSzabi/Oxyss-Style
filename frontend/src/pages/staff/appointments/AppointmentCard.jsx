@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
 import StatusBadge from '../../../components/staff/StatusBadge.jsx'
-import { mailHref, telHref } from '../../../lib/contacts.js'
-import { formatPrice, localized } from '../../../lib/format.js'
+import { mailHref, telHref } from '../../../lib/contacts.ts'
+import { formatPrice, localized } from '../../../lib/format.ts'
 
 const linkClass = 'inline-flex min-h-11 items-center underline underline-offset-2 break-all'
 

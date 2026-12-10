@@ -3,7 +3,7 @@
   screen and which parts of a barber's column are not bookable. Pure functions; times are
   minutes since midnight in shop time, dates are 'YYYY-MM-DD'.
 */
-import { AFTER_HOURS, OPENING_HOURS } from './hours.js'
+import { AFTER_HOURS, OPENING_HOURS } from './hours.ts'
 
 export const PX_PER_MIN = 2
 export const SNAP_MIN = 5

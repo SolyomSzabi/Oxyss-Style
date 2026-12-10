@@ -1,10 +1,18 @@
 import { useTranslation } from 'react-i18next'
 
-import { portrait } from '../../lib/photos.js'
-import ChoiceButton from './ChoiceButton.jsx'
-import StepStatus from './StepStatus.jsx'
+import type { Barber } from '../../api/types.ts'
+import { portrait } from '../../lib/photos.ts'
+import type { Query } from '../../lib/useApi.ts'
+import ChoiceButton from './ChoiceButton.tsx'
+import StepStatus from './StepStatus.tsx'
 
-export default function BarberStep({ barbers, selectedId, onSelect }) {
+interface BarberStepProps {
+  barbers: Query<Barber[]>
+  selectedId: string | undefined
+  onSelect: (id: string) => void
+}
+
+export default function BarberStep({ barbers, selectedId, onSelect }: BarberStepProps) {
   const { t } = useTranslation()
 
   return (

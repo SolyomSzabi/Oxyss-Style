@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../components/staff/styles.js'
-import { shopToday } from '../../../lib/dates.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { shopToday } from '../../../lib/dates.ts'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
 
 /** Adds a break for the signed-in barber (admins can pick the barber). */

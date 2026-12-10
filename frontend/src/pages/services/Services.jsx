@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import PageHeader from '../../components/PageHeader.jsx'
+import PageHeader from '../../components/PageHeader.tsx'
 import PriceBoard from '../../components/PriceBoard.jsx'
-import { SHOP } from '../../lib/shop.js'
-import { usePriceList } from '../../lib/usePriceList.js'
+import { SHOP } from '../../lib/shop.ts'
+import { usePriceList } from '../../lib/usePriceList.ts'
 import Faq from './Faq.jsx'
 
 const CATEGORIES = ['men', 'women', 'children']

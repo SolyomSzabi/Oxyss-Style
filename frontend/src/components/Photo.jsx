@@ -1,4 +1,4 @@
-import { photo } from '../lib/photos.js'
+import { photo } from '../lib/photos.ts'
 import Reveal from './Reveal.jsx'
 
 /**

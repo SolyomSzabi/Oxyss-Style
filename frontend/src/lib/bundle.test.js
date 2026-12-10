@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { MAX_SERVICES, bundleTotals, parseServiceIds, pickServices, serviceIdsOf, serviceQuery } from './bundle.js'
+import { MAX_SERVICES, bundleTotals, parseServiceIds, pickServices, serviceIdsOf, serviceQuery } from './bundle.ts'
 
 const LIST = [
   { id: 'cut', price: 60, duration_minutes: 30 },

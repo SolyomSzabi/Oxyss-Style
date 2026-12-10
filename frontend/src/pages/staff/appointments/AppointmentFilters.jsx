@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 
 const STATUSES = ['pending', 'confirmed', 'completed', 'no_show', 'cancelled']
 

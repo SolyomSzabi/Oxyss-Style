@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../../components/staff/Notice.jsx'
-import { MAX_SERVICES, bundleTotals } from '../../../../lib/bundle.js'
-import { formatPrice, localized } from '../../../../lib/format.js'
+import { MAX_SERVICES, bundleTotals } from '../../../../lib/bundle.ts'
+import { formatPrice, localized } from '../../../../lib/format.ts'
 import { errorKey } from '../../../../lib/staffErrors.js'
 
 /**

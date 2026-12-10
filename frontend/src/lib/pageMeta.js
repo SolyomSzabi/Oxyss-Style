@@ -1,5 +1,5 @@
-import { LANGUAGES, localizedPath } from './language.js'
-import { SHOP } from './shop.js'
+import { LANGUAGES, localizedPath } from './language.ts'
+import { SHOP } from './shop.ts'
 
 /** The public pages search engines should know, each in three languages. */
 export const PAGES = { '/': 'home', '/services': 'services', '/gallery': 'gallery', '/contact': 'contact', '/booking': 'booking' }

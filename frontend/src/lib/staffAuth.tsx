@@ -1,22 +1,40 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
-import { ApiError, api } from './api.js'
-import { clearSession, loadSession, saveSession, withAccount } from './staffSession.js'
+import type { Account, LoginAnswer } from '../api/types.ts'
+import { ApiError, type ApiOptions, api } from './api.ts'
+import { type StaffSession, clearSession, loadSession, saveSession, withAccount } from './staffSession.ts'
+
+type EndReason = 'ended' | 'expired' | 'signedOut'
+
+interface StaffAuth {
+  /** 'checking': a stored session is being confirmed with the server. */
+  status: 'checking' | 'in' | 'out'
+  endReason: EndReason | null
+  account: Account | null
+  isAdmin: boolean
+  canManage: (barberId: string) => boolean
+  login: (username: string, password: string) => Promise<Account>
+  logout: () => Promise<void>
+  expire: (reason?: EndReason) => void
+  refreshMe: () => Promise<Account | null>
+  /** An API call with the session's token; an expired session leads to the login page. */
+  request: <T>(path: string, options?: ApiOptions) => Promise<T>
+}
 
 /*
   Staff sign-in state for the /staff subtree. The token lives in React state and in
   sessionStorage (read once at mount). It is never put in a URL, a log line or an
   error message.
 */
-const AuthContext = createContext(null)
+const AuthContext = createContext<StaffAuth | null>(null)
 
 const LOGIN_PATH = '/staff/login'
 const MAX_TIMEOUT_MS = 2 ** 31 - 1
 
-async function callApi(path, options) {
+async function callApi<T>(path: string, options?: ApiOptions): Promise<T> {
   try {
-    return await api(path, options)
+    return await api<T>(path, options)
   } catch (error) {
     // fetch() rejects with a TypeError when the server cannot be reached.
     if (error instanceof TypeError) throw new ApiError(0, null)
@@ -24,31 +42,31 @@ async function callApi(path, options) {
   }
 }
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [session, setSession] = useState(loadSession)
-  const [status, setStatus] = useState(session ? 'checking' : 'out')
+  const [session, setSession] = useState(() => loadSession())
+  const [status, setStatus] = useState<StaffAuth['status']>(session ? 'checking' : 'out')
   // Why the last session ended; the login page explains it.
-  const [endReason, setEndReason] = useState(null)
+  const [endReason, setEndReason] = useState<EndReason | null>(null)
 
   // Always the latest values, for callbacks that must stay stable.
   const sessionRef = useRef(session)
   const navigateRef = useRef(navigate)
-  const refreshRef = useRef(null)
+  const refreshRef = useRef<StaffAuth['refreshMe'] | null>(null)
   const locationRef = useRef(location)
   useEffect(() => {
     navigateRef.current = navigate
     locationRef.current = location
   })
 
-  const apply = useCallback((next) => {
+  const apply = useCallback((next: StaffSession | null) => {
     sessionRef.current = next
     setSession(next)
   }, [])
 
   const expire = useCallback(
-    (reason = 'ended') => {
+    (reason: EndReason = 'ended') => {
       clearSession()
       apply(null)
       setStatus('out')
@@ -61,7 +79,7 @@ export function AuthProvider({ children }) {
   )
 
   const call = useCallback(
-    async (path, options, refreshOn403) => {
+    async <T,>(path: string, options: ApiOptions | undefined, refreshOn403: boolean): Promise<T> => {
       const current = sessionRef.current
       if (!current) {
         expire('ended')
@@ -72,7 +90,7 @@ export function AuthProvider({ children }) {
         throw new ApiError(401, null)
       }
       try {
-        return await callApi(path, { ...options, token: current.token })
+        return await callApi<T>(path, { ...options, token: current.token })
       } catch (error) {
         if (error instanceof ApiError) {
           // Only react if this is still the same session (not a newer sign-in).
@@ -86,7 +104,7 @@ export function AuthProvider({ children }) {
   )
 
   const storeAccount = useCallback(
-    (account) => {
+    (account: Account) => {
       const current = sessionRef.current
       if (current) apply(withAccount(current, account))
     },
@@ -95,7 +113,7 @@ export function AuthProvider({ children }) {
 
   const refreshMe = useCallback(async () => {
     try {
-      const account = await call('/auth/me', undefined, false)
+      const account = await call<Account>('/auth/me', undefined, false)
       storeAccount(account)
       return account
     } catch {
@@ -107,13 +125,13 @@ export function AuthProvider({ children }) {
     refreshRef.current = refreshMe
   }, [refreshMe])
 
-  const request = useCallback((path, options) => call(path, options, true), [call])
+  const request = useCallback(<T,>(path: string, options?: ApiOptions) => call<T>(path, options, true), [call])
 
   // With a stored session, confirm it with the server before showing the panel.
   useEffect(() => {
     if (status !== 'checking') return undefined
     let cancelled = false
-    call('/auth/me', undefined, false).then(
+    call<Account>('/auth/me', undefined, false).then(
       (account) => {
         if (cancelled) return
         storeAccount(account)
@@ -135,7 +153,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!expiresAt) return undefined
     const timer = setTimeout(() => expire('expired'), Math.min(Math.max(expiresAt - Date.now(), 0), MAX_TIMEOUT_MS))
-    function onVisible() {
+    const onVisible = () => {
       if (document.visibilityState === 'visible' && Date.now() >= expiresAt) expire('expired')
     }
     document.addEventListener('visibilitychange', onVisible)
@@ -146,9 +164,9 @@ export function AuthProvider({ children }) {
   }, [expiresAt, expire])
 
   const login = useCallback(
-    async (username, password) => {
+    async (username: string, password: string) => {
       // Plain api(): a 401 here is "wrong password", not an ended session.
-      const data = await callApi('/auth/login', { method: 'POST', body: { username, password } })
+      const data = await callApi<LoginAnswer>('/auth/login', { method: 'POST', body: { username, password } })
       const next = saveSession(data)
       apply(next)
       setEndReason(null)
@@ -162,7 +180,7 @@ export function AuthProvider({ children }) {
     const current = sessionRef.current
     if (current) {
       try {
-        await callApi('/auth/logout', { method: 'POST', token: current.token })
+        await callApi<null>('/auth/logout', { method: 'POST', token: current.token })
       } catch {
         // signing out locally is what matters
       }
@@ -176,7 +194,7 @@ export function AuthProvider({ children }) {
 
   const account = session?.account ?? null
   const isAdmin = account?.is_admin === true
-  const value = useMemo(
+  const value = useMemo<StaffAuth>(
     () => ({
       status,
       endReason,

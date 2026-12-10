@@ -1,23 +1,32 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MAX_SERVICES, bundleTotals } from '../../lib/bundle.js'
-import { formatPrice, localized } from '../../lib/format.js'
-import ChoiceButton from './ChoiceButton.jsx'
-import StepStatus from './StepStatus.jsx'
+import type { Service, ServiceCategory } from '../../api/types.ts'
+import { MAX_SERVICES, bundleTotals } from '../../lib/bundle.ts'
+import { formatPrice, localized } from '../../lib/format.ts'
+import type { Query } from '../../lib/useApi.ts'
+import ChoiceButton from './ChoiceButton.tsx'
+import StepStatus from './StepStatus.tsx'
 
-const CATEGORIES = ['men', 'women', 'children']
+const CATEGORIES: ServiceCategory[] = ['men', 'women', 'children']
+
+interface ServiceStepProps {
+  services: Pick<Query<Service[]>, 'data' | 'error' | 'loading'>
+  selectedIds: string[]
+  onPick?: (ids: string[]) => void
+  onConfirm: (ids: string[]) => void
+}
 
 /**
  * The chosen stylist's own services, with that stylist's price and duration. Several may
  * be ticked (up to MAX_SERVICES); they are booked together in one slot. `onPick` hears
  * every tick (in tick order), `onConfirm` gets the ids in the list's order.
  */
-export default function ServiceStep({ services, selectedIds, onPick, onConfirm }) {
+export default function ServiceStep({ services, selectedIds, onPick, onConfirm }: ServiceStepProps) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState(selectedIds)
 
-  function toggle(id) {
+  function toggle(id: string) {
     const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]
     setPicked(next)
     onPick?.(next)
@@ -30,7 +39,14 @@ export default function ServiceStep({ services, selectedIds, onPick, onConfirm }
   )
 }
 
-function ServiceList({ list, picked, onToggle, onConfirm }) {
+interface ServiceListProps {
+  list: Service[]
+  picked: string[]
+  onToggle: (id: string) => void
+  onConfirm: (ids: string[]) => void
+}
+
+function ServiceList({ list, picked, onToggle, onConfirm }: ServiceListProps) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage
   const chosen = list.filter((s) => picked.includes(s.id))

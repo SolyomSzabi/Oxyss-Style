@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { SESSION_KEY, clearSession, loadSession, saveSession } from './staffSession.js'
+import { SESSION_KEY, clearSession, loadSession, saveSession } from './staffSession.ts'
 
 const account = { username: 'demo', barber_id: 'demo-1', barber_name: 'Demo', is_admin: false }
 

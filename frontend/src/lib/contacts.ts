@@ -7,13 +7,13 @@ const PHONE = /^\+?\d{9,15}$/
 const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+$/
 
 /** tel: link, or null. A leading + is valid in a tel: URI, so it stays as it is. */
-export function telHref(phone) {
+export function telHref(phone: string | null | undefined) {
   if (typeof phone !== 'string' || !PHONE.test(phone)) return null
   return `tel:${encodeURIComponent(phone).replace(/%2B/g, '+')}`
 }
 
 /** mailto: link, or null. */
-export function mailHref(email) {
+export function mailHref(email: string | null | undefined) {
   if (typeof email !== 'string' || !EMAIL.test(email)) return null
   return `mailto:${encodeURIComponent(email).replace(/%40/g, '@')}`
 }

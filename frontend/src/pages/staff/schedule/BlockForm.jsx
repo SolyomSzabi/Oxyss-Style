@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../components/staff/styles.js'
-import { shopToday } from '../../../lib/dates.js'
-import { localized } from '../../../lib/format.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { shopToday } from '../../../lib/dates.ts'
+import { localized } from '../../../lib/format.ts'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
 
 const CATEGORIES = ['men', 'women', 'children']

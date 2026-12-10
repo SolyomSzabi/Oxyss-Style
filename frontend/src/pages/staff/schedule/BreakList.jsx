@@ -6,9 +6,9 @@ import EmptyState from '../../../components/staff/EmptyState.jsx'
 import ErrorState from '../../../components/staff/ErrorState.jsx'
 import Notice from '../../../components/staff/Notice.jsx'
 import { secondaryButton } from '../../../components/staff/styles.js'
-import { formatDay } from '../../../lib/dates.js'
-import { localeFor } from '../../../lib/format.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { formatDay } from '../../../lib/dates.ts'
+import { localeFor } from '../../../lib/format.ts'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
 
 /** Upcoming breaks. Delete is shown for admins and for the break's own barber. */

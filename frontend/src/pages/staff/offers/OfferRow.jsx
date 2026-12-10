@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../components/staff/styles.js'
-import { formatPrice, localized } from '../../../lib/format.js'
-import { parseDuration, parsePrice } from '../../../lib/offerInput.js'
-import { useAuth } from '../../../lib/staffAuth.jsx'
+import { formatPrice, localized } from '../../../lib/format.ts'
+import { parseDuration, parsePrice } from '../../../lib/offerInput.ts'
+import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
 
 /**

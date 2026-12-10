@@ -23,7 +23,7 @@ ruff check . && ruff format --check . && pytest
 # frontend (from frontend/)
 npm install
 npm run dev
-npm run lint && npm test && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 ## Backend conventions
@@ -50,9 +50,12 @@ npm run lint && npm test && npm run build
 
 ## Frontend conventions
 
+- New files are TypeScript (strict). Files still in JavaScript are converted when they are
+  touched for something else. API types are generated, never written by hand: after changing
+  a backend model run `python -m app.openapi`, then `npm run types`, and commit both.
 - One folder per page under `src/pages/`; split pages over ~300 lines into components.
 - All user-facing text goes through i18next (`src/locales/{ro,hu,en}`).
-- API calls go through `src/lib/api.js`, which reads `VITE_API_URL`.
+- API calls go through `src/lib/api.ts`, which reads `VITE_API_URL`.
 
 ## Git
 

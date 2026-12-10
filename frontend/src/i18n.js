@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
-import { LANGUAGES, initialLanguage } from './lib/language.js'
+import { LANGUAGES, initialLanguage } from './lib/language.ts'
 import en from './locales/en/translation.json'
 import hu from './locales/hu/translation.json'
 import ro from './locales/ro/translation.json'

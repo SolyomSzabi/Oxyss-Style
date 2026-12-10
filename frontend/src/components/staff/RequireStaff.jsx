@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router'
 
-import { useAuth } from '../../lib/staffAuth.jsx'
+import { useAuth } from '../../lib/staffAuth.tsx'
 
 /** Staff pages need a signed-in account; others go to the login page and come back. */
 export default function RequireStaff({ children }) {

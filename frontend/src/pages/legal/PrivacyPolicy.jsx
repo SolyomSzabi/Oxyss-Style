@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-import { SHOP } from '../../lib/shop.js'
+import { SHOP } from '../../lib/shop.ts'
 import Company from './Company.jsx'
 import LegalPage from './LegalPage.jsx'
 

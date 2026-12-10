@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router'
 
-import { NAV_LINKS } from '../lib/shop.js'
+import { NAV_LINKS } from '../lib/shop.ts'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
 import Logo from './Logo.jsx'
 

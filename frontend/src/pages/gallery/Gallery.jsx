@@ -2,9 +2,9 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import PageHeader from '../../components/PageHeader.jsx'
+import PageHeader from '../../components/PageHeader.tsx'
 import Reveal from '../../components/Reveal.jsx'
-import { photo as files } from '../../lib/photos.js'
+import { photo as files } from '../../lib/photos.ts'
 
 const CUTS = [
   { name: 'gallery1', key: 'lowFade' },

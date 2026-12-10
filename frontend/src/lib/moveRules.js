@@ -3,7 +3,7 @@
   (services/appointments.py move_appointment, schedule.staff_move_slot) and has the last
   word; this only decides what the screen accepts and which reason it shows when it refuses.
 */
-import { serviceIdsOf } from './bundle.js'
+import { serviceIdsOf } from './bundle.ts'
 import { blocksFor, dayHours, toMinutes } from './timeline.js'
 
 const OPEN = ['pending', 'confirmed']

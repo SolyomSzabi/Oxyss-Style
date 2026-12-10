@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton, secondaryButton } from '../../../../components/staff/styles.js'
-import { addDays, shopNowTime, shopToday } from '../../../../lib/dates.js'
-import { postMove } from '../../../../lib/moveRequest.js'
+import { addDays, shopNowTime, shopToday } from '../../../../lib/dates.ts'
+import { postMove } from '../../../../lib/moveRequest.ts'
 import { canDrag, offersAll } from '../../../../lib/moveRules.js'
-import { useAuth } from '../../../../lib/staffAuth.jsx'
+import { useAuth } from '../../../../lib/staffAuth.tsx'
 import { moveErrorKey } from '../../../../lib/staffErrors.js'
 import { startTimes } from '../../../../lib/timeline.js'
 

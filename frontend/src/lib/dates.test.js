@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addDays, isIsoDate, shopNowTime, shopToday, weekDays, weekStart } from './dates.js'
+import { addDays, isIsoDate, shopNowTime, shopToday, weekDays, weekStart } from './dates.ts'
 
 describe('dates', () => {
   it('adds days across month ends', () => {

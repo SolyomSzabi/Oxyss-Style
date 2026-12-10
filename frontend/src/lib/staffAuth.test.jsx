@@ -3,8 +3,8 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AuthProvider, useAuth } from './staffAuth.jsx'
-import { SESSION_KEY, loadSession, saveSession } from './staffSession.js'
+import { AuthProvider, useAuth } from './staffAuth.tsx'
+import { SESSION_KEY, loadSession, saveSession } from './staffSession.ts'
 
 const account = { username: 'demo', barber_id: 'demo-1', barber_name: 'Demo', is_admin: false }
 

@@ -1,5 +1,17 @@
-import { formatPrice } from './format.js'
-import { SHOP } from './shop.js'
+import type { TFunction } from 'i18next'
+
+import type { ServiceCategory } from '../api/types.ts'
+import { formatPrice } from './format.ts'
+import { SHOP } from './shop.ts'
+import type { PriceList } from './usePriceList.ts'
+
+export interface FaqItem {
+  id: string
+  question: string
+  answer: string
+}
+
+type MakeItem = (id: string, values?: Record<string, string>, answerKey?: string) => FaqItem
 
 const MENS_CUT = 'men-s-haircut'
 
@@ -8,8 +20,8 @@ const MENS_CUT = 'men-s-haircut'
  * schema.org data. Prices and names come from `priceList` (see usePriceList), so an answer
  * never contradicts the list above it; without the data those questions are left out.
  */
-export function faqItems(t, lang, priceList) {
-  const item = (id, values, answerKey = id) => ({
+export function faqItems(t: TFunction, lang: string | undefined, priceList: PriceList | null): FaqItem[] {
+  const item: MakeItem = (id, values = {}, answerKey = id) => ({
     id,
     question: t(`faq.${id}.q`),
     answer: t(answerKey === id ? `faq.${id}.a` : `faq.${id}.${answerKey}`, values),
@@ -23,21 +35,23 @@ export function faqItems(t, lang, priceList) {
     item('change', { phone: SHOP.phoneDisplay }),
     item('hours'),
     item('where'),
-  ].filter(Boolean)
+  ].filter((entry) => entry !== null)
 }
 
-function priceItem(item, lang, priceList) {
+function priceItem(item: MakeItem, lang: string | undefined, priceList: PriceList | null) {
   const cut = priceList?.services.find((s) => s.id === MENS_CUT)
-  if (!cut) return null
+  if (!priceList || !cut) return null
   const prices = priceList.barbers
-    .filter((barber) => cut.offers[barber.id])
-    .map((barber) => `${barber.name}: ${formatPrice(cut.offers[barber.id].price, lang)}`)
+    .flatMap((barber) => {
+      const offer = cut.offers[barber.id]
+      return offer ? [`${barber.name}: ${formatPrice(offer.price, lang)}`] : []
+    })
     .join(', ')
   return item('price', { prices })
 }
 
-function whoItem(item, priceList) {
-  const names = (category) =>
+function whoItem(item: MakeItem, priceList: PriceList | null) {
+  const names = (category: ServiceCategory) =>
     priceList?.barbers
       .filter((barber) => priceList.services.some((s) => s.category === category && s.offers[barber.id]))
       .map((barber) => barber.name)

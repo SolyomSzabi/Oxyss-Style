@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import Notice from '../../../../components/staff/Notice.jsx'
 import { inputClass, primaryButton } from '../../../../components/staff/styles.js'
-import { useAuth } from '../../../../lib/staffAuth.jsx'
+import { useAuth } from '../../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../../lib/staffErrors.js'
 import { dayHours, SNAP_MIN, toMinutes, toTime } from '../../../../lib/timeline.js'
 

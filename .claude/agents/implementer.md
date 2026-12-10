@@ -12,7 +12,7 @@ Follow `CLAUDE.md` exactly:
 
 - Backend: router in `app/routers/`, models in `app/models/`, logic in `app/services/`.
   Separate input and output models; public responses never include customer phone or email.
-- Frontend: one folder per page in `src/pages/`, text through i18next, API calls via `src/lib/api.js`.
+- Frontend: one folder per page in `src/pages/`, text through i18next, API calls via `src/lib/api.ts`.
 - Do not copy the old code's bugs or insecure defaults (hard-coded secrets, seed
   passwords, `CORS *`, unauthenticated admin endpoints). Port the behavior, not the code.
 - Never read or copy the old repo's data dumps.

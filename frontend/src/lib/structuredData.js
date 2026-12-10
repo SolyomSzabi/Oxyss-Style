@@ -1,7 +1,7 @@
-import { faqItems } from './faq.js'
-import { localized } from './format.js'
+import { faqItems } from './faq.ts'
+import { localized } from './format.ts'
 import { pageUrl } from './pageMeta.js'
-import { SHOP } from './shop.js'
+import { SHOP } from './shop.ts'
 
 const CATEGORIES = ['men', 'women', 'children']
 

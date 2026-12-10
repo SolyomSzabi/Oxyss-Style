@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 
 import { useConsent } from '../../lib/consent.jsx'
-import { SHOP } from '../../lib/shop.js'
+import { SHOP } from '../../lib/shop.ts'
 import LegalPage from './LegalPage.jsx'
 
 export default function CookiePolicy() {
