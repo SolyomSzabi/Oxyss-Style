@@ -76,12 +76,6 @@
       "subtitle": "Book your appointment today and experience the Oxy'ss difference. Walk in ordinary, walk out extraordinary.",
       "button": "Book Your Appointment Now"
     },
-    "prices": {
-      "title": "Prices",
-      "text": "Each stylist’s prices are in their own column. A dash means that stylist does not do that service.",
-      "all": "All services",
-      "error": "Prices could not be loaded. Reload the page or call us."
-    },
     "barbers": {
       "title": "Our stylists",
       "book": "Book with {{name}}"

@@ -76,12 +76,6 @@
       "subtitle": "Foglalj időpontot ma és tapasztald meg az Oxy'ss különbséget. Lépj be hétköznapiként, lépj ki rendkívüliként.",
       "button": "Foglalj Időpontot Most"
     },
-    "prices": {
-      "title": "Árak",
-      "text": "Minden fodrász ára a saját oszlopában van. A kötőjel azt jelenti, hogy azt a szolgáltatást az adott fodrász nem vállalja.",
-      "all": "Összes szolgáltatás",
-      "error": "Az árakat nem sikerült betölteni. Frissítsd az oldalt, vagy hívj minket."
-    },
     "barbers": {
       "title": "Fodrászaink",
       "book": "Foglalás hozzá: {{name}}"

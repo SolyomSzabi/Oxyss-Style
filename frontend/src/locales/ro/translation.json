@@ -76,12 +76,6 @@
       "subtitle": "Programează-te astăzi și experimentează diferența Oxy'ss. Intră obișnuit, ieși extraordinar.",
       "button": "Programează-te Acum"
     },
-    "prices": {
-      "title": "Prețuri",
-      "text": "Prețurile fiecărui stilist sunt în coloana lui. Liniuța înseamnă că stilistul respectiv nu face acel serviciu.",
-      "all": "Toate serviciile",
-      "error": "Prețurile nu s-au putut încărca. Reîncarcă pagina sau sună-ne."
-    },
     "barbers": {
       "title": "Stiliștii",
       "book": "Programare la {{name}}"

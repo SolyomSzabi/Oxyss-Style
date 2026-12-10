@@ -27,9 +27,9 @@ export default function HomeHero() {
             <Link to="/booking" className="btn-primary min-h-14 w-full px-8 text-lg sm:w-auto">
               {t('home.hero.bookNow')}
             </Link>
-            <a href="#prices" className="text-link">
+            <Link to="/services" className="text-link">
               {t('home.hero.seePrices')}
-            </a>
+            </Link>
             <a href={SHOP.phoneHref} className="text-link tabular-nums">
               {SHOP.phoneDisplay}
             </a>
