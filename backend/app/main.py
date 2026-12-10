@@ -11,6 +11,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.config import Settings, get_settings
 from app.db import create_client, ensure_indexes
+from app.observability import REQUEST_ID_HEADER, configure_logging, install_request_logging
 from app.ratelimit import limiter
 from app.routers import (
     appointments,
@@ -43,6 +44,7 @@ def create_app(
     reviews_source: ReviewsSource | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    configure_logging()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -75,6 +77,9 @@ def create_app(
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     app.add_exception_handler(RequestValidationError, _validation_error_handler)
 
+    # Innermost, so an unexpected error still gets the cache and CORS headers below.
+    install_request_logging(app)
+
     @app.middleware("http")
     async def no_store_for_private_paths(request: Request, call_next):
         """Staff and auth responses hold personal data or tokens: never cache them, whatever
@@ -90,6 +95,7 @@ def create_app(
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=[REQUEST_ID_HEADER],
     )
 
     app.include_router(health.router, prefix="/api")

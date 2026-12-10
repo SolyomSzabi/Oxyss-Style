@@ -1,0 +1,24 @@
+name: Uptime
+
+# GitHub emails the repository owner when a scheduled run fails.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The API machine sleeps when idle, so the first request may take a few seconds.
+      - name: API and database
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors --max-time 30 https://oxyss-api.fly.dev/api/health/ready
+      - name: Site
+        run: |
+          page=$(curl -fsS --retry 3 --retry-delay 5 --max-time 30 https://oxyss-style.vercel.app/services)
+          # The price list is written at build time; without it the page is broken.
+          grep -q "RON" <<< "$page"

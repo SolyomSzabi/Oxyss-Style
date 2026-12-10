@@ -15,8 +15,8 @@ REVIEWS_RATE_LIMIT = "30/minute"
 @limiter.limit(REVIEWS_RATE_LIMIT)
 async def get_reviews(request: Request, lang: Lang = Lang.RO) -> ReviewsOut:
     source: ReviewsSource | None = request.app.state.reviews
-    if source is None:
-        raise HTTPException(status_code=503, detail="Reviews are not available")
+    if source is None:  # not configured is a normal state, not a failure
+        return ReviewsOut(reviews=[])
     try:
         return await source.get(lang)
     except ReviewsUnavailableError:

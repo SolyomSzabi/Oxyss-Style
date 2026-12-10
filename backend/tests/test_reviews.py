@@ -258,11 +258,11 @@ def test_endpoint_rejects_unknown_language(google_settings, source):
         assert client.get("/api/reviews", params={"lang": "de"}).status_code == 422
 
 
-def test_endpoint_is_503_when_not_configured(client):
+def test_endpoint_is_empty_when_not_configured(client):
     response = client.get("/api/reviews")
 
-    assert response.status_code == 503
-    assert response.json() == {"detail": "Reviews are not available"}
+    assert response.status_code == 200
+    assert response.json()["reviews"] == []
 
 
 def test_endpoint_is_503_without_details_when_google_fails(google_settings, source, google):
