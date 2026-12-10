@@ -64,6 +64,8 @@ export default function BookingBlock({
       style={{
         top,
         height,
+        // Without this line two bookings in a row would look like one.
+        borderBottomColor: 'var(--color-paper)',
         left: `calc(${(lane / lanes) * 100}% + 1px)`,
         width: `calc(${100 / lanes}% - 2px)`,
         ...(past ? hatch(a.status === 'confirmed' ? 'rgb(244 236 220 / 0.22)' : undefined) : null),
