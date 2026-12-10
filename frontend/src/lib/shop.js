@@ -1,6 +1,8 @@
 // Fixed facts about the shop that are the same in every language.
 export const SHOP = {
-  phoneDisplay: '+40 74 116 1016',
+  // Also written out in index.html, public/robots.txt and public/sitemap.xml.
+  siteUrl: 'https://oxyss-style.vercel.app',
+  phoneDisplay: '+40 741 161 016',
   phoneHref: 'tel:+40741161016',
   email: 'oxyssstyle@gmail.com',
   mapsUrl: 'https://maps.google.com/?q=Str.+Ratinului+959,+Crasna,+S%C4%83laj,+Rom%C3%A2nia',

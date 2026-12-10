@@ -149,6 +149,10 @@ is rate limited per IP to 10/minute and 50/hour (in memory, per instance).
 Opening hours, the after-hours window, the slot step (15 min) and how far ahead
 customers can book (60 days) are defined in `backend/app/services/schedule.py`.
 
+When the site moves to its own domain, update `CORS_ORIGINS` and the address written out
+in `frontend/index.html`, `frontend/public/robots.txt`, `frontend/public/sitemap.xml` and
+`siteUrl` in `frontend/src/lib/shop.js`.
+
 ## Security notes
 
 - All secrets come from environment variables (`fly secrets set` in production).

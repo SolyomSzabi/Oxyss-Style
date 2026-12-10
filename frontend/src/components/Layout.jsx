@@ -1,21 +1,17 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation } from 'react-router'
 
+import { usePageMeta } from '../lib/usePageMeta.js'
 import ConsentBanner from './ConsentBanner.jsx'
 import SiteFooter from './SiteFooter.jsx'
 import SiteHeader from './SiteHeader.jsx'
 
 export default function Layout() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
 
-  // Tab title and description in the visitor's language (index.html holds the Romanian
-  // ones for crawlers and the first paint).
-  useEffect(() => {
-    document.title = t('meta.title')
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'))
-  }, [t, i18n.resolvedLanguage])
+  usePageMeta(pathname)
 
   // A new page starts at the top, like a real page load would.
   useLayoutEffect(() => {
