@@ -95,7 +95,7 @@ export default function BarberColumn({
       aria-label={barber.name}
       data-barber={barber.id}
       data-column=""
-      className={`relative border-l border-paper-line ${highlight === 'ok' ? 'bg-racing-green/10' : ''}`}
+      className={`relative border-l border-paper-line ${highlight === 'ok' ? 'bg-leaf/10' : ''}`}
       style={{ height, ...gridLines }}
       {...tapProps}
     >

@@ -29,8 +29,7 @@
         "name": "Crasna",
         "region": "jud. Sălaj"
       },
-      "photoAlt": "Salonul: scaune de coafor și de frizerie, oglinzi și spălătoare sub lumini LED",
-      "directions": "Traseu"
+      "photoAlt": "Salonul: motocicleta albă în fața peretelui de piatră și recepția cu logoul Oxyss"
     },
     "services": {
       "title": "Serviciile Noastre",
@@ -96,6 +95,11 @@
       "call": "Preferi la telefon? Sună-ne:",
       "text": "Bicicleta stă rezemată de peretele de piatră, iar craniul de longhorn păzește recepția. Tu alegi doar ora.",
       "photoAlt": "Zona de așteptare a salonului, cu neon verde și roșu"
+    },
+    "about": {
+      "title": "Despre noi",
+      "text": "Oxyss nu e doar o frizerie, e un stil. Un loc modern și o muncă precisă, ca să arăți mereu cel mai bine.",
+      "more": "Vezi salonul"
     }
   },
   "services": {

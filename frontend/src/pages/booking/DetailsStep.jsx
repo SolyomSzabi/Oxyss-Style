@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 const inputClass =
-  'mt-1 block w-full min-h-12 border-2 border-ink/40 bg-bone px-3 text-base focus:border-ink aria-[invalid=true]:border-oxblood'
+  'mt-1 block w-full min-h-12 rounded-md border border-ink/40 bg-bone px-3 text-base focus:border-ink aria-[invalid=true]:border-alert'
 
 /** Contact details form. `errors` maps field names to messages from the server. */
 export default function DetailsStep({ values, onChange, errors, submitting, onSubmit }) {
@@ -51,7 +51,7 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
       </div>
 
       {errors.form && (
-        <p role="alert" className="border-l-2 border-oxblood pl-3">
+        <p role="alert" className="border-l-2 border-alert pl-3">
           {errors.form}
         </p>
       )}
@@ -78,7 +78,7 @@ export default function DetailsStep({ values, onChange, errors, submitting, onSu
 function FieldError({ name, errors }) {
   if (!errors[name]) return null
   return (
-    <p id={`booking-${name}-error`} className="mt-1 text-sm font-semibold text-oxblood">
+    <p id={`booking-${name}-error`} className="mt-1 text-sm font-semibold text-alert">
       {errors[name]}
     </p>
   )

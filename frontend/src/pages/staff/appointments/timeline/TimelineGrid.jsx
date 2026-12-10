@@ -101,7 +101,7 @@ export default function TimelineGrid({
                 <button
                   type="button"
                   aria-label={t('appointments.timeline.dayOff.open', { barber: barber.name })}
-                  className={`${inner} hover:bg-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-oxblood`}
+                  className={`${inner} hover:bg-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-alert`}
                   onClick={() => onHeaderTap(barber)}
                 >
                   {content}

@@ -10,8 +10,8 @@ function navClass({ isActive }) {
   return [
     'relative py-2 font-medium transition-colors',
     isActive
-      ? 'text-bone after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-mustard'
-      : 'text-bone-dim hover:text-bone',
+      ? 'text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-oak'
+      : 'text-muted hover:text-ink',
   ].join(' ')
 }
 
@@ -34,13 +34,13 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className="trim-b sticky top-0 z-40 bg-ink text-bone">
-      <div className="site-container flex h-16 items-center gap-3 sm:gap-6">
-        <Link to="/" onClick={toTopIfCurrent('/')} className="flex items-center text-bone" aria-label={t('nav.homeLabel')}>
+    <header className="sticky top-0 z-40 border-b border-paper-line bg-paper text-ink">
+      <div className="site-container flex h-16 items-center gap-3 sm:gap-6 lg:h-20">
+        <Link to="/" onClick={toTopIfCurrent('/')} className="flex items-center" aria-label={t('nav.homeLabel')}>
           <Logo className="h-11" label={null} />
         </Link>
 
-        <nav aria-label={t('nav.main')} className="hidden md:block">
+        <nav aria-label={t('nav.main')} className="hidden lg:block">
           <ul className="flex gap-6 text-[0.95rem]">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
@@ -53,18 +53,18 @@ export default function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <LanguageSwitcher className="hidden md:flex" />
+          <LanguageSwitcher className="hidden lg:flex" />
           {!onBooking && (
             <Link
               to="/booking"
-              className="btn-primary btn-primary--on-ink min-h-11 px-2.5 text-[0.8rem] tracking-[0.06em] sm:px-4 sm:text-base sm:tracking-[0.1em] md:ml-3"
+              className="btn-primary min-h-11 px-4 text-sm sm:px-5 sm:text-base lg:ml-3"
             >
               {t('nav.bookAppointment')}
             </Link>
           )}
           <button
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center md:hidden"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setOpenOn(menuOpen ? null : pathname)}
@@ -75,13 +75,13 @@ export default function SiteHeader() {
         </div>
       </div>
 
-      <div id="mobile-menu" hidden={!menuOpen} className="border-t border-ink-line pb-1 md:hidden">
+      <div id="mobile-menu" hidden={!menuOpen} className="border-t border-paper-line pb-1 lg:hidden">
         <nav aria-label={t('nav.main')} className="site-container pb-4">
           <ul className="flex flex-col text-lg">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end onClick={toTopIfCurrent(link.to)} className={({ isActive }) =>
-                  `flex min-h-12 items-center ${isActive ? 'text-bone' : 'text-bone-dim'}`
+                  `flex min-h-12 items-center ${isActive ? 'font-semibold text-ink' : 'text-ink-2'}`
                 }>
                   {t(link.key)}
                 </NavLink>
@@ -92,7 +92,7 @@ export default function SiteHeader() {
           {/* Quiet, but one tap away for the barbers on their phones. */}
           <Link
             to="/staff"
-            className="mt-3 flex min-h-11 items-center border-t border-ink-line pt-3 text-sm text-bone-dim hover:text-bone"
+            className="mt-3 flex min-h-11 items-center border-t border-paper-line pt-3 text-sm text-muted hover:text-ink"
           >
             {t('footer.bottom.staffLogin')}
           </Link>

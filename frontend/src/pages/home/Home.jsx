@@ -1,3 +1,4 @@
+import HomeAbout from './HomeAbout.jsx'
 import HomeBarbers from './HomeBarbers.jsx'
 import HomeClosing from './HomeClosing.jsx'
 import HomeHero from './HomeHero.jsx'
@@ -10,6 +11,7 @@ export default function Home() {
     <>
       <HomeHero />
       <HomePrices />
+      <HomeAbout />
       <HomeWork />
       <HomeBarbers />
       <HomeReviews />

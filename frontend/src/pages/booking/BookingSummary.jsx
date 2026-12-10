@@ -27,7 +27,7 @@ export default function BookingSummary({ barber, services, date, time, slotPrice
   ]
 
   return (
-    <aside aria-labelledby="summary-title" className={`border-2 border-ink bg-ink p-6 text-bone shadow-[6px_6px_0_var(--color-oxblood)] lg:sticky lg:top-24 lg:self-start ${className}`}>
+    <aside aria-labelledby="summary-title" className={`rounded-lg bg-ink p-6 text-bone lg:sticky lg:top-28 lg:self-start ${className}`}>
       <h2 id="summary-title" className="text-2xl">{t('booking.summary.title')}</h2>
       <dl className="mt-4 space-y-3">
         {rows.map((row) => (
@@ -49,7 +49,7 @@ export default function BookingSummary({ barber, services, date, time, slotPrice
           <span className="text-bone-dim">
             {t('services.durationMinutes', { minutes: totals.duration })}
           </span>
-          <span className="font-display text-3xl text-mustard tabular-nums">{formatPrice(price, lang)}</span>
+          <span className="text-3xl font-semibold tabular-nums">{formatPrice(price, lang)}</span>
         </p>
       )}
       <p className="mt-2 text-sm text-bone-dim">{t('booking.summary.payAtShop')}</p>

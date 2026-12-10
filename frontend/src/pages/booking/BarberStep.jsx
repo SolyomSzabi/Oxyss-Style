@@ -15,13 +15,13 @@ export default function BarberStep({ barbers, selectedId, onSelect }) {
               <ChoiceButton selected={barber.id === selectedId} onClick={() => onSelect(barber.id)}>
                 <span className="flex items-center gap-4">
                   {barber.image_url ? (
-                    <img src={barber.image_url} alt="" className="h-14 w-14 shrink-0 object-cover" />
+                    <img src={barber.image_url} alt="" className="h-16 w-16 shrink-0 rounded object-cover" />
                   ) : (
-                    <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center bg-ink font-display text-2xl text-bone">
+                    <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center bg-ink rounded text-2xl font-semibold text-bone">
                       {barber.name.charAt(0)}
                     </span>
                   )}
-                  <span className="font-display text-xl">{barber.name}</span>
+                  <span className="text-xl font-semibold">{barber.name}</span>
                 </span>
               </ChoiceButton>
             </li>

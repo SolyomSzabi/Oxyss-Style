@@ -28,7 +28,7 @@ export default function Contact() {
           <section aria-labelledby="call-title">
             <h2 id="call-title" className="text-2xl">{t('contact.page.call')}</h2>
             <p className="mt-2 text-lg">{t('contact.page.callText')}</p>
-            <a href={SHOP.phoneHref} className="mt-2 inline-flex min-h-11 items-center font-display text-2xl tabular-nums underline decoration-oxblood decoration-4 underline-offset-4">
+            <a href={SHOP.phoneHref} className="mt-2 inline-flex min-h-11 items-center text-2xl font-semibold tabular-nums underline decoration-oak decoration-2 underline-offset-4">
               {SHOP.phoneDisplay}
             </a>
             <p className="mt-1">
@@ -60,7 +60,7 @@ function MapPanel() {
   const { googleAllowed, choose } = useConsent()
 
   return (
-    <div className="relative min-h-80 border-2 border-ink bg-paper-2 shadow-[6px_6px_0_var(--color-ink)] md:min-h-0">
+    <div className="relative min-h-96 bg-paper-2 md:min-h-0">
       {googleAllowed ? (
         <iframe
           src={MAP_EMBED}

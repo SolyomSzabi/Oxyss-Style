@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import FramedPhoto from '../../components/FramedPhoto.jsx'
 import { useApi } from '../../lib/useApi.js'
 
 export default function HomeBarbers() {
@@ -12,27 +11,27 @@ export default function HomeBarbers() {
   if (!data?.length) return null
 
   return (
-    <section aria-labelledby="barbers-title" className="bg-paper-2">
-      <div className="site-container py-16 md:py-20">
-        <h2 id="barbers-title" className="text-4xl md:text-5xl">
+    <section aria-labelledby="barbers-title" className="site-container border-t border-paper-line py-20 md:py-28">
+      <div className="grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-20">
+        <h2 id="barbers-title" className="text-4xl md:text-6xl">
           {t('home.barbers.title')}
         </h2>
-        <ul className="mt-10 mr-2 grid grid-cols-2 gap-x-5 gap-y-10 md:gap-x-7 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5">
           {data.map((barber) => (
-            <li key={barber.id} className="flex flex-col">
+            <li key={barber.id}>
               {barber.image_url ? (
-                <FramedPhoto src={barber.image_url} caption={<h3 className="text-xl">{barber.name}</h3>} aspect="aspect-[4/5]" />
+                <img src={barber.image_url} alt="" loading="lazy" className="block aspect-[4/5] w-full object-cover" />
               ) : (
-                // No photo yet: the name itself is the card, stitched like a patch.
-                <div className="relative grid aspect-[4/5] place-items-center rounded-2xl bg-oxblood p-6 text-center text-bone shadow-[6px_6px_0_var(--color-ink)]">
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-xl border-2 border-dashed border-bone/70" />
-                  <h3 className="relative text-2xl sm:text-3xl">{barber.name}</h3>
+                // No photo yet: the initial stands in for it.
+                <div
+                  aria-hidden="true"
+                  className="grid aspect-[4/5] place-items-center bg-paper-2 text-7xl font-semibold text-muted"
+                >
+                  {barber.name.charAt(0)}
                 </div>
               )}
-              <Link
-                to={`/booking?barber=${encodeURIComponent(barber.id)}`}
-                className="mt-5 inline-flex min-h-11 items-center self-start font-semibold underline decoration-oxblood decoration-2 underline-offset-4"
-              >
+              <h3 className="mt-4 text-2xl">{barber.name}</h3>
+              <Link to={`/booking?barber=${encodeURIComponent(barber.id)}`} className="text-link">
                 {t('home.barbers.book', { name: barber.name })}
               </Link>
             </li>

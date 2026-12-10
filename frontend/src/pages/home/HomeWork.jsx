@@ -5,44 +5,41 @@ import lowFade from '../../assets/gallery1.webp'
 import curlyTaper from '../../assets/gallery2.webp'
 import textured from '../../assets/gallery3.webp'
 import longBeard from '../../assets/gallery4.webp'
-import FramedPhoto from '../../components/FramedPhoto.jsx'
+import Photo from '../../components/Photo.jsx'
 
-// Finished cuts only; the salon itself is on the gallery page.
+// Finished cuts only; the salon itself is on the gallery page. `crop` centres the head.
 const PHOTOS = [
-  { src: lowFade, key: 'lowFade' },
-  { src: curlyTaper, key: 'curlyTaper' },
-  { src: textured, key: 'textured' },
-  { src: longBeard, key: 'longBeard' },
+  { src: lowFade, key: 'lowFade', crop: 'object-[50%_35%]' },
+  { src: curlyTaper, key: 'curlyTaper', crop: 'object-[50%_55%]' },
+  { src: textured, key: 'textured', crop: 'object-[50%_50%]' },
+  { src: longBeard, key: 'longBeard', crop: 'object-[50%_45%]' },
 ]
 
 export default function HomeWork() {
   const { t } = useTranslation()
 
   return (
-    <section aria-labelledby="work-title">
-      <div className="site-container py-16 md:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="work-title" className="text-4xl md:text-5xl">
-            {t('home.work.title')}
-          </h2>
-          <Link to="/gallery" className="btn-secondary min-h-11 px-5 text-sm">
-            {t('home.work.all')}
-          </Link>
-        </div>
-        <ul className="mt-8 mr-2 grid grid-cols-2 gap-5 md:mr-3 md:grid-cols-4 md:gap-7">
-          {PHOTOS.map((photo) => (
-            <li key={photo.key}>
-              <FramedPhoto
-                src={photo.src}
-                alt=""
-                caption={t(`gallery.photos.${photo.key}`)}
-                aspect="aspect-[3/4]"
-                className="h-full *:h-full"
-              />
-            </li>
-          ))}
-        </ul>
+    <section aria-labelledby="work-title" className="py-20 md:py-28">
+      <div className="site-container flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+        <h2 id="work-title" className="text-4xl md:text-6xl">
+          {t('home.work.title')}
+        </h2>
+        <Link to="/gallery" className="text-link">
+          {t('home.work.all')}
+        </Link>
       </div>
+      {/* Edge to edge, side by side like the mirrors in the salon. */}
+      <ul className="mt-10 grid grid-cols-2 gap-x-1 gap-y-6 md:mt-14 lg:grid-cols-4">
+        {PHOTOS.map((photo) => (
+          <li key={photo.key}>
+            <Photo
+              src={photo.src}
+              caption={<span className="block px-3 lg:px-4">{t(`gallery.photos.${photo.key}`)}</span>}
+              imgClassName={photo.crop}
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

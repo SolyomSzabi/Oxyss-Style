@@ -9,7 +9,7 @@ export default function OpenStatus({ className = '' }) {
       <span
         aria-hidden="true"
         className={`inline-block h-2.5 w-2.5 rounded-full ${
-          open ? 'bg-racing-green shadow-[0_0_0_3px_rgb(46_91_69/0.25)]' : 'bg-muted'
+          open ? 'bg-leaf' : 'bg-muted'
         }`}
       />
       {text}

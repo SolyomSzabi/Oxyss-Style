@@ -16,7 +16,7 @@ export default function LegalPage({ title, updated, children }) {
       <PageHeader title={title} intro={`Ultima actualizare: ${updated}`} />
       <div className="site-container py-14 md:py-20">
         {i18n.resolvedLanguage !== 'ro' && (
-          <p lang={i18n.resolvedLanguage} className="mb-10 max-w-[70ch] border-l-4 border-oxblood pl-4 text-lg">
+          <p lang={i18n.resolvedLanguage} className="mb-10 max-w-[70ch] border-l-2 border-oak pl-4 text-lg">
             {t('legal.romanianOnly')}
           </p>
         )}

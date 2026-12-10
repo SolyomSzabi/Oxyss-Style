@@ -61,7 +61,7 @@ export default function CustomerFields({ values, errors, onChange, onPick, durat
             <ul
               id="manual-name-suggestions"
               aria-label={t('manual.suggestions')}
-              className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto border border-ink bg-bone shadow-[4px_4px_0_var(--color-ink)]"
+              className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto border border-ink bg-bone shadow-lg"
             >
               {suggestions.map((customer) => (
                 <li key={`${customer.name}|${customer.phone}`} className="border-b border-ink/15 last:border-b-0">
@@ -146,7 +146,7 @@ export default function CustomerFields({ values, errors, onChange, onPick, durat
 function FieldError({ name, errors }) {
   if (!errors[name]) return null
   return (
-    <p id={`manual-${name}-error`} role="alert" className="mt-1 border-l-2 border-oxblood pl-3 text-sm">
+    <p id={`manual-${name}-error`} role="alert" className="mt-1 border-l-2 border-alert pl-3 text-sm">
       {errors[name]}
     </p>
   )

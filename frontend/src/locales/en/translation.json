@@ -29,8 +29,7 @@
         "name": "Crasna",
         "region": "Sălaj county"
       },
-      "photoAlt": "The salon: styling and barber chairs, mirrors and wash basins under LED lights",
-      "directions": "Directions"
+      "photoAlt": "The salon: the white motorcycle in front of the stone wall, next to the desk with the Oxyss sign"
     },
     "services": {
       "title": "Our Services",
@@ -96,6 +95,11 @@
       "call": "Rather call? Phone us:",
       "text": "The bike leans on the stone wall and a longhorn skull keeps watch over the desk. All you pick is the time.",
       "photoAlt": "The shop lounge with green and red neon"
+    },
+    "about": {
+      "title": "About us",
+      "text": "Oxyss is more than a place to get a haircut. It is a style: a modern salon and precise work, so you always look your best.",
+      "more": "See the salon"
     }
   },
   "services": {

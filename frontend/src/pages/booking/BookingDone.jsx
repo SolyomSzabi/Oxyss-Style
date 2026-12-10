@@ -24,7 +24,7 @@ export default function BookingDone({ appointment }) {
       </h2>
       <p className="mt-4 text-lg">{t('booking.done.text')}</p>
 
-      <dl className="mt-8 grid gap-4 border-l-4 border-oxblood pl-5 sm:grid-cols-2">
+      <dl className="mt-8 grid gap-4 border-y border-paper-line py-6 sm:grid-cols-2">
         <Item label={t('booking.summary.when')} value={`${formatDay(appointment.date, localeFor(lang))}, ${appointment.time}–${appointment.end_time}`} />
         <Item label={t('booking.summary.barber')} value={appointment.barber_name} />
         <Item label={t('booking.summary.service', { count: appointment.service_ids?.length ?? 1 })} value={localized(appointment.service_name, lang)} />
@@ -48,7 +48,7 @@ function Item({ label, value }) {
   return (
     <div>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-display text-xl">{value}</dd>
+      <dd className="text-xl font-semibold">{value}</dd>
     </div>
   )
 }

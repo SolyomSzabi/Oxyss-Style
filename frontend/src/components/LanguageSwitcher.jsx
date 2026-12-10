@@ -27,11 +27,11 @@ export default function LanguageSwitcher({ className = '' }) {
             aria-label={name}
             aria-pressed={active}
             onClick={() => i18n.changeLanguage(code)}
-            className={`min-h-11 min-w-11 px-2 label font-medium tracking-wide transition-colors ${
-              active ? 'text-bone' : 'text-bone-dim hover:text-bone'
+            className={`min-h-11 min-w-11 px-2 font-medium transition-opacity ${
+              active ? '' : 'opacity-75 hover:opacity-100'
             }`}
           >
-            <span className={active ? 'border-b-2 border-mustard pb-0.5' : ''}>{label}</span>
+            <span className={active ? 'border-b-2 border-oak pb-0.5' : ''}>{label}</span>
           </button>
         )
       })}

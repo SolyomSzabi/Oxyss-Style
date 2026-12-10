@@ -1,33 +1,19 @@
-import logoMask from '../assets/logo-mask.png'
-
-// Width / height of logo-mask.png (the company logo, cropped to the mark).
-const RATIO = 758 / 326
+import logo from '../assets/logo.svg'
 
 /**
- * The company logo, painted in the current text colour through a mask, so the same
- * file works on ink (bone) and on paper (ink).
- * Size it with a height class, e.g. `h-10`. Pass `label={null}` when the surrounding
- * link already names it.
+ * The company logo, painted in the current text colour through a mask, so the same file
+ * works on dark and light. Size it with a height class, e.g. `h-10`. Pass `label={null}`
+ * when the surrounding link already names it.
  */
 export default function Logo({ className = '', label = 'Oxyss' }) {
-  const mask = `url(${logoMask})`
+  const mask = `url("${logo}") center / contain no-repeat`
   return (
     <span
       role={label ? 'img' : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : 'true'}
-      className={`inline-block bg-current ${className}`}
-      style={{
-        aspectRatio: RATIO,
-        maskImage: mask,
-        WebkitMaskImage: mask,
-        maskSize: 'contain',
-        WebkitMaskSize: 'contain',
-        maskRepeat: 'no-repeat',
-        WebkitMaskRepeat: 'no-repeat',
-        maskPosition: 'center',
-        WebkitMaskPosition: 'center',
-      }}
+      className={`inline-block aspect-[758/326] bg-current ${className}`}
+      style={{ mask, WebkitMask: mask }}
     />
   )
 }

@@ -59,15 +59,15 @@ function ServiceList({ list, picked, onToggle, onConfirm }) {
                           <span className="flex items-baseline gap-3">
                             <span
                               aria-hidden="true"
-                              className={`inline-flex h-5 w-5 shrink-0 translate-y-0.5 items-center justify-center border-2 text-sm leading-none ${
-                                selected ? 'border-mustard bg-mustard text-ink' : 'border-ink/50'
+                              className={`inline-flex h-5 w-5 shrink-0 translate-y-0.5 items-center justify-center rounded border text-sm leading-none ${
+                                selected ? 'border-bone bg-bone text-ink' : 'border-ink/50'
                               }`}
                             >
                               {selected ? '✓' : ''}
                             </span>
-                            <span className="font-display text-xl">{localized(service.name, lang)}</span>
+                            <span className="text-lg font-semibold">{localized(service.name, lang)}</span>
                           </span>
-                          <span className="font-display text-xl whitespace-nowrap tabular-nums">
+                          <span className="text-lg font-semibold whitespace-nowrap tabular-nums">
                             {formatPrice(service.price, lang)}
                           </span>
                         </span>
@@ -87,7 +87,7 @@ function ServiceList({ list, picked, onToggle, onConfirm }) {
 
       {/* Sticks to the bottom of the screen while the list scrolls, so the total and the
           button stay in reach on a phone. */}
-      <div className="sticky bottom-0 z-10 mt-8 border-t-2 border-ink bg-paper pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-10 mt-8 border-t border-paper-line bg-paper pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p aria-live="polite" className="text-ink-2">
             {chosen.length ? (

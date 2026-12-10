@@ -7,8 +7,8 @@ import { hatch } from './layout.js'
 const TONES = {
   pending: 'border-muted bg-paper text-ink',
   confirmed: 'border-ink bg-ink text-bone',
-  completed: 'border-racing-green bg-racing-green/15 text-ink',
-  no_show: 'border-oxblood bg-oxblood/10 text-ink',
+  completed: 'border-leaf bg-leaf/15 text-ink',
+  no_show: 'border-alert bg-alert/10 text-ink',
   cancelled: 'border-ink/40 bg-bone text-muted line-through',
 }
 
@@ -58,9 +58,9 @@ export default function BookingBlock({
       aria-haspopup="dialog"
       data-appointment-id={a.id}
       onClick={() => onSelect(a.id)}
-      className={`absolute z-[5] flex flex-col overflow-hidden border px-1.5 py-0.5 text-left text-xs leading-tight select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-oxblood ${TONES[a.status] ?? TONES.confirmed} ${
+      className={`absolute z-[5] flex flex-col overflow-hidden border px-1.5 py-0.5 text-left text-xs leading-tight select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-alert ${TONES[a.status] ?? TONES.confirmed} ${
         past ? 'opacity-60' : ''
-      } ${selected ? 'ring-2 ring-oxblood' : ''} ${lifted ? 'opacity-40' : ''}`}
+      } ${selected ? 'ring-2 ring-oak' : ''} ${lifted ? 'opacity-40' : ''}`}
       style={{
         top,
         height,

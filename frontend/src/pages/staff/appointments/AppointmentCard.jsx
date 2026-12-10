@@ -22,7 +22,7 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
   return (
     <article className={`border border-paper-line bg-bone p-4 ${dimmed ? 'opacity-80' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="font-display text-2xl leading-none">
+        <p className="text-2xl font-semibold leading-none">
           {a.time}
           <span className="text-muted">–{a.end_time}</span>
         </p>

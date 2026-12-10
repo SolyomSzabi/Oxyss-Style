@@ -91,7 +91,7 @@ export default function ServiceForm({ service, onSaved, onCancel }) {
     }
   }
 
-  const fieldError = (name) => errors[name] && <p className="mt-1 text-sm text-oxblood">{errors[name]}</p>
+  const fieldError = (name) => errors[name] && <p className="mt-1 text-sm text-alert">{errors[name]}</p>
 
   return (
     <form onSubmit={submit} method="post" className="space-y-4 border border-ink bg-bone p-4">
@@ -102,7 +102,7 @@ export default function ServiceForm({ service, onSaved, onCancel }) {
             {t('admin.common.id')}
           </label>
           <input id="service-id" required maxLength={32} value={values.id} onChange={set('id')} aria-describedby="service-id-hint" className={inputClass} />
-          <p id="service-id-hint" className={`mt-1 text-sm ${errors.id ? 'text-oxblood' : 'text-muted'}`}>
+          <p id="service-id-hint" className={`mt-1 text-sm ${errors.id ? 'text-alert' : 'text-muted'}`}>
             {t('admin.common.idHint')}
           </p>
         </div>

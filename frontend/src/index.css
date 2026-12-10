@@ -1,39 +1,28 @@
 @import 'tailwindcss';
-@import '@fontsource/alfa-slab-one/latin-400.css';
-@import '@fontsource/alfa-slab-one/latin-ext-400.css';
-@import '@fontsource/oswald/latin-500.css';
-@import '@fontsource/oswald/latin-ext-500.css';
-@import '@fontsource/oswald/latin-600.css';
-@import '@fontsource/oswald/latin-ext-600.css';
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
 
 /*
-  The shop as a garage barber: warm paper, the ink of the leather and the dark walls,
-  oxblood (the bomber jacket), mustard (the headlight) and racing green. The neon of the
-  shop lives in the photos; the design itself uses no glowing lines (owner, 2026-12-08).
+  Colours come from the salon itself: the marble floor, the plaster wall, the black
+  ceiling and the oak of the reception desk. Oak is the only accent. The logo is the only
+  serif; everything else is set in one sans. The signature is the cut: an edge that runs
+  along the scissors in the logo (see .hero).
 */
 @theme {
-  --color-paper: #efe6d2;
-  --color-paper-2: #e4d8bd;
-  /* Hairlines and borders on paper. */
-  --color-paper-line: #c9b995;
-  --color-ink: #1f1b17;
-  --color-ink-2: #2c2622;
-  /* Hairlines and borders on ink. */
-  --color-ink-line: #4a4038;
-  --color-oxblood: #6e1f1f;
-  --color-oxblood-hover: #561818;
-  --color-mustard: #d9a21b;
-  --color-racing-green: #2e5b45;
-  /* Text on ink. */
-  --color-bone: #f4ecdc;
-  --color-bone-dim: #cfc4b0;
-  /* Secondary text on paper (6.8:1 on paper, 5.9:1 on paper-2). */
-  --color-muted: #5c4a3a;
+  --color-paper: #f7f6f4; /* marble */
+  --color-paper-2: #e9e7e3; /* plaster */
+  --color-paper-line: #d5d1ca;
+  --color-ink: #191715;
+  --color-ink-2: #3a3632;
+  --color-ink-line: #3f3b36;
+  --color-bone: #ffffff;
+  --color-bone-dim: #bdb8b0;
+  --color-muted: #66605a; /* 5.8:1 on paper */
+  --color-oak: #b98a5a; /* lines and marks; as text only on ink */
+  --color-alert: #a3261f;
+  --color-alert-hover: #841c17;
+  --color-leaf: #3c6b4c;
 
-  --font-display: 'Alfa Slab One', Georgia, serif;
-  --font-label: 'Oswald', 'Arial Narrow', sans-serif;
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
 }
 
 @layer base {
@@ -41,26 +30,22 @@
     background: var(--color-ink);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    /* Alfa Slab One has no bold: never fake one. */
-    font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   body {
     background-color: var(--color-paper);
-    /* Faint paper grain. */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     font-size: 1rem;
-    line-height: 1.55;
+    line-height: 1.6;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
     line-height: 1.1;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -68,18 +53,17 @@
     text-wrap: pretty;
   }
 
-  /* Dark surfaces switch the focus ring to mustard (ink on paper, mustard on ink). */
   :root {
     --focus-ring: var(--color-ink);
   }
 
   .bg-ink,
   .bg-ink-2 {
-    --focus-ring: var(--color-mustard);
+    --focus-ring: var(--color-oak);
   }
 
   :focus-visible {
-    outline: 3px solid var(--focus-ring);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
   }
 }
@@ -101,15 +85,10 @@
     }
   }
 
-  /* Small caps-style label: Oswald, uppercase, tracked. Buttons, patches, tiny labels only. */
   .label {
-    font-family: var(--font-label);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
   }
 
-  /* Buttons: flat colour, thick ink border, hard offset shadow that "presses in". */
   .btn-primary,
   .btn-secondary {
     display: inline-flex;
@@ -118,54 +97,41 @@
     gap: 0.5rem;
     min-height: 3rem;
     padding-inline: 1.5rem;
-    font-family: var(--font-label);
+    border: 1px solid var(--color-ink);
+    border-radius: 0.5rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
     text-decoration: none;
     transition:
-      background-color 120ms,
-      color 120ms,
-      box-shadow 120ms,
-      transform 120ms;
+      background-color 150ms,
+      color 150ms;
   }
 
   .btn-primary {
-    background: var(--color-oxblood);
+    background: var(--color-ink);
     color: var(--color-bone);
-    border: 3px solid var(--color-ink);
-    box-shadow: 4px 4px 0 var(--color-ink);
   }
 
   .btn-primary:hover {
-    background: var(--color-oxblood-hover);
-  }
-
-  .btn-primary:active {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0 var(--color-ink);
+    background: var(--color-ink-2);
   }
 
   .btn-primary:disabled {
-    opacity: 0.6;
-    box-shadow: none;
-    transform: none;
+    opacity: 0.5;
   }
 
-  /* On ink: a bone border and a mustard shadow, like the header button in the mockup. */
   .btn-primary--on-ink {
+    background: var(--color-bone);
     border-color: var(--color-bone);
-    box-shadow: 4px 4px 0 var(--color-mustard);
+    color: var(--color-ink);
   }
 
-  .btn-primary--on-ink:active {
-    box-shadow: 1px 1px 0 var(--color-mustard);
+  .btn-primary--on-ink:hover {
+    background: var(--color-paper-2);
   }
 
   .btn-secondary {
     background: transparent;
     color: var(--color-ink);
-    border: 2px solid var(--color-ink);
   }
 
   .btn-secondary:hover {
@@ -175,7 +141,7 @@
 
   .btn-secondary--on-ink {
     color: var(--color-bone);
-    border-color: var(--color-bone);
+    border-color: var(--color-bone-dim);
   }
 
   .btn-secondary--on-ink:hover {
@@ -183,29 +149,115 @@
     color: var(--color-ink);
   }
 
-  /* A mustard trim along the bottom or top edge of a (relative) dark band. */
-  .trim-b::after,
-  .trim-t::before {
-    content: '';
+  .text-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-oak);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* The salon's neon changes colour from photo to photo; toned down they match. */
+  .salon-tone {
+    filter: saturate(0.4) contrast(1.04);
+  }
+
+  /*
+    The hero. The logo is drawn twice at the same spot: ink on the page, and white inside
+    the photo layer, which is clipped along a line through the scissors' pivot. So the
+    letters change colour exactly at the cut.
+    Pivot of the scissors inside the logo: 60.3% of its width across, 17.2% of it down.
+    --lean is how far the scissors lean sideways per unit of height.
+  */
+  .hero {
+    --lean: 0.4;
+    --logo-x: 1.25rem;
+    --logo-w: min(100vw - 2.5rem, 34rem);
+    --pivot-x: calc(var(--logo-x) + var(--logo-w) * 0.603);
+    --pivot-y: clamp(13rem, 33svh, 19rem);
+    --logo-y: calc(var(--pivot-y) - var(--logo-w) * 0.172);
+    /* Phone: the cut runs square to the scissors, under the photo. */
+    --cut-left: calc(var(--pivot-y) + var(--pivot-x) * var(--lean));
+    --cut-right: calc(var(--pivot-y) - (100vw - var(--pivot-x)) * var(--lean));
+    --cut: polygon(0 0, 100% 0, 100% var(--cut-right), 0 var(--cut-left));
+    --cut-from: polygon(0 0, 100% 0, 100% 0, 0 0);
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--logo-y) + var(--logo-w) * 0.43 + 2rem);
+  }
+
+  .hero-logo {
     position: absolute;
-    inset-inline: 0;
-    height: 4px;
-    background: var(--color-mustard);
-    pointer-events: none;
+    left: var(--logo-x);
+    top: var(--logo-y);
+    width: var(--logo-w);
   }
 
-  .trim-b::after {
-    bottom: 0;
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    clip-path: var(--cut);
+    animation: hero-cut 900ms cubic-bezier(0.2, 0.7, 0.1, 1) backwards;
   }
 
-  .trim-t::before {
+  .hero-photo img {
+    position: absolute;
     top: 0;
+    right: 0;
+    width: 100%;
+    height: var(--cut-left);
+    object-fit: cover;
+    object-position: 50% 68%;
+  }
+
+  @media (width >= 64rem) {
+    .hero {
+      --hero-h: clamp(38rem, 100svh - 5rem, 56rem);
+      --logo-x: calc(max(0px, (100vw - 88rem) / 2) + 2rem);
+      --logo-w: min(54vw, 52rem, var(--hero-h) * 0.95);
+      --pivot-y: calc(var(--hero-h) * 0.09 + var(--logo-w) * 0.172);
+      /* Desktop: the cut runs along the scissors, the photo is everything right of it. */
+      --cut-top: calc(var(--pivot-x) - var(--pivot-y) * var(--lean));
+      --cut-bottom: calc(var(--pivot-x) + (var(--hero-h) - var(--pivot-y)) * var(--lean));
+      --cut: polygon(var(--cut-top) 0, 100% 0, 100% 100%, var(--cut-bottom) 100%);
+      --cut-from: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+      height: var(--hero-h);
+    }
+
+    .hero-photo img {
+      width: calc(100% - var(--cut-top));
+      height: 100%;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .hero {
+      --logo-x: calc(max(0px, (100vw - 88rem) / 2) + 3rem);
+    }
+  }
+}
+
+@keyframes hero-cut {
+  from {
+    clip-path: var(--cut-from);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .hero-photo {
+    animation: none;
   }
 }
 

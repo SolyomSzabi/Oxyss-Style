@@ -18,7 +18,7 @@ export default function DragGhost({ ghost, barberName, rangeStart }) {
       data-testid="drag-ghost"
       data-refused={refused ? 'true' : 'false'}
       className={`pointer-events-none absolute inset-x-1 z-[8] overflow-hidden border-2 px-1.5 py-0.5 text-xs leading-tight font-semibold shadow-lg ${
-        refused ? 'border-oxblood bg-oxblood/15 text-ink outline-2 outline-oxblood' : 'border-ink bg-bone text-ink'
+        refused ? 'border-alert bg-alert/15 text-ink outline-2 outline-alert' : 'border-ink bg-bone text-ink'
       }`}
       style={{ top: minuteToPx(target.minute, rangeStart), height }}
     >

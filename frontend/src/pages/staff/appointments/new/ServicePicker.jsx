@@ -42,7 +42,7 @@ export default function ServicePicker({ services, selected, onChange }) {
                   checked={checked}
                   disabled={!checked && full}
                   onChange={() => toggle(s.id)}
-                  className="h-5 w-5 shrink-0 accent-oxblood"
+                  className="h-5 w-5 shrink-0 accent-ink"
                 />
                 <span className="flex-1">{localized(s.name, lang)}</span>
                 <span className="text-sm whitespace-nowrap text-muted tabular-nums">

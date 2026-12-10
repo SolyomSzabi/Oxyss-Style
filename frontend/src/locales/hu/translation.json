@@ -29,8 +29,7 @@
         "name": "Kraszna",
         "region": "Szilágy m."
       },
-      "photoAlt": "A szalon: férfi és női fodrászszékek, tükrök és hajmosók a LED-fények alatt",
-      "directions": "Útvonal"
+      "photoAlt": "A szalon: a fehér motor a kőfal előtt, mellette a pult az Oxyss felirattal"
     },
     "services": {
       "title": "Szolgáltatásaink",
@@ -96,6 +95,11 @@
       "call": "Inkább telefonon? Hívj minket:",
       "text": "A bicikli a kőfalnak támaszkodik, a pultot bikakoponya őrzi. Neked csak az időpontot kell kiválasztanod.",
       "photoAlt": "A szalon váró része zöld és piros neonnal"
+    },
+    "about": {
+      "title": "Rólunk",
+      "text": "Az Oxyss nem csak egy fodrászat, hanem egy stílus. Modern környezet és precíz munka, hogy mindig a legjobb formádat hozd.",
+      "more": "Nézd meg a szalont"
     }
   },
   "services": {

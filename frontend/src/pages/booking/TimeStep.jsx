@@ -47,7 +47,7 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section aria-labelledby="calendar-title">
         <div className="flex items-center justify-between">
-          <h3 id="calendar-title" className="font-display text-xl capitalize" aria-live="polite">
+          <h3 id="calendar-title" className="text-xl font-semibold capitalize" aria-live="polite">
             {formatDay(`${month}-01`, locale, { month: 'long', year: 'numeric' })}
           </h3>
           <div className="flex gap-1">
@@ -94,7 +94,7 @@ export default function TimeStep({ barberId, serviceIds, date, time, onSelectDat
       </section>
 
       <section ref={slotsRef} aria-labelledby="slots-title" className="scroll-mt-24">
-        <h3 id="slots-title" className="font-display text-xl">
+        <h3 id="slots-title" className="text-xl font-semibold">
           {date ? formatDay(date, locale) : t('booking.time.pickDayFirst')}
         </h3>
         {date && (
@@ -124,9 +124,9 @@ function DayButton({ day, open, selected, isToday, label, onClick }) {
       aria-pressed={selected}
       aria-label={label}
       onClick={onClick}
-      className={`flex aspect-square w-full items-center justify-center text-base font-semibold tabular-nums transition-colors ${
+      className={`flex aspect-square w-full items-center justify-center rounded-md text-base font-semibold tabular-nums transition-colors ${
         selected ? 'bg-ink text-bone' : 'border border-ink/20 bg-bone hover:bg-paper-2'
-      } ${isToday && !selected ? 'ring-2 ring-oxblood ring-inset' : ''}`}
+      } ${isToday && !selected ? 'ring-2 ring-oak ring-inset' : ''}`}
     >
       {number}
     </button>
@@ -164,9 +164,9 @@ function SlotGrid({ slots, time, onSelect }) {
               type="button"
               aria-pressed={selected}
               onClick={() => onSelect(slot.time, slot.price)}
-              className={`w-full min-h-12 px-2 font-semibold tabular-nums transition-colors ${
+              className={`w-full min-h-12 rounded-md px-2 font-semibold tabular-nums transition-colors ${
                 selected
-                  ? 'border border-ink bg-ink text-bone shadow-[3px_3px_0_var(--color-mustard)]'
+                  ? 'border border-ink bg-ink text-bone'
                   : 'border border-ink/30 bg-bone hover:border-ink'
               }`}
             >

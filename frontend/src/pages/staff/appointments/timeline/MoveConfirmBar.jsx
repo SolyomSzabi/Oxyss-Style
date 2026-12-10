@@ -23,7 +23,7 @@ export default function MoveConfirmBar({ time, barber, saving, error, onSave, on
       aria-label={t('appointments.move.barLabel')}
       aria-busy={saving}
       onKeyDown={(event) => event.key === 'Escape' && !saving && onCancel()}
-      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 border-t-2 border-oxblood bg-ink p-3 text-bone shadow-[0_-4px_16px_rgb(0_0_0/0.3)] md:bottom-0 md:pb-3"
+      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 border-t-2 border-alert bg-ink p-3 text-bone shadow-[0_-4px_16px_rgb(0_0_0/0.3)] md:bottom-0 md:pb-3"
     >
       <div className="site-container space-y-2">
         <p className="font-semibold">{t('appointments.move.confirm', { time, barber })}</p>

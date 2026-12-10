@@ -170,8 +170,8 @@ export default function Booking() {
               >
                 <span
                   aria-hidden="true"
-                  className={`flex h-7 w-7 items-center justify-center text-sm tabular-nums ${
-                    index < stepIndex ? 'bg-ink text-bone' : index === stepIndex ? 'bg-oxblood text-bone' : 'border border-muted/40'
+                  className={`flex h-7 w-7 items-center justify-center rounded-full text-sm tabular-nums ${
+                    index < stepIndex ? 'bg-paper-2 text-ink' : index === stepIndex ? 'bg-ink text-bone' : 'border border-muted/40'
                   }`}
                 >
                   {index + 1}
@@ -186,7 +186,7 @@ export default function Booking() {
               {t(`booking.titles.${step}`)}
             </h2>
             {errors.form && step === 'time' && (
-              <p role="alert" className="mt-4 border-l-2 border-oxblood pl-3 text-lg">{errors.form}</p>
+              <p role="alert" className="mt-4 border-l-2 border-alert pl-3 text-lg">{errors.form}</p>
             )}
             <div className="mt-6">
               {step === 'barber' && (

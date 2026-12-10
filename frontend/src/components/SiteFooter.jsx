@@ -20,7 +20,7 @@ export default function SiteFooter() {
   const { openSettings } = useConsent()
 
   return (
-    <footer className="trim-t relative bg-ink text-bone">
+    <footer className="border-t border-ink-line bg-ink text-bone">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo className="h-16" />
@@ -37,7 +37,7 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="label text-base text-mustard">{t('footer.contactInfo.title')}</h2>
+          <h2 className="text-base">{t('footer.contactInfo.title')}</h2>
           <address className="mt-2 text-sm not-italic text-bone-dim md:mt-3 md:space-y-2">
             <p>
               <a href={SHOP.mapsUrl} target="_blank" rel="noopener noreferrer" className={tapClass}>
@@ -58,7 +58,7 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="label text-base text-mustard">{t('footer.hoursTitle')}</h2>
+          <h2 className="text-base">{t('footer.hoursTitle')}</h2>
           <ul className="mt-3 space-y-2 text-sm text-bone-dim tabular-nums">
             <li>{t('footer.contactInfo.hours.weekdays')}</li>
             <li>{t('footer.contactInfo.hours.saturday')}</li>
@@ -67,7 +67,7 @@ export default function SiteFooter() {
         </div>
 
         <nav aria-label={t('footer.quickLinks.title')}>
-          <h2 className="label text-base text-mustard">{t('footer.quickLinks.title')}</h2>
+          <h2 className="text-base">{t('footer.quickLinks.title')}</h2>
           <ul className="mt-2 text-sm md:mt-3 md:space-y-2">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>

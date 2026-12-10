@@ -63,7 +63,7 @@ export default function DayStrip({ date, onChange, onPick = onChange, step = 1 }
                 onClick={() => onPick(day)}
                 className={`flex min-h-14 w-full flex-col items-center justify-center border text-sm leading-tight transition-colors ${
                   selected ? 'border-ink bg-ink text-bone' : 'border-paper-line bg-bone hover:border-ink'
-                } ${day === today && !selected ? 'border-b-4 border-b-oxblood' : ''}`}
+                } ${day === today && !selected ? 'border-b-4 border-b-oak' : ''}`}
               >
                 <span className="text-xs uppercase">
                   {formatDay(day, locale, { weekday: 'short' })}

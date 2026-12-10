@@ -41,11 +41,11 @@ export default function StaffNav({ variant }) {
           const active = isActive(item, pathname)
           const style = bar
             ? `flex min-h-14 items-center justify-center px-1 text-center text-sm leading-tight ${
-                active ? 'bg-ink text-bone shadow-[inset_0_4px_0_var(--color-mustard)]' : 'text-bone-dim'
+                active ? 'bg-ink text-bone shadow-[inset_0_2px_0_var(--color-oak)]' : 'text-bone-dim'
               }`
             : `relative flex min-h-11 items-center ${
                 active
-                  ? 'label text-bone after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:bg-mustard'
+                  ? 'label text-bone after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:bg-oak'
                   : 'text-bone-dim hover:text-bone'
               }`
           return (

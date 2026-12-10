@@ -44,10 +44,10 @@ export default function Gallery() {
       <PageHeader title={t('gallery.page.title')} intro={t('gallery.page.intro')} />
 
       <div className="site-container py-16 md:py-20">
-        <ul className="mr-2 grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-7">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-10">
           {PHOTOS.map((photo) => (
             <li key={photo.key}>
-              <figure className="border-2 border-ink bg-bone p-2 shadow-[5px_5px_0_var(--color-ink)]">
+              <figure>
                 <button
                   type="button"
                   onClick={() => show(photo)}
@@ -61,7 +61,7 @@ export default function Gallery() {
                     className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
                 </button>
-                <figcaption className="px-1 pt-2 pb-1 text-sm text-ink">{t(`gallery.photos.${photo.key}`)}</figcaption>
+                <figcaption className="mt-3 text-sm text-muted">{t(`gallery.photos.${photo.key}`)}</figcaption>
               </figure>
             </li>
           ))}
