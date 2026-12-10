@@ -8,6 +8,9 @@ export const COLUMN_LEFT = 48
 export const COLUMN_WIDTH = 112
 
 export function stubLayout() {
+  // Scripted events have no real pointer behind them, and jsdom refuses to capture those.
+  Element.prototype.setPointerCapture ??= () => {}
+  vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => {})
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
     const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top })
     if (this.getAttribute('role') === 'region') return box(0, 0, 400, 600)
