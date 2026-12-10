@@ -78,7 +78,8 @@
     },
     "barbers": {
       "title": "Fodrászaink",
-      "book": "Foglalás hozzá: {{name}}"
+      "book": "Foglalás hozzá: {{name}}",
+      "photoAlt": "{{name}}, az Oxyss szalon fodrásza Krasznán"
     },
     "work": {
       "title": "A székünkből",

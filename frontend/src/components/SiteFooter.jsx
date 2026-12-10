@@ -103,9 +103,10 @@ export default function SiteFooter() {
               </button>
             </li>
             <li>
-              <Link to="/staff" className={tapClass}>
+              {/* A plain link: the panel has one address, without a language in front. */}
+              <a href="/staff" rel="nofollow" className={tapClass}>
                 {t('footer.bottom.staffLogin')}
-              </Link>
+              </a>
             </li>
           </ul>
         </div>

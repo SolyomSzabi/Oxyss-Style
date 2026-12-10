@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import lounge from '../../assets/shop-lounge.webp'
 import SectionTitle from '../../components/SectionTitle.jsx'
+import { photo } from '../../lib/photos.js'
 import { SHOP } from '../../lib/shop.js'
 
 /* The page ends in the lounge with the booking button; the photo is cut like the hero's. */
@@ -14,7 +14,8 @@ export default function HomeClosing() {
       <div className="h-72 overflow-clip [clip-path:polygon(0_0,100%_0,100%_calc(100%-5rem),0_100%)] lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-1/2 lg:[clip-path:polygon(0_0,100%_0,100%_100%,14rem_100%)]">
         {/* overflow-clip, not hidden: the zoom follows the page's scrolling. */}
         <img
-          src={lounge}
+          {...photo('shop-lounge')}
+          sizes="(width >= 64rem) 50vw, 100vw"
           alt={t('home.closing.photoAlt')}
           loading="lazy"
           className="salon-tone zoom-out h-full w-full object-cover object-[50%_60%]"

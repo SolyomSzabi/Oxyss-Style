@@ -78,7 +78,8 @@
     },
     "barbers": {
       "title": "Stiliștii",
-      "book": "Programare la {{name}}"
+      "book": "Programare la {{name}}",
+      "photoAlt": "{{name}}, stilist la salonul Oxyss din Crasna"
     },
     "work": {
       "title": "Din scaunul nostru",

@@ -29,6 +29,7 @@ htmlcov/
 # Node
 node_modules/
 dist/
+dist-ssr/
 coverage/
 *.tsbuildinfo
 npm-debug.log*

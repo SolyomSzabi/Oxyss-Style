@@ -90,12 +90,13 @@ export default function SiteHeader() {
           </ul>
           <LanguageSwitcher className="mt-2 -ml-2" />
           {/* Quiet, but one tap away for the barbers on their phones. */}
-          <Link
-            to="/staff"
+          <a
+            href="/staff"
+            rel="nofollow"
             className="mt-3 flex min-h-11 items-center border-t border-paper-line pt-3 text-sm text-muted hover:text-ink"
           >
             {t('footer.bottom.staffLogin')}
-          </Link>
+          </a>
         </nav>
       </div>
     </header>

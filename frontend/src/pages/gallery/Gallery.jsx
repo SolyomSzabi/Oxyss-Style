@@ -2,36 +2,26 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import gallery1 from '../../assets/gallery1.webp'
-import gallery2 from '../../assets/gallery2.webp'
-import gallery3 from '../../assets/gallery3.webp'
-import gallery4 from '../../assets/gallery4.webp'
-import bike from '../../assets/hero.webp'
-import interior from '../../assets/hero2.webp'
-import shopChairs from '../../assets/shop-chairs.webp'
-import shopDesk from '../../assets/shop-desk.webp'
-import shopFloor from '../../assets/shop-floor.webp'
-import shopLounge from '../../assets/shop-lounge.webp'
-import shopMotorcycle from '../../assets/shop-motorcycle.webp'
 import PageHeader from '../../components/PageHeader.jsx'
 import Reveal from '../../components/Reveal.jsx'
+import { photo as files } from '../../lib/photos.js'
 
 const CUTS = [
-  { src: gallery1, key: 'lowFade' },
-  { src: gallery2, key: 'curlyTaper' },
-  { src: gallery3, key: 'textured' },
-  { src: gallery4, key: 'longBeard' },
+  { name: 'gallery1', key: 'lowFade' },
+  { name: 'gallery2', key: 'curlyTaper' },
+  { name: 'gallery3', key: 'textured' },
+  { name: 'gallery4', key: 'longBeard' },
 ]
 
 // The first one is twice as wide, so seven photos fill whole rows of two and of four.
 const SALON = [
-  { src: interior, key: 'interior', wide: true },
-  { src: bike, key: 'bike' },
-  { src: shopMotorcycle, key: 'shopMotorcycle' },
-  { src: shopDesk, key: 'shopDesk' },
-  { src: shopFloor, key: 'shopFloor' },
-  { src: shopLounge, key: 'shopLounge' },
-  { src: shopChairs, key: 'shopChairs' },
+  { name: 'hero2', key: 'interior', wide: true },
+  { name: 'hero', key: 'bike' },
+  { name: 'shop-motorcycle', key: 'shopMotorcycle' },
+  { name: 'shop-desk', key: 'shopDesk' },
+  { name: 'shop-floor', key: 'shopFloor' },
+  { name: 'shop-lounge', key: 'shopLounge' },
+  { name: 'shop-chairs', key: 'shopChairs' },
 ]
 
 function PhotoGroup({ id, title, photos, onShow }) {
@@ -54,8 +44,9 @@ function PhotoGroup({ id, title, photos, onShow }) {
               >
                 <span className="cut-in absolute inset-0 block overflow-hidden bg-paper-2">
                   <img
-                    src={photo.src}
-                    alt=""
+                    {...files(photo.name)}
+                    sizes={photo.wide ? '(width >= 48rem) 50vw, 100vw' : '(width >= 48rem) 25vw, 50vw'}
+                    alt={t(`gallery.photos.${photo.key}`)}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
                   />
@@ -106,7 +97,7 @@ export default function Gallery() {
       >
         {open && (
           <figure className="flex flex-col">
-            <img src={open.src} alt={t(`gallery.photos.${open.key}`)} className="max-h-[82svh] w-auto object-contain" />
+            <img src={files(open.name).src} alt={t(`gallery.photos.${open.key}`)} className="max-h-[82svh] w-auto object-contain" />
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-ink">
               <span>{t(`gallery.photos.${open.key}`)}</span>
               <button

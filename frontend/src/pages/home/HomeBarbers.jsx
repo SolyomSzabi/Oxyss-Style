@@ -22,7 +22,7 @@ export default function HomeBarbers() {
           {data.map((barber, index) => (
             <Reveal as="li" key={barber.id} style={{ '--i': index }} className="flex flex-col items-start">
               {barber.image_url ? (
-                <img src={barber.image_url} alt="" loading="lazy" className="cut-in block aspect-[4/5] w-full object-cover" />
+                <img src={barber.image_url} alt={t('home.barbers.photoAlt', { name: barber.name })} loading="lazy" className="cut-in block aspect-[4/5] w-full object-cover" />
               ) : (
                 // No photo yet: the initial stands in for it.
                 <div

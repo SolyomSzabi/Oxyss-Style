@@ -6,6 +6,7 @@ export default function NotFound() {
 
   return (
     <section className="site-container py-24">
+      <meta name="robots" content="noindex" />
       <h1 className="text-4xl md:text-5xl">{t('notFound.title')}</h1>
       <p className="mt-4 max-w-prose text-lg">{t('notFound.text')}</p>
       <Link

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run"
@@ -16,7 +16,6 @@
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "i18next": "^27.2.10",
-    "i18next-browser-languagedetector": "^8.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",

@@ -150,8 +150,12 @@ Opening hours, the after-hours window, the slot step (15 min) and how far ahead
 customers can book (60 days) are defined in `backend/app/services/schedule.py`.
 
 When the site moves to its own domain, update `CORS_ORIGINS` and the address written out
-in `frontend/index.html`, `frontend/public/robots.txt`, `frontend/public/sitemap.xml` and
-`siteUrl` in `frontend/src/lib/shop.js`.
+in `frontend/public/robots.txt` and `siteUrl` in `frontend/src/lib/shop.js`.
+
+`npm run build` also writes every public page in every language as finished HTML
+(`frontend/scripts/prerender.js`), with services and prices from the live API. Visitors
+always get fresh prices; the copy that search engines and AI assistants read is as old as
+the last deploy, so redeploy after changing prices.
 
 ## Security notes
 

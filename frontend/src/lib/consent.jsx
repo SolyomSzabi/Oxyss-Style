@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
+import { useHydrated } from './useHydrated.js'
+
 /*
   Cookie / third-party consent. Only one optional category exists: Google content
   (the map embed and reviewer photos load from Google's servers). The choice is
@@ -11,6 +13,7 @@ const VERSION = 1
 const ConsentContext = createContext(null)
 
 function readStored() {
+  if (typeof window === 'undefined') return null
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY))
     return stored?.version === VERSION ? stored : null
@@ -22,6 +25,8 @@ function readStored() {
 export function ConsentProvider({ children }) {
   const [consent, setConsent] = useState(readStored)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  // The prerendered page knows no choice yet: it neither asks nor loads anything.
+  const hydrated = useHydrated()
 
   const choose = useCallback((google) => {
     const value = { version: VERSION, google, date: new Date().toISOString() }
@@ -37,12 +42,12 @@ export function ConsentProvider({ children }) {
   const value = useMemo(
     () => ({
       decided: consent !== null,
-      googleAllowed: consent?.google === true,
-      bannerOpen: consent === null || settingsOpen,
+      googleAllowed: hydrated && consent?.google === true,
+      bannerOpen: hydrated && (consent === null || settingsOpen),
       choose,
       openSettings: () => setSettingsOpen(true),
     }),
-    [consent, settingsOpen, choose],
+    [consent, settingsOpen, choose, hydrated],
   )
 
   return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>

@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import desk from '../../assets/shop-desk.webp'
-import floor from '../../assets/shop-floor.webp'
 import Photo from '../../components/Photo.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 
@@ -22,8 +20,8 @@ export default function HomeAbout() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3 md:gap-5">
-          <Photo src={desk} alt={t('gallery.photos.shopDesk')} imgClassName="salon-tone" className="drift-down" />
-          <Photo src={floor} alt={t('gallery.photos.shopFloor')} imgClassName="salon-tone" order={1} className="drift-up mt-12 md:mt-20" />
+          <Photo name="shop-desk" sizes="(width >= 64rem) 28vw, 48vw" alt={t('gallery.photos.shopDesk')} imgClassName="salon-tone" className="drift-down" />
+          <Photo name="shop-floor" sizes="(width >= 64rem) 28vw, 48vw" alt={t('gallery.photos.shopFloor')} imgClassName="salon-tone" order={1} className="drift-up mt-12 md:mt-20" />
         </div>
       </div>
     </section>

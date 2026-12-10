@@ -78,7 +78,8 @@
     },
     "barbers": {
       "title": "Our stylists",
-      "book": "Book with {{name}}"
+      "book": "Book with {{name}}",
+      "photoAlt": "{{name}}, stylist at the Oxyss salon in Crasna"
     },
     "work": {
       "title": "From our chair",

@@ -1,6 +1,93 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/barber-login", "destination": "/staff", "permanent": true },
+    { "source": "/barber-dashboard", "destination": "/staff", "permanent": true },
+    { "source": "/all-appointments", "destination": "/staff", "permanent": true },
+    {
+      "source": "/",
+      "destination": "/hu",
+      "permanent": false,
+      "has": [
+        { "type": "cookie", "key": "lang", "value": "hu" }
+      ]
+    },
+    {
+      "source": "/:page(services|gallery|contact|booking)",
+      "destination": "/hu/:page",
+      "permanent": false,
+      "has": [
+        { "type": "cookie", "key": "lang", "value": "hu" }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/hu",
+      "permanent": false,
+      "has": [
+        { "type": "header", "key": "accept-language", "value": "hu.*" }
+      ],
+      "missing": [
+        { "type": "cookie", "key": "lang" }
+      ]
+    },
+    {
+      "source": "/:page(services|gallery|contact|booking)",
+      "destination": "/hu/:page",
+      "permanent": false,
+      "has": [
+        { "type": "header", "key": "accept-language", "value": "hu.*" }
+      ],
+      "missing": [
+        { "type": "cookie", "key": "lang" }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/en",
+      "permanent": false,
+      "has": [
+        { "type": "cookie", "key": "lang", "value": "en" }
+      ]
+    },
+    {
+      "source": "/:page(services|gallery|contact|booking)",
+      "destination": "/en/:page",
+      "permanent": false,
+      "has": [
+        { "type": "cookie", "key": "lang", "value": "en" }
+      ]
+    },
+    {
+      "source": "/",
+      "destination": "/en",
+      "permanent": false,
+      "has": [
+        { "type": "header", "key": "accept-language", "value": "en.*" }
+      ],
+      "missing": [
+        { "type": "cookie", "key": "lang" }
+      ]
+    },
+    {
+      "source": "/:page(services|gallery|contact|booking)",
+      "destination": "/en/:page",
+      "permanent": false,
+      "has": [
+        { "type": "header", "key": "accept-language", "value": "en.*" }
+      ],
+      "missing": [
+        { "type": "cookie", "key": "lang" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/staff/:path*", "destination": "/staff" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -10,19 +97,20 @@
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://oxyss-api.fly.dev; frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
-        }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://oxyss-api.fly.dev; frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" }
       ]
     },
     {
       "source": "/staff",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
     },
     {
       "source": "/staff/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
     }
   ]
 }

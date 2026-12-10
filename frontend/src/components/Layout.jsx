@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation } from 'react-router'
 
@@ -13,8 +13,12 @@ export default function Layout() {
 
   usePageMeta(pathname)
 
-  // A new page starts at the top, like a real page load would.
+  // A new page starts at the top, like a real page load would. Not the first one: the
+  // visitor may have started scrolling its HTML before the scripts arrived.
+  const shown = useRef(pathname)
   useLayoutEffect(() => {
+    if (shown.current === pathname) return
+    shown.current = pathname
     window.scrollTo(0, 0)
   }, [pathname])
 

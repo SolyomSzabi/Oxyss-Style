@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
  */
 export default function Reveal({ as: Tag = 'div', children, ...rest }) {
   const ref = useRef(null)
-  const [seen, setSeen] = useState(() => !('IntersectionObserver' in window))
+  const [seen, setSeen] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window))
 
   useEffect(() => {
     if (seen) return undefined

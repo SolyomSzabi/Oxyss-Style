@@ -16,10 +16,12 @@ export default function CookiePolicy() {
 
       <h2>1. Pe scurt</h2>
       <ul>
-        <li>Site-ul nostru nu setează cookie-uri proprii și nu folosește programe de analiză sau publicitate.</li>
         <li>
-          Salvăm în browser (localStorage) doar alegerile tale: limba site-ului și decizia privind
-          conținutul Google.
+          Singurul cookie propriu este cel care reține limba aleasă de tine, iar el este strict
+          necesar pentru asta. Nu folosim programe de analiză sau publicitate.
+        </li>
+        <li>
+          În rest salvăm în browser (localStorage) doar decizia ta privind conținutul Google.
         </li>
         <li>
           Harta și fotografiile autorilor recenziilor se încarcă de la Google, care poate seta
@@ -45,10 +47,10 @@ export default function CookiePolicy() {
             <td>Până îl ștergi sau îți schimbi alegerea</td>
           </tr>
           <tr>
-            <td>i18nextLng</td>
-            <td>localStorage, necesar</td>
-            <td>Reține limba aleasă (RO, HU, EN)</td>
-            <td>Până îl ștergi</td>
+            <td>lang</td>
+            <td>cookie propriu, necesar</td>
+            <td>Reține limba aleasă (RO, HU, EN); apare doar dacă alegi o limbă</td>
+            <td>1 an</td>
           </tr>
           <tr>
             <td>oxyss_staff_session</td>

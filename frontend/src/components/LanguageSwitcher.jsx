@@ -1,5 +1,8 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
+
+import { localizedPath, rememberLanguage } from '../lib/language.js'
 
 const LANGUAGES = [
   { code: 'ro', label: 'RO', name: 'Română' },
@@ -7,9 +10,12 @@ const LANGUAGES = [
   { code: 'en', label: 'EN', name: 'English' },
 ]
 
+/** Links to the same page in the other languages; in the staff panel it switches in place. */
 export default function LanguageSwitcher({ className = '' }) {
   const { t, i18n } = useTranslation()
+  const { pathname, search } = useLocation()
   const current = i18n.resolvedLanguage
+  const inPlace = pathname.startsWith('/staff')
 
   useEffect(() => {
     document.documentElement.lang = current
@@ -19,20 +25,43 @@ export default function LanguageSwitcher({ className = '' }) {
     <div role="group" aria-label={t('nav.language')} className={`flex text-sm ${className}`}>
       {LANGUAGES.map(({ code, label, name }) => {
         const active = code === current
+        const common = {
+          lang: code,
+          'aria-label': name,
+          className: `inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-medium transition-opacity ${
+            active ? '' : 'opacity-75 hover:opacity-100'
+          }`,
+        }
+        const text = <span className={active ? 'border-b-2 border-oak pb-0.5' : ''}>{label}</span>
+
+        if (inPlace) {
+          return (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                rememberLanguage(code)
+                i18n.changeLanguage(code)
+              }}
+              {...common}
+            >
+              {text}
+            </button>
+          )
+        }
         return (
-          <button
+          <a
             key={code}
-            type="button"
-            lang={code}
-            aria-label={name}
-            aria-pressed={active}
-            onClick={() => i18n.changeLanguage(code)}
-            className={`min-h-11 min-w-11 px-2 font-medium transition-opacity ${
-              active ? '' : 'opacity-75 hover:opacity-100'
-            }`}
+            // Only the booking page keeps anything in the query: the choices made so far.
+            href={localizedPath(code, pathname) + (pathname === '/booking' ? search : '')}
+            hrefLang={code}
+            aria-current={active ? 'true' : undefined}
+            onClick={() => rememberLanguage(code)}
+            {...common}
           >
-            <span className={active ? 'border-b-2 border-oak pb-0.5' : ''}>{label}</span>
-          </button>
+            {text}
+          </a>
         )
       })}
     </div>

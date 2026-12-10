@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import salon from '../../assets/shop-motorcycle.webp'
 import Logo from '../../components/Logo.jsx'
 import OpenStatus from '../../components/OpenStatus.jsx'
+import { photo } from '../../lib/photos.js'
 import { SHOP } from '../../lib/shop.js'
 
 /* The photo opens along the scissors in the logo; see .hero in index.css. */
@@ -17,7 +17,14 @@ export default function HomeHero() {
       </div>
       <div className="hero-photo">
         <div className="hero-drift absolute inset-0">
-          <img src={salon} alt={t('home.hero.photoAlt')} className="salon-tone" />
+          {/* scripts/prerender.js preloads it with the same sizes. */}
+          <img
+            {...photo('shop-motorcycle')}
+            sizes="(width >= 64rem) 65vw, 100vw"
+            alt={t('home.hero.photoAlt')}
+            fetchPriority="high"
+            className="salon-tone"
+          />
           <div className="absolute inset-0 bg-paper/40" />
         </div>
         <Logo label={null} className="hero-logo" />
