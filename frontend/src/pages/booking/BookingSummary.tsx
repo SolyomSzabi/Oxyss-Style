@@ -52,16 +52,16 @@ export default function BookingSummary({
       <h2 id="summary-title" className="text-2xl">{t('booking.summary.title')}</h2>
       <dl className="mt-4 space-y-3">
         {rows.map((row) => (
-          <div key={row.step} className="flex items-baseline justify-between gap-4 border-b border-paper-line pb-3">
-            <div>
-              <dt className="text-sm text-muted">{row.label}</dt>
-              <dd className="font-semibold">{row.value || '—'}</dd>
-            </div>
-            {row.value && (
-              <button type="button" onClick={() => onEdit(row.step)} className="min-h-11 text-sm underline underline-offset-2">
-                {t('booking.summary.change')}
-              </button>
-            )}
+          <div key={row.step} className="border-b border-paper-line pb-3">
+            <dt className="text-sm text-muted">{row.label}</dt>
+            <dd className="flex items-baseline justify-between gap-4">
+              <span className="font-semibold">{row.value || '—'}</span>
+              {row.value && (
+                <button type="button" onClick={() => onEdit(row.step)} className="min-h-11 shrink-0 text-sm underline underline-offset-2">
+                  {t('booking.summary.change')}
+                </button>
+              )}
+            </dd>
           </div>
         ))}
       </dl>

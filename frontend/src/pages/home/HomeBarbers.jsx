@@ -14,8 +14,8 @@ export default function HomeBarbers() {
   if (!data?.length) return null
 
   return (
-    <section aria-labelledby="barbers-title" className="site-container border-t border-paper-line py-20 md:py-28">
-      <div className="grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-20">
+    <section aria-labelledby="barbers-title" className="surface-light">
+      <div className="site-container grid gap-10 py-20 md:py-28 lg:grid-cols-[2fr_3fr] lg:gap-20">
         <SectionTitle id="barbers-title">
           {t('home.barbers.title')}
         </SectionTitle>

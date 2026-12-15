@@ -20,7 +20,12 @@
   --color-bone: #211f1c; /* raised: choices and fields */
   --color-bone-dim: #57514b;
   --color-muted: #a59e95; /* 7:1 on paper */
-  --color-oak: #c4935f;
+  /* The salon's gold, as on its sign and the old site; bright enough for dark paper. */
+  --color-oak: #dfa83a;
+  /* The main button: gold with dark text on the site, ink in the staff panel. */
+  --color-cta: #dfa83a;
+  --color-cta-ink: #131211;
+  --color-cta-sweep: #f4f2ef;
   --color-alert: #f0897c;
   --color-alert-hover: #f5a79d;
   --color-leaf: #7fbb8f;
@@ -45,6 +50,9 @@
     --color-bone-dim: #bdb8b0;
     --color-muted: #66605a;
     --color-oak: #b98a5a;
+    --color-cta: #191715;
+    --color-cta-ink: #ffffff;
+    --color-cta-sweep: #b98a5a;
     --color-alert: #a3261f;
     --color-alert-hover: #841c17;
     --color-leaf: #3c6b4c;
@@ -138,8 +146,10 @@
   }
 
   .btn-primary {
-    background-color: var(--color-ink);
-    color: var(--color-bone);
+    border-color: var(--color-cta);
+    background-color: var(--color-cta);
+    background-image: linear-gradient(112deg, var(--color-cta-sweep) 50%, transparent 50.2%);
+    color: var(--color-cta-ink);
   }
 
   .btn-secondary {
@@ -152,6 +162,30 @@
     background-position: 0 0;
     border-color: var(--color-oak);
     color: #131211;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    border-color: var(--color-cta-sweep);
+  }
+
+  /*
+    A light band between the dark ones, like the salon's white marble floor. Every colour
+    inside follows, so its contents need nothing of their own.
+  */
+  .surface-light {
+    color-scheme: light;
+    --color-paper: #f6f3ee;
+    --color-paper-2: #ebe6de;
+    --color-paper-line: #d9d2c7;
+    --color-ink: #191715;
+    --color-ink-2: #3a3632;
+    --color-ink-line: #3f3b36;
+    --color-bone: #ffffff;
+    --color-bone-dim: #bdb8b0;
+    --color-muted: #625b53;
+    --color-oak: #a8740f;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
   }
 
   .btn-primary:active:not(:disabled),

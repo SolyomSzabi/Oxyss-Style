@@ -8,7 +8,7 @@ export default function HomeAbout() {
   const { t } = useTranslation()
 
   return (
-    <section aria-labelledby="about-title" className="bg-paper-2">
+    <section aria-labelledby="about-title" className="surface-light">
       <div className="site-container grid gap-12 py-20 md:py-28 lg:grid-cols-[2fr_3fr] lg:gap-20">
         <div className="lg:self-end">
           <SectionTitle id="about-title">

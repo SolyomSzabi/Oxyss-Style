@@ -58,7 +58,7 @@ export default function PriceBoard({ services, barbers, labelledBy, withDescript
                           barber: barber.name,
                           price: formatPrice(offer.price, lang),
                         })}
-                        className="-my-2 -ml-2 inline-block py-2 pl-2 text-lg font-semibold underline decoration-oak decoration-2 underline-offset-[0.3em] transition-colors hover:text-oak"
+                        className="-my-2 -ml-2 inline-block py-2 pl-2 text-lg font-semibold text-oak underline decoration-oak/50 decoration-2 underline-offset-[0.3em] transition-colors hover:decoration-oak"
                       >
                         {formatPrice(offer.price, lang)}
                       </Link>
