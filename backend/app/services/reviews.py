@@ -100,7 +100,9 @@ class GoogleReviews:
             response.raise_for_status()
             data = response.json()
         except httpx.HTTPStatusError as exc:
-            logger.warning("Google reviews: HTTP %s", exc.response.status_code)
+            logger.warning(
+                "Google reviews: HTTP %s (%s)", exc.response.status_code, _reason(exc.response)
+            )
             raise ReviewsUnavailableError from None
         except (httpx.HTTPError, ValueError) as exc:
             logger.warning("Google reviews: %s", type(exc).__name__)
@@ -109,6 +111,19 @@ class GoogleReviews:
             logger.warning("Google reviews: unexpected answer")
             raise ReviewsUnavailableError
         return data
+
+
+def _reason(response: httpx.Response) -> str:
+    """Google's machine-readable reason for an error, such as SERVICE_DISABLED or
+    API_KEY_SERVICE_BLOCKED. Only these short codes are logged, never the message."""
+    try:
+        error = response.json()["error"]
+        reasons = [d["reason"] for d in error.get("details", []) if "reason" in d]
+        code = reasons[0] if reasons else error.get("status", "")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "unknown"
+    text = str(code)
+    return text[:60] if text.replace("_", "").isalnum() else "unknown"
 
 
 async def _load(db: AsyncDatabase | None, lang: Lang) -> tuple[datetime, ReviewsOut] | None:

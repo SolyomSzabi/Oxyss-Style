@@ -294,6 +294,24 @@ async def test_a_broken_database_entry_is_ignored(google_settings, google, mongo
     assert out.rating == 4.8 and len(google.requests) == 1
 
 
+async def test_logs_googles_reason_code_only(source, google, caplog):
+    google.response = httpx.Response(
+        403,
+        json={
+            "error": {
+                "status": "PERMISSION_DENIED",
+                "message": "secret details",
+                "details": [{"reason": "API_KEY_SERVICE_BLOCKED", "metadata": {"x": "y"}}],
+            }
+        },
+    )
+    with caplog.at_level(logging.WARNING), pytest.raises(ReviewsUnavailableError):
+        await source.get(Lang.RO)
+
+    assert "API_KEY_SERVICE_BLOCKED" in caplog.text
+    assert "secret details" not in caplog.text
+
+
 def test_needs_key_and_place_id(settings):
     with pytest.raises(ValueError):
         GoogleReviews(settings)
