@@ -294,13 +294,13 @@ async def test_a_broken_database_entry_is_ignored(google_settings, google, mongo
     assert out.rating == 4.8 and len(google.requests) == 1
 
 
-async def test_logs_googles_reason_code_only(source, google, caplog):
+async def test_logs_why_google_refused_without_a_key(source, google, caplog):
     google.response = httpx.Response(
         403,
         json={
             "error": {
                 "status": "PERMISSION_DENIED",
-                "message": "secret details",
+                "message": "Requests to this API are blocked. Key AIzaSyFAKEFAKEFAKEFAKE123\n",
                 "details": [{"reason": "API_KEY_SERVICE_BLOCKED", "metadata": {"x": "y"}}],
             }
         },
@@ -308,8 +308,8 @@ async def test_logs_googles_reason_code_only(source, google, caplog):
     with caplog.at_level(logging.WARNING), pytest.raises(ReviewsUnavailableError):
         await source.get(Lang.RO)
 
-    assert "API_KEY_SERVICE_BLOCKED" in caplog.text
-    assert "secret details" not in caplog.text
+    assert "API_KEY_SERVICE_BLOCKED: Requests to this API are blocked. Key [key]" in caplog.text
+    assert "AIzaSyFAKE" not in caplog.text
 
 
 def test_needs_key_and_place_id(settings):

@@ -14,6 +14,7 @@ If Google fails, the last good result is served while it is younger than STALE_L
 
 import asyncio
 import logging
+import re
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 from urllib.parse import quote
@@ -38,6 +39,7 @@ STALE_LIMIT = timedelta(days=3)
 MAX_REVIEWS = 6
 MAX_TEXT_LENGTH = 2000
 MAX_SHORT_TEXT = 200
+_API_KEY_SHAPE = re.compile(r"AIza[0-9A-Za-z_-]{10,}")
 
 
 class ReviewsUnavailableError(Exception):
@@ -114,16 +116,20 @@ class GoogleReviews:
 
 
 def _reason(response: httpx.Response) -> str:
-    """Google's machine-readable reason for an error, such as SERVICE_DISABLED or
-    API_KEY_SERVICE_BLOCKED. Only these short codes are logged, never the message."""
+    """Why Google refused, to tell a disabled API from a restricted key: its reason code
+    (such as SERVICE_DISABLED) and the start of its message, with anything shaped like an
+    API key removed. Google's messages name the project and the rule, not the key."""
     try:
         error = response.json()["error"]
         reasons = [d["reason"] for d in error.get("details", []) if "reason" in d]
-        code = reasons[0] if reasons else error.get("status", "")
+        code = str(reasons[0] if reasons else error.get("status", ""))
+        message = str(error.get("message", ""))
     except (ValueError, KeyError, TypeError, AttributeError):
         return "unknown"
-    text = str(code)
-    return text[:60] if text.replace("_", "").isalnum() else "unknown"
+    code = code[:60] if code.replace("_", "").isalnum() else "unknown"
+    message = _API_KEY_SHAPE.sub("[key]", message)
+    message = "".join(ch for ch in message if ch.isprintable())[:200]
+    return f"{code}: {message}" if message else code
 
 
 async def _load(db: AsyncDatabase | None, lang: Lang) -> tuple[datetime, ReviewsOut] | None:
