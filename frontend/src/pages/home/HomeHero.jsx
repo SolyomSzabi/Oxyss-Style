@@ -29,7 +29,7 @@ export default function HomeHero() {
       <div className="hero-photo">
         <div className="hero-drift absolute inset-0">
           {/* scripts/prerender.js preloads it with the same sizes. */}
-          <img {...photo('shop-motorcycle')} sizes="100vw" alt={t('home.hero.photoAlt')} fetchPriority="high" />
+          <img {...photo('hero2')} sizes="100vw" alt={t('home.hero.photoAlt')} fetchPriority="high" />
         </div>
         <div className="hero-scrim" />
       </div>

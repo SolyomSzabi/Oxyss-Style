@@ -58,7 +58,7 @@ export async function renderPage(path, lang, answers) {
     answers: usedHere,
     meta: pageMeta(path, lang, i18n.t),
     structuredData,
-    heroPhoto: path === '/' ? photo('shop-motorcycle') : null,
+    heroPhoto: path === '/' ? photo('hero2') : null,
     shareImage: `${SHOP.siteUrl}/share.jpg`,
   }
 }
