@@ -42,7 +42,7 @@ export default function HomeHero() {
       </div>
 
       <div className="relative site-container pb-10 lg:pb-0">
-        <div className="lg:max-w-[30rem]">
+        <div className="hero-text lg:max-w-[30rem]">
           <h1 className="text-3xl xl:text-4xl">
             <span className="cut-in cut-in--now block">{t('home.hero.title')}</span>
           </h1>
