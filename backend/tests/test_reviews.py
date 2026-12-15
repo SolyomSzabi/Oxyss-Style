@@ -19,10 +19,10 @@ API_KEY = "test-google-key-should-never-leak"
 
 def place(**over: object) -> dict:
     base = {
-        "name": "Oxy'ss Style",
+        "displayName": {"text": "Oxy'ss Style", "languageCode": "ro"},
         "rating": 4.8,
-        "user_ratings_total": 120,
-        "url": "https://maps.google.com/?cid=1",
+        "userRatingCount": 120,
+        "googleMapsUri": "https://maps.google.com/?cid=1",
         "reviews": [
             review("Ana", 4),
             review("Béla", 5),
@@ -32,20 +32,29 @@ def place(**over: object) -> dict:
     return base | over
 
 
-def review(author: str, rating: int, **over: object) -> dict:
+def review(
+    author: str,
+    rating: object,
+    *,
+    author_url: str | None = None,
+    photo_url: str = "https://lh3.googleusercontent.com/a/x",
+    **over: object,
+) -> dict:
     base = {
-        "author_name": author,
-        "author_url": f"https://www.google.com/maps/contrib/{author}",
-        "profile_photo_url": "https://lh3.googleusercontent.com/a/x",
+        "authorAttribution": {
+            "displayName": author,
+            "uri": author_url or f"https://www.google.com/maps/contrib/{author}",
+            "photoUri": photo_url,
+        },
         "rating": rating,
-        "text": f"{author} says hi",
-        "relative_time_description": "a month ago",
+        "text": {"text": f"{author} says hi", "languageCode": "ro"},
+        "relativePublishTimeDescription": "a month ago",
     }
     return base | over
 
 
 class FakeGoogle:
-    """An httpx transport that answers like the Place Details API and records requests."""
+    """An httpx transport that answers like Place Details (New) and records requests."""
 
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
@@ -53,7 +62,7 @@ class FakeGoogle:
 
     @staticmethod
     def ok(result: dict) -> httpx.Response:
-        return httpx.Response(200, json={"status": "OK", "result": result})
+        return httpx.Response(200, json=result)
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -121,16 +130,18 @@ def test_parse_drops_malformed_reviews_and_unsafe_links():
         place(
             reviews=[
                 "not a dict",
-                review("NoRating", 5) | {"rating": None},
+                review("NoRating", None),
                 review("BadRating", 9),
+                review("HalfRating", 4.5),
                 review("BoolRating", True),
                 review("", 5),
-                review("Evil", 5, author_url="javascript:alert(1)", profile_photo_url="data:x"),
-                review("Long", 5, text="x" * 5000),
+                review("Evil", 5, author_url="javascript:alert(1)", photo_url="data:x"),
+                review("Long", 5, text={"text": "x" * 5000}),
+                review("NoAuthor", 5) | {"authorAttribution": "x"},
             ],
-            url="http://insecure.example",
+            googleMapsUri="http://insecure.example",
             rating="5",
-            user_ratings_total=-3,
+            userRatingCount=-3,
         )
     )
 
@@ -138,6 +149,12 @@ def test_parse_drops_malformed_reviews_and_unsafe_links():
     assert out.reviews[0].author_url is None and out.reviews[0].avatar_url is None
     assert len(out.reviews[1].text) == reviews_module.MAX_TEXT_LENGTH
     assert (out.url, out.rating, out.total_ratings) == (None, None, None)
+
+
+def test_parse_falls_back_to_the_original_text():
+    out = parse_place(place(reviews=[review("Ana", 5, text=None, originalText={"text": "Szia"})]))
+
+    assert out.reviews[0].text == "Szia"
 
 
 def test_parse_handles_a_place_without_reviews():
@@ -152,9 +169,13 @@ def test_parse_handles_a_place_without_reviews():
 async def test_asks_google_for_the_requested_language(source, google):
     await source.get(Lang.HU)
 
-    params = google.requests[0].url.params
-    assert params["language"] == "hu" and params["place_id"] == "place-1"
-    assert params["fields"] == reviews_module.FIELDS
+    request = google.requests[0]
+    assert request.url.path == "/v1/places/place-1"
+    assert request.url.params["languageCode"] == "hu"
+    assert request.headers["x-goog-fieldmask"] == reviews_module.FIELD_MASK
+    # The key goes in a header, so it is never part of a URL that could be logged.
+    assert request.headers["x-goog-api-key"] == API_KEY
+    assert API_KEY not in str(request.url)
 
 
 async def test_results_are_cached_per_language(source, google, monkeypatch):
@@ -182,7 +203,7 @@ async def test_parallel_requests_share_one_google_call(source, google):
     "failure",
     [
         httpx.Response(500, text="boom"),
-        httpx.Response(200, json={"status": "REQUEST_DENIED", "error_message": "bad key"}),
+        httpx.Response(403, json={"error": {"status": "PERMISSION_DENIED", "message": "x"}}),
         httpx.Response(200, text="not json"),
         httpx.Response(200, json=["not", "a", "dict"]),
         httpx.ConnectTimeout("timed out"),
@@ -214,7 +235,7 @@ async def test_the_api_key_never_reaches_the_logs(source, google, caplog):
     for failure in (
         httpx.Response(403),
         httpx.ConnectError("connection refused"),
-        httpx.Response(200, json={"status": "REQUEST_DENIED"}),
+        httpx.Response(400, json={"error": {"status": "INVALID_ARGUMENT"}}),
     ):
         google.response = failure
         with pytest.raises(ReviewsUnavailableError):
@@ -222,6 +243,55 @@ async def test_the_api_key_never_reaches_the_logs(source, google, caplog):
 
     assert caplog.records  # failures are logged...
     assert API_KEY not in caplog.text  # ...without the key
+
+
+# --- the cache in MongoDB ----------------------------------------------------------
+
+
+async def test_the_database_cache_survives_a_restart(google_settings, google, mongo_db):
+    first = GoogleReviews(google_settings, transport=google.transport())
+    good = await first.get(Lang.RO, mongo_db)
+
+    # A new process (the machine stopped and started) answers from the database.
+    second = GoogleReviews(google_settings, transport=google.transport())
+    assert await second.get(Lang.RO, mongo_db) == good
+    assert len(google.requests) == 1
+
+
+async def test_an_old_database_entry_is_refreshed(google_settings, google, mongo_db, monkeypatch):
+    clock = Clock(monkeypatch)
+    await GoogleReviews(google_settings, transport=google.transport()).get(Lang.RO, mongo_db)
+
+    clock.advance(reviews_module.CACHE_TTL + timedelta(minutes=1))
+    google.response = FakeGoogle.ok(place(rating=4.9))
+    fresh = await GoogleReviews(google_settings, transport=google.transport()).get(
+        Lang.RO, mongo_db
+    )
+
+    assert fresh.rating == 4.9 and len(google.requests) == 2
+    assert (await mongo_db.reviews_cache.find_one({"_id": "ro"}))["data"]["rating"] == 4.9
+
+
+async def test_a_stale_database_entry_covers_a_google_failure(
+    google_settings, google, mongo_db, monkeypatch
+):
+    clock = Clock(monkeypatch)
+    good = await GoogleReviews(google_settings, transport=google.transport()).get(Lang.RO, mongo_db)
+
+    clock.advance(reviews_module.CACHE_TTL + timedelta(hours=1))
+    google.response = httpx.Response(503)
+    assert (
+        await GoogleReviews(google_settings, transport=google.transport()).get(Lang.RO, mongo_db)
+        == good
+    )
+
+
+async def test_a_broken_database_entry_is_ignored(google_settings, google, mongo_db):
+    await mongo_db.reviews_cache.insert_one({"_id": "ro", "at": "yesterday", "data": {"x": 1}})
+
+    out = await GoogleReviews(google_settings, transport=google.transport()).get(Lang.RO, mongo_db)
+
+    assert out.rating == 4.8 and len(google.requests) == 1
 
 
 def test_needs_key_and_place_id(settings):
@@ -240,7 +310,7 @@ def test_endpoint_returns_reviews(google_settings, source, google):
     assert response.status_code == 200
     body = response.json()
     assert body["rating"] == 4.8 and len(body["reviews"]) == 3
-    assert google.requests[0].url.params["language"] == "en"
+    assert google.requests[0].url.params["languageCode"] == "en"
     assert API_KEY not in response.text
 
 
@@ -249,7 +319,7 @@ def test_endpoint_defaults_to_romanian(google_settings, source, google):
     with TestClient(app) as client:
         assert client.get("/api/reviews").status_code == 200
 
-    assert google.requests[0].url.params["language"] == "ro"
+    assert google.requests[0].url.params["languageCode"] == "ro"
 
 
 def test_endpoint_rejects_unknown_language(google_settings, source):
@@ -266,7 +336,7 @@ def test_endpoint_is_empty_when_not_configured(client):
 
 
 def test_endpoint_is_503_without_details_when_google_fails(google_settings, source, google):
-    google.response = httpx.Response(200, json={"status": "REQUEST_DENIED", "error_message": "x"})
+    google.response = httpx.Response(403, json={"error": {"message": "x"}})
     app = create_app(google_settings, connect_db=False, reviews_source=source)
     with TestClient(app) as client:
         response = client.get("/api/reviews")

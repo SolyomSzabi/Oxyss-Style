@@ -23,9 +23,15 @@ export default function HomeReviews() {
     <section aria-labelledby="reviews-title" className="bg-paper-2">
       <div className="site-container py-20 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionTitle id="reviews-title">
-            {t('reviews.title')}
-          </SectionTitle>
+          <div>
+            <SectionTitle id="reviews-title">
+              {t('reviews.title')}
+            </SectionTitle>
+            {/* Google requires this attribution wherever its place data is shown. */}
+            <p translate="no" className="mt-3 text-sm text-muted">
+              {t('reviews.source')}
+            </p>
+          </div>
           {rating && (
             <p className="text-lg">
               <span className="text-4xl font-semibold">{rating}</span>
@@ -79,7 +85,7 @@ function Stars({ rating }) {
       aria-label={t('reviews.stars', { count: rating })}
       className="text-lg tracking-widest text-ink"
     >
-      <span aria-hidden="true">{'★'.repeat(rating)}</span>
+      <span aria-hidden="true" className="text-oak">{'★'.repeat(rating)}</span>
       <span aria-hidden="true" className="text-ink/25">{'★'.repeat(5 - rating)}</span>
     </p>
   )

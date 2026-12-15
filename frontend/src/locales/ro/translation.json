@@ -266,6 +266,7 @@
   },
   "reviews": {
     "title": "Părerile clienților noștri",
+    "source": "Google Maps",
     "viewAll": "Vezi toate recenziile pe Google",
     "count_one": "{{count}} recenzie",
     "count_few": "{{count}} recenzii",

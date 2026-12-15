@@ -32,6 +32,24 @@ fly machine update <purge-id> -a oxyss-api --image registry.fly.io/oxyss-api:<ta
 The retention period (`CUSTOMER_DATA_RETENTION_DAYS`, default 365, minimum 30) must match the
 salon's privacy policy.
 
+## Google reviews
+
+The home page shows the salon's Google reviews once `GOOGLE_API_KEY` and `GOOGLE_PLACE_ID` are
+set. Without them the section is simply not shown.
+
+1. In Google Cloud, create a project with billing and enable **Places API (New)**. The legacy
+   Places API cannot be enabled on new projects, and the code no longer uses it.
+2. Create an API key and restrict it to Places API (New). It is only used by the server, so it
+   needs no website restriction.
+3. Under Places API (New) → Quotas, cap the daily Place Details requests (for example at 50), and
+   set a budget alert. Reviews are billed at the Enterprise + Atmosphere rate, with 1,000 free
+   requests a month.
+4. `fly secrets set GOOGLE_API_KEY=...` (and `GOOGLE_PLACE_ID`, if it is not set yet).
+
+A result is kept for 6 hours per language in MongoDB (`reviews_cache`), so there are at most 4
+requests a day per language, also when the machine stops and starts. If Google fails, the last
+result is shown for up to 3 days.
+
 ## Good to know
 
 - Public booking is limited to 10 a minute and 50 an hour per address, counted in memory by each
