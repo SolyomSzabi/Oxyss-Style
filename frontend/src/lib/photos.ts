@@ -1,12 +1,13 @@
-const files = import.meta.glob<string>('../assets/*.webp', { eager: true, import: 'default' })
+const files = import.meta.glob<string>('../assets/*.{webp,jpg}', { eager: true, import: 'default' })
 
 /**
  * `src` and `srcSet` of a salon photo by file name. Each is stored 1200 px wide and, as
  * `<name>-600.webp`, 600 px wide for phones; the ones that fill a phone's screen also
- * as `<name>-900.webp`. Say how wide it shows with `sizes`.
+ * as `<name>-900.webp`. Say how wide it shows with `sizes`. A `<name>.jpg` is used as the
+ * large one in place of the WebP: the camera's own JPEG keeps more detail than a re-encode.
  */
 export function photo(name: string) {
-  const large = files[`../assets/${name}.webp`]
+  const large = files[`../assets/${name}.jpg`] ?? files[`../assets/${name}.webp`]
   const smaller = [600, 900]
     .filter((width) => files[`../assets/${name}-${width}.webp`])
     .map((width) => `${files[`../assets/${name}-${width}.webp`]} ${width}w`)
