@@ -60,7 +60,7 @@ function head(lang, page) {
   ]
   if (heroPhoto) {
     tags.push(
-      `<link rel="preload" as="image" imagesrcset="${heroPhoto.srcSet}" imagesizes="(width >= 64rem) 65vw, 100vw" fetchpriority="high" />`,
+      `<link rel="preload" as="image" imagesrcset="${heroPhoto.srcSet}" imagesizes="100vw" fetchpriority="high" />`,
     )
   }
   for (const data of structuredData) tags.push(`<script type="application/ld+json">${json(data)}</script>`)

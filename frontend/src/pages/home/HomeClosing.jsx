@@ -18,7 +18,7 @@ export default function HomeClosing() {
           sizes="(width >= 64rem) 50vw, 100vw"
           alt={t('home.closing.photoAlt')}
           loading="lazy"
-          className="salon-tone zoom-out h-full w-full object-cover object-[50%_60%]"
+          className="zoom-out h-full w-full object-cover object-[50%_60%]"
         />
       </div>
       <div className="relative site-container pt-10 pb-20 lg:py-36">

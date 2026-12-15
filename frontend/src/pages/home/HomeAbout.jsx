@@ -20,8 +20,8 @@ export default function HomeAbout() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3 md:gap-5">
-          <Photo name="shop-desk" sizes="(width >= 64rem) 28vw, 48vw" alt={t('gallery.photos.shopDesk')} imgClassName="salon-tone" className="drift-down" />
-          <Photo name="shop-floor" sizes="(width >= 64rem) 28vw, 48vw" alt={t('gallery.photos.shopFloor')} imgClassName="salon-tone" order={1} className="drift-up mt-12 md:mt-20" />
+          <Photo name="shop-desk" sizes="(width >= 64rem) 28vw, 48vw" alt={t('gallery.photos.shopDesk')} className="drift-down" />
+          <Photo name="shop-floor" sizes="(width >= 64rem) 28vw, 48vw" alt={t('gallery.photos.shopFloor')} order={1} className="drift-up mt-12 md:mt-20" />
         </div>
       </div>
     </section>
