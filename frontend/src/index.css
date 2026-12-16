@@ -246,15 +246,23 @@
   }
 
   /* Only where the text is: the rest of the photo stays as bright as it is. */
+  /* An even tint over all of the photo, as dark as the first design, plus a deeper one
+     behind the words. */
   .hero-scrim {
+    --tint: linear-gradient(
+      color-mix(in srgb, var(--color-paper) 40%, transparent),
+      color-mix(in srgb, var(--color-paper) 40%, transparent)
+    );
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, var(--color-paper) 80%, transparent) 0%,
-      color-mix(in srgb, var(--color-paper) 55%, transparent) 50%,
-      transparent 72%
-    );
+    background:
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--color-paper) 80%, transparent) 0%,
+        color-mix(in srgb, var(--color-paper) 55%, transparent) 50%,
+        transparent 72%
+      ),
+      var(--tint);
   }
 
   /* Lifts the words off the bright parts of the photo; buttons have their own ground. */
@@ -300,6 +308,8 @@
     height: 125%;
     object-fit: cover;
     object-position: 50% 55%;
+    /* The neon toned down, as in the first design. */
+    filter: saturate(0.4) contrast(1.04);
     animation: settle 2600ms 450ms cubic-bezier(0.2, 0.7, 0.1, 1) backwards;
   }
 
@@ -331,8 +341,6 @@
       height: 100%;
     }
 
-    /* The photo is only 1200 px wide, so a full screen enlarges it; an even tint over all
-       of it keeps the softness from showing. */
     .hero-scrim {
       background:
         linear-gradient(
@@ -341,10 +349,7 @@
           color-mix(in srgb, var(--color-paper) 35%, transparent) calc(var(--logo-x) + 24rem),
           transparent calc(var(--logo-x) + 38rem)
         ),
-        linear-gradient(
-          color-mix(in srgb, var(--color-paper) 38%, transparent),
-          color-mix(in srgb, var(--color-paper) 38%, transparent)
-        );
+        var(--tint);
     }
   }
 
