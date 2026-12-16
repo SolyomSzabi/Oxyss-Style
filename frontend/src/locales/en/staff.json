@@ -259,6 +259,18 @@
       "label": "Legend",
       "past": "Already over",
       "now": "In progress"
+    },
+    "summary": {
+      "label": "Summary of the day",
+      "bookings": "Bookings:",
+      "left": "{{count}} to go",
+      "free": "Free time:",
+      "revenue": "Expected takings:",
+      "time": {
+        "hm": "{{h}} h {{m}} min",
+        "h": "{{h}} h",
+        "m": "{{m}} min"
+      }
     }
   },
   "manual": {

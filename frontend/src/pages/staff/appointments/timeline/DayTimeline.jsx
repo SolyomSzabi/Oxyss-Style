@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import CategoryLegend from '../../../../components/staff/CategoryLegend.tsx'
+import DaySummary from '../../../../components/staff/DaySummary.tsx'
 import ErrorState from '../../../../components/staff/ErrorState.jsx'
 import Toast from '../../../../components/staff/Toast.jsx'
 import { categoryOf, timing } from '../../../../lib/categories.ts'
 import { shopNowTime, shopToday } from '../../../../lib/dates.ts'
+import { daySummary } from '../../../../lib/daySummary.ts'
 import { localized } from '../../../../lib/format.ts'
 import { postMove } from '../../../../lib/moveRequest.ts'
 import { afterHoursAllowed, canDrag, canDrop, dropTargets } from '../../../../lib/moveRules.js'
@@ -111,6 +113,19 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
         })),
     }
   }, [barbers, items, date, barberFilter, breaks.data, blocks.data, services.data, lang, t])
+
+  // Only once everything that takes up time is known, so the free time does not jump.
+  const summary =
+    all && breaks.data && blocks.data
+      ? daySummary({
+          date,
+          now: nowLocal,
+          barberIds: view.list.map(({ barber }) => barber.id),
+          appointments: all,
+          breaks: breaks.data,
+          blocks: blocks.data,
+        })
+      : null
 
   const rules = useMemo(
     () => ({
@@ -240,7 +255,12 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
       )}
       {all && items.length === 0 && <Toast key={date}>{t('appointments.empty.day')}</Toast>}
 
-      {all && <CategoryLegend className="shrink-0" />}
+      {all && (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          {summary && <DaySummary summary={summary} showRevenue={account?.is_admin || barberFilter === account?.barber_id} />}
+          <CategoryLegend />
+        </div>
+      )}
       {all && (
         <TimelineGrid
           key={date}

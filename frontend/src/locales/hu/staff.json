@@ -259,6 +259,18 @@
       "label": "Jelmagyarázat",
       "past": "Már lezajlott",
       "now": "Most zajlik"
+    },
+    "summary": {
+      "label": "A nap összesítése",
+      "bookings": "Foglalás:",
+      "left": "{{count}} hátravan",
+      "free": "Szabad idő:",
+      "revenue": "Várható bevétel:",
+      "time": {
+        "hm": "{{h}} óra {{m}} perc",
+        "h": "{{h}} óra",
+        "m": "{{m}} perc"
+      }
     }
   },
   "manual": {
