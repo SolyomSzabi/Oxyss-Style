@@ -1,6 +1,7 @@
 """Outgoing email. Failures are logged by appointment id only, never with addresses."""
 
 import logging
+from datetime import UTC, timedelta
 from email.message import EmailMessage
 from typing import Any, Protocol
 
@@ -12,12 +13,12 @@ from app.models.appointments import Source
 from app.services import email_quota
 from app.services.clock import utcnow
 from app.services.email_templates import (
-    BODIES,
-    CHANGE_BODIES,
     CHANGE_SUBJECTS,
-    PHONE_LINES,
-    SERVICE_LABELS,
     SUBJECTS,
+    Booking,
+    render_html,
+    render_ics,
+    render_text,
 )
 from app.services.schedule import SHOP_TZ
 
@@ -61,47 +62,57 @@ class SmtpMailer:
         )
 
 
+def _price(minor: int) -> str:
+    """'80' for whole amounts, '80.50' otherwise."""
+    return str(minor // 100) if minor % 100 == 0 else f"{minor / 100:.2f}"
+
+
 def _build(
-    doc: dict[str, Any],
-    *,
-    subjects: dict[str, str],
-    bodies: dict[str, str],
-    sender: str,
-    shop_phone: str | None,
+    doc: dict[str, Any], *, changed: bool, sender: str, shop_phone: str | None
 ) -> EmailMessage:
-    """One booking email in the booking's language. Only shop data goes into the text."""
+    """One booking email in the booking's language: text, HTML and a calendar event.
+    Only shop data goes into it."""
     lang = doc["lang"]
     start = doc["start"].astimezone(SHOP_TZ)
-    phone_line = PHONE_LINES[lang].format(phone=shop_phone) if shop_phone else ""
+    duration = doc.get("duration_minutes")
+    end = doc.get("end") or doc["start"] + timedelta(minutes=duration or 30)
+    booking = Booking(
+        lang=lang,
+        start=start,
+        service=doc["service_name"][lang],
+        several_services=len(doc.get("service_ids") or ()) > 1,
+        barber=doc["barber_name"],
+        duration_minutes=duration,
+        price=_price(doc["price_minor"]),
+        after_hours=bool(doc.get("after_hours")),
+        phone=shop_phone,
+        changed=changed,
+    )
     msg = EmailMessage()
-    msg["Subject"] = subjects[lang]
+    msg["Subject"] = (CHANGE_SUBJECTS if changed else SUBJECTS)[lang]
     msg["From"] = sender
     msg["To"] = doc["customer_email"]
     # Lets the mailbox cleanup (services/mailbox.py) recognise emails this app sent.
     msg["X-Oxyss-Mail"] = "booking"
-    msg.set_content(
-        bodies[lang].format(
-            service_label=SERVICE_LABELS[lang][len(doc.get("service_ids") or ()) > 1],
-            service=doc["service_name"][lang],
-            barber=doc["barber_name"],
-            date=start.strftime("%d.%m.%Y"),
-            time=start.strftime("%H:%M"),
-            price=f"{doc['price_minor'] / 100:.2f}",
-            phone_line=phone_line,
-        )
+    msg.set_content(render_text(booking))
+    msg.add_alternative(render_html(booking), subtype="html")
+    ics = render_ics(
+        booking,
+        uid=str(doc.get("_id") or start.isoformat()),
+        end_utc=end.astimezone(UTC),
+        now_utc=utcnow().astimezone(UTC),
     )
+    msg.add_attachment(ics, subtype="calendar", filename="oxyss.ics", params={"method": "PUBLISH"})
     return msg
 
 
 def build_confirmation(doc: dict[str, Any], *, sender: str, shop_phone: str | None) -> EmailMessage:
-    return _build(doc, subjects=SUBJECTS, bodies=BODIES, sender=sender, shop_phone=shop_phone)
+    return _build(doc, changed=False, sender=sender, shop_phone=shop_phone)
 
 
 def build_change(doc: dict[str, Any], *, sender: str, shop_phone: str | None) -> EmailMessage:
     """The "your appointment has been changed" email, with the new details."""
-    return _build(
-        doc, subjects=CHANGE_SUBJECTS, bodies=CHANGE_BODIES, sender=sender, shop_phone=shop_phone
-    )
+    return _build(doc, changed=True, sender=sender, shop_phone=shop_phone)
 
 
 async def _send_within_quota(

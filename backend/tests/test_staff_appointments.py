@@ -8,7 +8,7 @@ from bson import ObjectId
 from app.models.appointments import AppointmentCreate, Source
 from app.services import appointments as svc
 from app.services.schedule import local
-from tests.staff_support import Staff
+from tests.staff_support import Staff, text_of
 from tests.test_availability import MONDAY
 
 NOW = local(date(2026, 12, 2), time(8))
@@ -200,7 +200,7 @@ async def test_manual_booking_with_email_sends_the_same_confirmation(staff: Staf
     assert len(staff.mailer.sent) == 1
     msg = staff.mailer.sent[0]
     assert msg["To"] == "ion@example.com" and msg["From"] == "shop@example.com"
-    assert "07.12.2026" in msg.get_content() and "10:00" in msg.get_content()
+    assert "2026. december 7., hétfő, 10:00" in text_of(msg)
 
 
 async def test_manual_booking_errors(staff: Staff):

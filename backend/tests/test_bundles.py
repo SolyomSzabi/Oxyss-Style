@@ -11,6 +11,7 @@ from app.models.availability import BlockCreate
 from app.services import availability as av
 from app.services.schedule import SHOP_TZ, local
 from tests import test_appointments as appointment_tests
+from tests.staff_support import text_of
 from tests.test_appointments import NOW, payload
 from tests.test_availability import MONDAY, book, free, next_monday, seed
 from tests.test_availability import NOW as AV_NOW
@@ -179,5 +180,5 @@ async def test_old_clients_may_still_send_one_service_id(api: AsyncClient):
 async def test_bundle_email_says_services(api: AsyncClient, mailer):
     await api.post("/api/appointments", json=payload(service_ids=["cut", "color"], lang="en"))
     await api.post("/api/appointments", json=payload(time="14:00", lang="en"))
-    first, second = (m.get_content() for m in mailer.sent)
+    first, second = (text_of(m) for m in mailer.sent)
     assert "Services: " in first and "Service: " in second

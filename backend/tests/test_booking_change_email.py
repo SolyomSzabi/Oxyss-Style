@@ -1,6 +1,7 @@
 """The email a customer gets when staff move their appointment."""
 
 import logging
+import re
 from datetime import time
 
 import pytest
@@ -10,7 +11,7 @@ from app.config import Settings
 from app.services.email_templates import CHANGE_SUBJECTS, SUBJECTS
 from app.services.notifications import send_booking_change
 from app.services.schedule import local
-from tests.staff_support import FakeMailer, Staff
+from tests.staff_support import FakeMailer, Staff, text_of
 from tests.test_availability import MONDAY
 from tests.test_staff_appointments import API, NOW, body
 from tests.test_staff_move import move, pos
@@ -38,9 +39,9 @@ async def test_customer_gets_the_change_email_in_the_booking_language(staff: Sta
     msg = staff.mailer.sent[0]
     assert msg["To"] == "ion@example.com" and msg["From"] == "shop@example.com"
     assert msg["Subject"] == CHANGE_SUBJECTS["hu"] != SUBJECTS["hu"]
-    text = msg.get_content()
-    assert "07.12.2026" in text and "11:30" in text and "10:00" not in text
-    assert "60.00 RON" in text and "amy" in text
+    text = text_of(msg)
+    assert "2026. december 7., hétfő, 11:30" in text and "10:00" not in text
+    assert "60 RON" in text and "amy" in text
     assert "Ion" not in text and "Popescu" not in text  # nothing the customer typed
 
 
@@ -51,7 +52,7 @@ async def test_the_email_names_the_new_barber_and_every_language_has_a_subject(s
 
     msg = staff.mailer.sent[0]
     assert msg["Subject"] == "Programarea ta la Oxyss a fost modificată"
-    assert "Stilist: bob" in msg.get_content()
+    assert re.search(r"Stilist: +bob", text_of(msg))
     assert CHANGE_SUBJECTS["en"] == "Your Oxyss appointment has been changed"
     assert CHANGE_SUBJECTS["hu"] == "Foglalásod az Oxyss-nál módosult"
 
@@ -63,7 +64,7 @@ async def test_moving_back_sends_another_email(staff: Staff):
     await move(staff, id_, "amy", pos("amy", "10:00"), pos("amy", "11:00"))
 
     assert [m["Subject"] for m in staff.mailer.sent] == [CHANGE_SUBJECTS["en"]] * 2
-    assert "Time: 10:00" in staff.mailer.sent[1].get_content()
+    assert "Monday, 7 December 2026, 10:00" in text_of(staff.mailer.sent[1])
 
 
 async def test_no_email_without_an_address_or_for_a_refused_move(staff: Staff):

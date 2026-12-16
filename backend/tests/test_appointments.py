@@ -39,6 +39,7 @@ from app.services.email_templates import SUBJECTS
 from app.services.locks import BookingBusyError, barber_day_lock
 from app.services.notifications import NullMailer
 from app.services.schedule import local
+from tests.staff_support import text_of
 from tests.test_availability import MONDAY, book, seed
 
 NOW = local(date(2026, 12, 2), time(8))
@@ -374,10 +375,18 @@ async def test_confirmation_email_is_sent_in_the_customers_language(
     msg = mailer.sent[0]
     assert msg["To"] == "ion@example.com" and msg["From"] == "shop@example.com"
     assert msg["Subject"] == SUBJECTS["hu"]
-    body = msg.get_content()
-    assert "07.12.2026" in body and "10:00" in body and "60.00 RON" in body
+    body = text_of(msg)
+    assert "2026. december 7., hétfő, 10:00" in body and "60 RON" in body
     assert "+40 700 000 000" in body
-    assert "Ion" not in body and "Popescu" not in body  # no visitor-typed text in emails
+    html = msg.get_body(("html",)).get_content()
+    assert "2026. december 7., hétfő, 10:00" in html and 'href="tel:+40700000000"' in html
+    for text in (body, html):
+        assert "Ion" not in text and "Popescu" not in text  # no visitor-typed text in emails
+    (ics,) = msg.iter_attachments()
+    assert ics.get_content_type() == "text/calendar" and ics.get_filename() == "oxyss.ics"
+    event = ics.get_content()
+    assert f"UID:{resp.json()['id']}@oxyss" in event
+    assert "DTSTART:20261207T080000Z" in event and "DTEND:20261207T083000Z" in event
 
 
 async def test_email_omits_phone_line_when_unset(
@@ -387,7 +396,8 @@ async def test_email_omits_phone_line_when_unset(
     async with client_for(app, mongo_db) as ac:
         await seed(mongo_db)
         assert (await ac.post("/api/appointments", json=payload(lang="en"))).status_code == 201
-    assert "call" not in mailer.sent[0].get_content()
+    msg = mailer.sent[0]
+    assert "call" not in text_of(msg) and "tel:" not in msg.get_body(("html",)).get_content()
 
 
 async def test_email_disabled_uses_null_mailer(settings: Settings, mongo_db: AsyncDatabase):

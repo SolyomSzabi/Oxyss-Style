@@ -23,6 +23,13 @@ PASSWORD = "correct horse"
 FAST_HASH = bcrypt.hashpw(PASSWORD.encode(), bcrypt.gensalt(rounds=4)).decode()
 
 
+def text_of(msg: EmailMessage) -> str:
+    """The plain-text part of a booking email."""
+    part = msg.get_body(("plain",))
+    assert part is not None
+    return part.get_content()
+
+
 class FakeMailer:
     def __init__(self) -> None:
         self.sent: list[EmailMessage] = []
