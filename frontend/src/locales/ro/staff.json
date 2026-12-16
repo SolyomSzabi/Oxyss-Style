@@ -224,7 +224,8 @@
         "schedule": "Deschide pagina Program",
         "added": "Zi liberă adăugată",
         "removed": "Zi liberă ștearsă"
-      }
+      },
+      "now": "Acum"
     },
     "move": {
       "hint": "Trage o programare ca să o muți. Pe telefon, ține-o apăsată mai întâi.",
@@ -253,6 +254,11 @@
         "closedDay": "Salonul este închis în acea zi.",
         "submit": "Mută"
       }
+    },
+    "legend": {
+      "label": "Legendă",
+      "past": "Deja încheiată",
+      "now": "În desfășurare"
     }
   },
   "manual": {

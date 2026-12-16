@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { isPast } from '../../../../lib/moveRules.js'
+import { timing } from '../../../../lib/categories.ts'
 import { assignLanes, minuteToPx, pxToMinute, toMinutes, toTime } from '../../../../lib/timeline.js'
 import BookingBlock from './BookingBlock.jsx'
 import DragGhost from './DragGhost.jsx'
@@ -59,6 +59,7 @@ export default function BarberColumn({
   dragPropsFor,
   ghost = null,
   highlight = null,
+  categoryOf = () => null,
   onSelect,
   onEmptyTap,
 }) {
@@ -109,7 +110,8 @@ export default function BarberColumn({
           rangeStart={range.start}
           lane={lane}
           lanes={lanes}
-          past={isPast(item.a, now)}
+          category={categoryOf(item.a)}
+          when={timing(item.a, now)}
           selected={selectedId === item.id}
           lifted={liftedId === item.id}
           dragProps={dragPropsFor?.(item.a)}

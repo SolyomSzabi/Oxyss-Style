@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import CategoryLegend from '../../../../components/staff/CategoryLegend.tsx'
 import ErrorState from '../../../../components/staff/ErrorState.jsx'
 import Toast from '../../../../components/staff/Toast.jsx'
+import { categoryOf, timing } from '../../../../lib/categories.ts'
 import { shopNowTime, shopToday } from '../../../../lib/dates.ts'
 import { localized } from '../../../../lib/format.ts'
 import { postMove } from '../../../../lib/moveRequest.ts'
@@ -238,6 +240,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
       )}
       {all && items.length === 0 && <Toast key={date}>{t('appointments.empty.day')}</Toast>}
 
+      {all && <CategoryLegend className="shrink-0" />}
       {all && (
         <TimelineGrid
           key={date}
@@ -251,6 +254,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
           dragPropsFor={dragPropsFor}
           ghost={dragging}
           highlights={highlights}
+          categoryOf={(appointment) => categoryOf(appointment, services.data)}
           scrollRef={scrollRef}
           onSelect={select}
           onEmptyTap={tapEmpty}
@@ -306,6 +310,8 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
         <AppointmentSheet
           key={selected.id}
           appointment={selected}
+          category={categoryOf(selected, services.data)}
+          when={timing(selected, nowLocal)}
           onClose={() => setSelectedId(null)}
           actions={
             <>

@@ -224,7 +224,8 @@
         "schedule": "Beosztás oldal megnyitása",
         "added": "Szabadnap hozzáadva",
         "removed": "Szabadnap törölve"
-      }
+      },
+      "now": "Most"
     },
     "move": {
       "hint": "Húzz egy foglalást az áthelyezéshez. Telefonon előbb tartsd lenyomva.",
@@ -253,6 +254,11 @@
         "closedDay": "A szalon azon a napon zárva van.",
         "submit": "Áthelyezés"
       }
+    },
+    "legend": {
+      "label": "Jelmagyarázat",
+      "past": "Már lezajlott",
+      "now": "Most zajlik"
     }
   },
   "manual": {

@@ -37,7 +37,7 @@ describe('Appointments (day view)', () => {
     const user = userEvent.setup()
     mount([appointment({ note: 'Please\nuse the clipper' })])
 
-    const block = await screen.findByRole('button', { name: /^10:00–10:30, Ana Test, Haircut, Confirmed/ })
+    const block = await screen.findByRole('button', { name: /^10:00–10:30, Ana Test, Haircut, Men, Confirmed/ })
     expect(within(block).getByText('10:00')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '+40700000102' })).toBeNull()
 

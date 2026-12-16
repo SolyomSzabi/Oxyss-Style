@@ -9,8 +9,17 @@ const linkClass = 'inline-flex min-h-11 items-center underline underline-offset-
 /**
  * One appointment. Everything from the customer is rendered as plain text; the contact
  * links come from backend-validated values only. `actions` is the action row (or nothing).
+ * `category` colours the left edge; `when` ('past', 'now', 'future') greys or rings it.
+ * `compact` (the seven narrow columns of a week) leaves out the email and the source.
  */
-export default function AppointmentCard({ appointment, showBarber = false, actions = null }) {
+export default function AppointmentCard({
+  appointment,
+  showBarber = false,
+  actions = null,
+  category = null,
+  when = 'future',
+  compact = false,
+}) {
   const { t, i18n } = useTranslation('staff')
   const lang = i18n.resolvedLanguage
   const a = appointment
@@ -20,14 +29,25 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
   const dimmed = a.status === 'cancelled' || a.status === 'no_show'
 
   return (
-    <article className={`border border-paper-line bg-bone p-4 ${dimmed ? 'opacity-80' : ''}`}>
+    <article
+      className={`border border-paper-line ${when === 'past' ? 'bg-paper-2' : 'bg-bone'} ${compact ? 'p-3' : 'p-4'} ${
+        dimmed ? 'opacity-80' : ''
+      } ${when === 'now' ? 'ring-2 ring-oak' : ''}`}
+      style={{ borderLeft: `5px solid var(${category ? `--color-cat-${category}` : '--color-bone-dim'})` }}
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="text-2xl font-semibold leading-none">
+        <p className={`${compact ? 'text-lg' : 'text-2xl'} font-semibold leading-none`}>
           {a.time}
           <span className="text-muted">–{a.end_time}</span>
         </p>
         <StatusBadge status={a.status} />
       </div>
+      {(category || when !== 'future') && (
+        <p className="mt-2 flex flex-wrap gap-x-3 text-xs font-semibold">
+          {category && <span>{t(`categories.${category}`)}</span>}
+          {when !== 'future' && <span>{t(`appointments.legend.${when}`)}</span>}
+        </p>
+      )}
 
       <p className="mt-2 font-semibold">{localized(a.service_name, lang)}</p>
       <p className="text-sm text-ink/80">
@@ -56,7 +76,7 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
                 '—'
               )}
             </li>
-            {(email || a.customer_email) && (
+            {!compact && (email || a.customer_email) && (
               <li>
                 <span className="sr-only">{t('appointments.card.email')}: </span>
                 {email ? (
@@ -76,9 +96,11 @@ export default function AppointmentCard({ appointment, showBarber = false, actio
             {a.note}
           </p>
         )}
-        <p className="mt-2 text-xs text-muted">
-          {a.source === 'online' ? t('appointments.card.sourceOnline') : t('appointments.card.sourceBarber')}
-        </p>
+        {!compact && (
+          <p className="mt-2 text-xs text-muted">
+            {a.source === 'online' ? t('appointments.card.sourceOnline') : t('appointments.card.sourceBarber')}
+          </p>
+        )}
       </div>
 
       {actions}

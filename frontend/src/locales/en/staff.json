@@ -224,7 +224,8 @@
         "schedule": "Open the Schedule page",
         "added": "Day off added",
         "removed": "Day off removed"
-      }
+      },
+      "now": "Now"
     },
     "move": {
       "hint": "Drag a booking to move it. On a phone, touch and hold it first.",
@@ -253,6 +254,11 @@
         "closedDay": "The shop is closed on that day.",
         "submit": "Move"
       }
+    },
+    "legend": {
+      "label": "Legend",
+      "past": "Already over",
+      "now": "In progress"
     }
   },
   "manual": {

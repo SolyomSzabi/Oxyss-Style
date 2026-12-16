@@ -23,6 +23,7 @@ export default function TimelineGrid({
   dragPropsFor,
   ghost = null,
   highlights = {},
+  categoryOf,
   scrollRef: externalRef,
   onSelect,
   onEmptyTap,
@@ -127,6 +128,7 @@ export default function TimelineGrid({
             dragPropsFor={dragPropsFor}
             ghost={ghost}
             highlight={highlights[barber.id] ?? null}
+            categoryOf={categoryOf}
             onSelect={onSelect}
             onEmptyTap={onEmptyTap}
           />

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router'
 
+import CategoryLegend from '../../../components/staff/CategoryLegend.tsx'
 import EmptyState from '../../../components/staff/EmptyState.jsx'
 import ErrorState from '../../../components/staff/ErrorState.jsx'
 import Toast from '../../../components/staff/Toast.jsx'
@@ -155,6 +156,7 @@ export default function Appointments() {
       {week && data && items.length === 0 && (
         <EmptyState>{data.length === 0 ? t('appointments.empty.week') : t('appointments.empty.filtered')}</EmptyState>
       )}
+      {week && data && items.length > 0 && <CategoryLegend />}
       {week && data && items.length > 0 && <AppointmentWeek days={days} items={items} renderActions={renderActions} />}
     </section>
   )

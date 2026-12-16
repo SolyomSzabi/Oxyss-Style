@@ -93,6 +93,29 @@ describe('DayTimeline', () => {
     expect(within(screen.getByRole('button', { name: /Future Customer/ })).queryByText('Past')).toBeNull()
   })
 
+  it('marks the booking that is going on, and no other', async () => {
+    mount([
+      appointment({ id: 'n', time: '09:45', end_time: '10:15', customer_name: 'In The Chair' }),
+      appointment({ id: 'f', time: '10:15', end_time: '10:45', customer_name: 'Next One' }),
+    ])
+
+    const now = await screen.findByRole('button', { name: /In The Chair/ })
+    expect(within(now).getByText('Now')).toBeInTheDocument()
+    expect(within(screen.getByRole('button', { name: /Next One/ })).queryByText('Now')).toBeNull()
+  })
+
+  it('explains the colours', async () => {
+    mount([])
+    const legend = await screen.findByRole('list', { name: 'Legend' })
+    expect(within(legend).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Men',
+      'Women',
+      'Children',
+      'Already over',
+      'In progress',
+    ])
+  })
+
   it('names the status in words and lets small blocks drop the lower-priority lines', async () => {
     mount([
       appointment({ id: 's', time: '15:00', end_time: '15:15', duration_minutes: 15, customer_name: 'Short One' }),
@@ -100,8 +123,9 @@ describe('DayTimeline', () => {
     ])
 
     const short = await screen.findByRole('button', { name: /Short One/ })
-    expect(short).toHaveAccessibleName('15:00–15:15, Short One, Haircut, Confirmed, Demo')
+    expect(short).toHaveAccessibleName('15:00–15:15, Short One, Haircut, Men, Confirmed, Demo')
     expect(within(short).queryByText('Haircut')).toBeNull()
+    expect(within(short).getByText('Short One')).toBeInTheDocument() // even the shortest says who comes
     const long = screen.getByRole('button', { name: /Long One/ })
     expect(within(long).getByText('Pending')).toBeInTheDocument()
     expect(within(long).getByText('Haircut')).toBeInTheDocument()

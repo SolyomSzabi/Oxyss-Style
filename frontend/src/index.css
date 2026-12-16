@@ -56,6 +56,11 @@
     --color-alert: #a3261f;
     --color-alert-hover: #841c17;
     --color-leaf: #3c6b4c;
+    /* Who sits in the chair, by the category of the booked service. Here and not in @theme,
+       which drops variables only ever named from a script (lib/categories.ts). */
+    --color-cat-men: #2f6db3;
+    --color-cat-women: #c0417b;
+    --color-cat-children: #d98a00;
   }
 
   html {
