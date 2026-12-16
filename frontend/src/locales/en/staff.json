@@ -63,7 +63,8 @@
     "nav": "Administration",
     "tabs": {
       "barbers": "Stylists",
-      "services": "Services"
+      "services": "Services",
+      "blocked": "Blocked customers"
     },
     "common": {
       "add": "Add",
@@ -101,6 +102,29 @@
       "invalidNumbers": "Check the duration (5 to 480, in steps of 5) and the prices (0 to 10000, at most 2 decimals).",
       "save": "Save service",
       "nameRequired": "The name is required in all languages."
+    },
+    "blocked": {
+      "title": "Blocked customers",
+      "intro": "These phone numbers and email addresses cannot book online. The site tells them to call the salon. You can still book them in by hand.",
+      "kind": "Block by",
+      "kinds": {
+        "phone": "Phone number",
+        "email": "Email address"
+      },
+      "value": {
+        "phone": "Phone number",
+        "email": "Email address"
+      },
+      "note": "Note (optional, only staff see it)",
+      "add": "Block",
+      "unblock": "Unblock",
+      "addedBy": "added by {{name}}, {{date}}",
+      "empty": "Nobody is blocked.",
+      "exists": "This is already on the list.",
+      "invalid": {
+        "phone": "The phone number does not look right. Example: 0741 161 016.",
+        "email": "The email address does not look right."
+      }
     }
   },
   "notFound": {

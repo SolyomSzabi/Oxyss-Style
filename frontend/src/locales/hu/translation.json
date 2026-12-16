@@ -221,7 +221,8 @@
       "email": "Az email cím nem tűnik helyesnek.",
       "note": "A megjegyzés túl hosszú (legfeljebb 300 karakter).",
       "tooMany": "Túl sok próbálkozás rövid idő alatt. Várj egy percet, és próbáld újra.",
-      "generic": "A foglalást nem sikerült elküldeni. Próbáld újra, vagy hívj minket."
+      "generic": "A foglalást nem sikerült elküldeni. Próbáld újra, vagy hívj minket.",
+      "blocked": "Ezzel az elérhetőséggel online nem lehet időpontot foglalni. Kérlek, hívj minket telefonon."
     },
     "loadError": "Nem sikerült betölteni az adatokat. Frissítsd az oldalt, vagy hívj minket:",
     "loadErrorShort": "Nem sikerült betölteni a szabad időpontokat. Frissítsd az oldalt."

@@ -91,6 +91,10 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
         [("barber_id", ASCENDING), ("start", ASCENDING)], name="breaks_by_barber"
     )
     await db.service_blocks.create_index("end_date", name="blocks_by_end_date")
+    # One entry per phone number or email address; also serves the booking check.
+    await db.blocked_contacts.create_index(
+        [("kind", ASCENDING), ("value", ASCENDING)], unique=True, name="uniq_blocked_contact"
+    )
 
 
 def get_db(request: Request) -> AsyncDatabase:

@@ -9,6 +9,7 @@ import en from '../../locales/en/staff.json'
 import hu from '../../locales/hu/staff.json'
 import ro from '../../locales/ro/staff.json'
 import Barbers from './admin/Barbers.jsx'
+import Blocked from './admin/Blocked.tsx'
 import Services from './admin/Services.jsx'
 import Appointments from './appointments/Appointments.jsx'
 import ManualBooking from './appointments/new/ManualBooking.jsx'
@@ -57,6 +58,14 @@ export default function StaffApp() {
               element={
                 <RequireAdmin>
                   <Services />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="admin/blocked"
+              element={
+                <RequireAdmin>
+                  <Blocked />
                 </RequireAdmin>
               }
             />

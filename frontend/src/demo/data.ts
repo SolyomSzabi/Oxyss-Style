@@ -1,4 +1,4 @@
-import type { Appointment, BarberAdmin, Block, Break, ServiceAdmin } from '../api/types.ts'
+import type { Appointment, BarberAdmin, Block, BlockedContact, Break, ServiceAdmin } from '../api/types.ts'
 import { addDays, shopNowTime, shopToday } from '../lib/dates.ts'
 import { dayHours, toTime } from '../lib/timeline.js'
 
@@ -20,6 +20,7 @@ export interface DemoData {
   appointments: Appointment[]
   breaks: Break[]
   blocks: Block[]
+  blocked: BlockedContact[]
 }
 
 const DAYS_BACK = 7
@@ -138,6 +139,7 @@ export function makeDemoData(now = new Date()): DemoData {
     appointments: [],
     breaks: [],
     blocks: [],
+    blocked: [],
   }
   const newId = () => `demo-${data.nextId++}`
 

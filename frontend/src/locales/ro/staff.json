@@ -63,7 +63,8 @@
     "nav": "Administrare",
     "tabs": {
       "barbers": "Stiliști",
-      "services": "Servicii"
+      "services": "Servicii",
+      "blocked": "Clienți blocați"
     },
     "common": {
       "add": "Adaugă",
@@ -101,6 +102,29 @@
       "invalidNumbers": "Verifică durata (5–480, din 5 în 5) și prețurile (0–10000, cel mult 2 zecimale).",
       "save": "Salvează serviciul",
       "nameRequired": "Denumirea este obligatorie în toate limbile."
+    },
+    "blocked": {
+      "title": "Clienți blocați",
+      "intro": "Cu aceste numere de telefon și adrese de e-mail nu se poate programa online. Site-ul le spune să sune la salon. Voi puteți în continuare să le faceți programări manual.",
+      "kind": "Ce blochezi",
+      "kinds": {
+        "phone": "Număr de telefon",
+        "email": "Adresă de e-mail"
+      },
+      "value": {
+        "phone": "Număr de telefon",
+        "email": "Adresă de e-mail"
+      },
+      "note": "Notă (opțional, o vede doar personalul)",
+      "add": "Blochează",
+      "unblock": "Deblochează",
+      "addedBy": "adăugat de {{name}}, {{date}}",
+      "empty": "Nu este nimeni blocat.",
+      "exists": "Este deja pe listă.",
+      "invalid": {
+        "phone": "Numărul de telefon nu pare corect. Exemplu: 0741 161 016.",
+        "email": "Adresa de e-mail nu pare corectă."
+      }
     }
   },
   "notFound": {

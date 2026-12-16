@@ -223,7 +223,8 @@
       "email": "Adresa de email nu pare corectă.",
       "note": "Observația e prea lungă (maximum 300 de caractere).",
       "tooMany": "Prea multe încercări într-un timp scurt. Așteaptă un minut și încearcă din nou.",
-      "generic": "Programarea nu a putut fi trimisă. Încearcă din nou sau sună-ne."
+      "generic": "Programarea nu a putut fi trimisă. Încearcă din nou sau sună-ne.",
+      "blocked": "Cu aceste date de contact nu se poate programa online. Te rugăm să ne suni."
     },
     "loadError": "Nu am putut încărca datele. Reîncarcă pagina sau sună-ne:",
     "loadErrorShort": "Nu am putut încărca disponibilitatea. Reîncarcă pagina."

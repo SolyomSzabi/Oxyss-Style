@@ -7,7 +7,7 @@ from app.config import Settings
 from app.db import get_db
 from app.models.appointments import AppointmentCreate, AppointmentPublic, Source
 from app.ratelimit import limiter
-from app.services import appointments
+from app.services import appointments, blocklist
 from app.services.availability import OfferNotFoundError
 from app.services.clock import utcnow
 from app.services.notifications import Mailer, send_booking_confirmation
@@ -37,6 +37,9 @@ async def create_appointment(
     mailer: MailerDep,
 ) -> AppointmentPublic:
     """Book a slot. Price, duration and names are computed by the server."""
+    if await blocklist.is_blocked(db, data.customer_phone, data.customer_email):
+        # Says so plainly: the customer is told to call, rather than retrying other slots.
+        raise HTTPException(status_code=403, detail="Online booking is not available")
     try:
         doc = await appointments.create_booking(db, data, utcnow(), source=Source.ONLINE)
     except OfferNotFoundError as exc:

@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 const TABS = [
   { to: '/staff/admin/barbers', key: 'admin.tabs.barbers' },
   { to: '/staff/admin/services', key: 'admin.tabs.services' },
+  { to: '/staff/admin/blocked', key: 'admin.tabs.blocked' },
 ]
 
 /** Switches between the admin pages. */
@@ -11,7 +12,7 @@ export default function AdminTabs() {
   const { t } = useTranslation('staff')
   const { pathname } = useLocation()
   return (
-    <nav aria-label={t('admin.nav')} className="flex gap-2">
+    <nav aria-label={t('admin.nav')} className="flex flex-wrap gap-2">
       {TABS.map((tab) => {
         const active = pathname.startsWith(tab.to)
         return (

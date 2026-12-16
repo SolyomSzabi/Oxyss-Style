@@ -22,6 +22,7 @@ from app.routers import (
     reviews,
     services,
     staff_appointments,
+    staff_blocklist,
     staff_catalog,
     staff_schedule,
 )
@@ -108,4 +109,5 @@ def create_app(
     app.include_router(staff_appointments.router, prefix="/api")
     app.include_router(staff_catalog.router, prefix="/api")
     app.include_router(staff_schedule.router, prefix="/api")
+    app.include_router(staff_blocklist.router, prefix="/api")
     return app

@@ -19,7 +19,8 @@ const ACCOUNTS: Record<DemoRole, Account> = {
 function load(): DemoData {
   try {
     const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null') as DemoData | null
-    if (stored?.madeOn === shopToday()) return stored
+    // Data stored by an older release may lack a list; it is made anew then.
+    if (stored?.madeOn === shopToday() && Array.isArray(stored.blocked)) return stored
   } catch {
     // storage blocked or damaged: start over
   }

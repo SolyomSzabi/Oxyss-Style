@@ -3,6 +3,8 @@ import type {
   Appointment,
   BarberAdmin,
   Block,
+  BlockedContact,
+  BlockedContactCreate,
   BookingConfirmation,
   Break,
   MoveRequest,
@@ -311,6 +313,41 @@ function addTo<T extends { id: string }>(list: T[], item: T): T {
   return item
 }
 
+/** As the server stores them: phone numbers as +40…, addresses in lower case. */
+function contactValue(kind: BlockedContact['kind'], value: string): string {
+  if (kind === 'email') return value.trim().toLowerCase()
+  const phone = value.replace(/[ \-.()]/g, '').replace(/^00/, '+')
+  return /^07\d{8}$/.test(phone) ? `+40${phone.slice(1)}` : phone
+}
+
+function blockContact(call: Call): BlockedContact {
+  admin(call)
+  const body = call.body as BlockedContactCreate
+  const value = contactValue(body.kind, body.value)
+  if (call.data.blocked.some((b) => b.kind === body.kind && b.value === value)) throw new Refused(409, 'Already blocked')
+  const entry = {
+    id: newId(call.data),
+    kind: body.kind,
+    value,
+    note: body.note || null,
+    created_at: new Date().toISOString(),
+    created_by: staff(call).username,
+  }
+  call.data.blocked.unshift(entry)
+  return entry
+}
+
+/** The public form refuses blocked customers, as the server does. */
+function notBlocked(call: Call): Call {
+  const body = call.body as { customer_phone: string; customer_email: string }
+  const phone = contactValue('phone', body.customer_phone)
+  const email = contactValue('email', body.customer_email)
+  if (call.data.blocked.some((b) => b.value === (b.kind === 'phone' ? phone : email))) {
+    throw new Refused(403, 'Online booking is not available')
+  }
+  return call
+}
+
 function newRecord() {
   const stamp = new Date().toISOString()
   return { active: true, created_at: stamp, updated_at: stamp }
@@ -376,7 +413,7 @@ const ROUTES: Route[] = [
       return { month, dates: days.filter((day) => slotsOf(data, barberId, ids, day).some((s) => s.available)) }
     },
   ],
-  ['POST /appointments', (call) => confirmation(book(call, 'online'))],
+  ['POST /appointments', (call) => confirmation(book(notBlocked(call), 'online'))],
   ['GET /reviews', () => ({ reviews: [] })],
 
   ['GET /auth/me', staff],
@@ -446,6 +483,23 @@ const ROUTES: Route[] = [
     (call) => {
       admin(call)
       return addTo(call.data.services, { ...newRecord(), ...(call.body as ServiceAdmin) })
+    },
+  ],
+  [
+    'GET /staff/blocked-contacts',
+    (call) => {
+      admin(call)
+      return call.data.blocked
+    },
+  ],
+  ['POST /staff/blocked-contacts', blockContact],
+  [
+    'DELETE /staff/blocked-contacts/:id',
+    (call) => {
+      admin(call)
+      const list = call.data.blocked
+      list.splice(list.indexOf(found(list.find((entry) => entry.id === call.params[0]))), 1)
+      return null
     },
   ],
   ['PATCH /staff/:list/:id', updateRecord],

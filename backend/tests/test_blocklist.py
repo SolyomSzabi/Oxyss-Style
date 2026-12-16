@@ -1,0 +1,127 @@
+"""Blocked phone numbers and email addresses: admin management and the booking check."""
+
+from datetime import UTC, datetime
+
+import pytest
+
+from app.models.blocklist import BlockedContactCreate
+from app.services import blocklist
+from tests.staff_support import Staff
+from tests.test_appointments import NOW, payload
+
+URL = "/api/staff/blocked-contacts"
+
+
+@pytest.fixture(autouse=True)
+def fixed_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.routers.appointments.utcnow", lambda: NOW)
+    monkeypatch.setattr("app.routers.staff_appointments.utcnow", lambda: NOW)
+
+
+async def test_admin_blocks_lists_and_unblocks(staff: Staff):
+    added = await staff.client.post(
+        URL,
+        json={"kind": "phone", "value": "0741 123 456", "note": "Never came"},
+        headers=staff.h("root"),
+    )
+
+    assert added.status_code == 201
+    body = added.json()
+    assert body["value"] == "+40741123456" and body["created_by"] == "root"
+    listed = await staff.client.get(URL, headers=staff.h("root"))
+    assert [b["value"] for b in listed.json()] == ["+40741123456"]
+
+    removed = await staff.client.delete(f"{URL}/{body['id']}", headers=staff.h("root"))
+    assert removed.status_code == 204
+    assert (await staff.client.get(URL, headers=staff.h("root"))).json() == []
+    again = await staff.client.delete(f"{URL}/{body['id']}", headers=staff.h("root"))
+    assert again.status_code == 404
+
+
+async def test_only_admins_may_see_or_change_the_list(staff: Staff):
+    assert (await staff.client.get(URL)).status_code == 401
+    assert (await staff.client.get(URL, headers=staff.h("amy"))).status_code == 403
+    post = await staff.client.post(
+        URL, json={"kind": "email", "value": "a@example.com"}, headers=staff.h("amy")
+    )
+    assert post.status_code == 403
+    assert await staff.db.blocked_contacts.count_documents({}) == 0
+
+
+async def test_the_same_contact_twice_is_409(staff: Staff):
+    first = await staff.client.post(
+        URL, json={"kind": "email", "value": "Ion@Example.com"}, headers=staff.h("root")
+    )
+    second = await staff.client.post(
+        URL, json={"kind": "email", "value": "ion@example.com"}, headers=staff.h("root")
+    )
+
+    assert first.json()["value"] == "ion@example.com"
+    assert second.status_code == 409
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"kind": "phone", "value": "not a phone"},
+        {"kind": "email", "value": "not-an-email"},
+        {"kind": "fax", "value": "0741123456"},
+        {"kind": "phone", "value": "0741123456", "note": "x" * 201},
+        {"kind": "phone", "value": "0741123456", "note": "a‮b"},
+        {"kind": "phone", "value": "0741123456", "extra": 1},
+    ],
+)
+async def test_invalid_entries_are_422(staff: Staff, body: dict):
+    response = await staff.client.post(URL, json=body, headers=staff.h("root"))
+    assert response.status_code == 422
+
+
+async def test_unknown_or_malformed_ids_are_404_or_422(staff: Staff):
+    missing = await staff.client.delete(f"{URL}/{'0' * 24}", headers=staff.h("root"))
+    malformed = await staff.client.delete(f"{URL}/abc", headers=staff.h("root"))
+    assert missing.status_code == 404 and malformed.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("kind", "value"),
+    [("phone", "+40700000101"), ("email", "ion@example.com")],
+)
+async def test_blocked_customers_cannot_book_online(staff: Staff, kind: str, value: str):
+    await blocklist.block(
+        staff.db, BlockedContactCreate(kind=kind, value=value), datetime.now(UTC), "root"
+    )
+
+    # The form sends the phone and email as typed; both are normalized before the check.
+    response = await staff.client.post("/api/appointments", json=payload())
+
+    assert response.status_code == 403
+    assert await staff.db.appointments.count_documents({}) == 0
+    assert staff.mailer.sent == []
+
+
+async def test_other_customers_still_book(staff: Staff):
+    await blocklist.block(
+        staff.db,
+        BlockedContactCreate(kind="phone", value="0799 999 999"),
+        datetime.now(UTC),
+        "root",
+    )
+
+    response = await staff.client.post("/api/appointments", json=payload())
+
+    assert response.status_code == 201
+
+
+async def test_staff_may_still_book_a_blocked_customer_by_hand(staff: Staff):
+    await blocklist.block(
+        staff.db,
+        BlockedContactCreate(kind="phone", value="0700 000 101"),
+        datetime.now(UTC),
+        "root",
+    )
+
+    response = await staff.client.post(
+        "/api/staff/appointments", json=payload(customer_email=None), headers=staff.h("amy")
+    )
+
+    assert response.status_code == 201

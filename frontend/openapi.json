@@ -1645,6 +1645,121 @@
           }
         }
       }
+    },
+    "/api/staff/blocked-contacts": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "List Blocked",
+        "operationId": "list_blocked_api_staff_blocked_contacts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BlockedContact"
+                  },
+                  "type": "array",
+                  "title": "Response List Blocked Api Staff Blocked Contacts Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Block",
+        "operationId": "block_api_staff_blocked_contacts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockedContactCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockedContact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/staff/blocked-contacts/{blocked_id}": {
+      "delete": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Unblock",
+        "operationId": "unblock_api_staff_blocked_contacts__blocked_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "blocked_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "title": "Blocked Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2467,6 +2582,83 @@
         ],
         "title": "BlockOut"
       },
+      "BlockedContact": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ContactKind"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By",
+            "description": "Username of the admin who added it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "value",
+          "created_at",
+          "created_by"
+        ],
+        "title": "BlockedContact"
+      },
+      "BlockedContactCreate": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ContactKind"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Value"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "BlockedContactCreate"
+      },
       "BreakCreate": {
         "properties": {
           "barber_id": {
@@ -2546,6 +2738,14 @@
           "title"
         ],
         "title": "BreakOut"
+      },
+      "ContactKind": {
+        "type": "string",
+        "enum": [
+          "phone",
+          "email"
+        ],
+        "title": "ContactKind"
       },
       "CustomerSuggestion": {
         "properties": {

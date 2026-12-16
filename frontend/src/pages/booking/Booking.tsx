@@ -138,6 +138,8 @@ export default function Booking() {
         if (field) fieldErrors[field] = t(`booking.errors.${field}`)
       }
       setErrors(Object.keys(fieldErrors).length ? fieldErrors : { form: t('booking.errors.generic') })
+    } else if (status === 403) {
+      setErrors({ form: t('booking.errors.blocked') })
     } else if (status === 429) {
       setErrors({ form: t('booking.errors.tooMany') })
     } else {
