@@ -331,13 +331,20 @@
       height: 100%;
     }
 
+    /* The photo is only 1200 px wide, so a full screen enlarges it; an even tint over all
+       of it keeps the softness from showing. */
     .hero-scrim {
-      background: linear-gradient(
-        to right,
-        color-mix(in srgb, var(--color-paper) 78%, transparent) 0%,
-        color-mix(in srgb, var(--color-paper) 50%, transparent) calc(var(--logo-x) + 24rem),
-        transparent calc(var(--logo-x) + 38rem)
-      );
+      background:
+        linear-gradient(
+          to right,
+          color-mix(in srgb, var(--color-paper) 70%, transparent) 0%,
+          color-mix(in srgb, var(--color-paper) 35%, transparent) calc(var(--logo-x) + 24rem),
+          transparent calc(var(--logo-x) + 38rem)
+        ),
+        linear-gradient(
+          color-mix(in srgb, var(--color-paper) 38%, transparent),
+          color-mix(in srgb, var(--color-paper) 38%, transparent)
+        );
     }
   }
 
