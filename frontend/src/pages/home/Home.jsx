@@ -2,7 +2,7 @@ import HomeAbout from './HomeAbout.jsx'
 import HomeBarbers from './HomeBarbers.jsx'
 import HomeClosing from './HomeClosing.jsx'
 import HomeHero from './HomeHero.jsx'
-import HomeReviews from './HomeReviews.jsx'
+import HomeReviews from './HomeReviews.tsx'
 import HomeWork from './HomeWork.jsx'
 
 export default function Home() {

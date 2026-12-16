@@ -264,10 +264,9 @@
   },
   "reviews": {
     "title": "What Our Clients Say",
-    "source": "Google Maps",
     "viewAll": "View all reviews on Google",
-    "count_one": "{{count}} review",
-    "count_other": "{{count}} reviews",
+    "count_one": "{{count}} review on Google Maps",
+    "count_other": "{{count}} reviews on Google Maps",
     "stars_one": "{{count}} star out of 5",
     "stars_other": "{{count}} stars out of 5"
   },

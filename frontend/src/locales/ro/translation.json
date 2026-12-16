@@ -266,11 +266,10 @@
   },
   "reviews": {
     "title": "Părerile clienților noștri",
-    "source": "Google Maps",
     "viewAll": "Vezi toate recenziile pe Google",
-    "count_one": "{{count}} recenzie",
-    "count_few": "{{count}} recenzii",
-    "count_other": "{{count}} de recenzii",
+    "count_one": "{{count}} recenzie pe Google Maps",
+    "count_few": "{{count}} recenzii pe Google Maps",
+    "count_other": "{{count}} de recenzii pe Google Maps",
     "stars_one": "{{count}} stea din 5",
     "stars_few": "{{count}} stele din 5",
     "stars_other": "{{count}} de stele din 5"

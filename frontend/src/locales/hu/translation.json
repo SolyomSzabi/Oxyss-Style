@@ -264,10 +264,9 @@
   },
   "reviews": {
     "title": "Vendégeink véleménye",
-    "source": "Google Maps",
     "viewAll": "Az összes értékelés megtekintése a Google-on",
-    "count_one": "{{count}} értékelés",
-    "count_other": "{{count}} értékelés",
+    "count_one": "{{count}} értékelés a Google Maps-en",
+    "count_other": "{{count}} értékelés a Google Maps-en",
     "stars_one": "5-ből {{count}} csillag",
     "stars_other": "5-ből {{count}} csillag"
   },
