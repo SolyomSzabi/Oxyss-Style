@@ -192,6 +192,8 @@ function book({ data, body }: Call, source: Appointment['source']): Appointment 
     note: request.note ?? null,
     source,
     created_at: new Date().toISOString(),
+    no_shows: 0,
+    blocked: false,
   }
   data.appointments.push(appointment)
   return appointment
@@ -213,6 +215,20 @@ function confirmation(a: Appointment): BookingConfirmation {
     price: a.price,
     after_hours: a.after_hours,
     status: a.status,
+  }
+}
+
+/** The appointment as staff get it: with the customer's no-shows, and whether they are blocked. */
+function withStanding(data: DemoData, a: Appointment): Appointment {
+  const phone = a.customer_phone && contactValue('phone', a.customer_phone)
+  const email = a.customer_email && contactValue('email', a.customer_email)
+  const same = (other: Appointment) =>
+    (phone && other.customer_phone && contactValue('phone', other.customer_phone) === phone) ||
+    (email && other.customer_email && contactValue('email', other.customer_email) === email)
+  return {
+    ...a,
+    no_shows: data.appointments.filter((other) => other.status === 'no_show' && same(other)).length,
+    blocked: data.blocked.some((b) => b.value === (b.kind === 'phone' ? phone : email)),
   }
 }
 
@@ -420,16 +436,24 @@ const ROUTES: Route[] = [
   ['GET /auth/me', staff],
   ['POST /auth/logout', () => null],
 
-  ['GET /staff/appointments', (call) => staff(call) && selected(call.data.appointments, call.query).sort(byStart)],
+  [
+    'GET /staff/appointments',
+    (call) => {
+      staff(call)
+      return selected(call.data.appointments, call.query)
+        .sort(byStart)
+        .map((a) => withStanding(call.data, a))
+    },
+  ],
   [
     'POST /staff/appointments',
     (call) => {
       mustManage(call, (call.body as StaffBookingRequest).barber_id)
-      return book(call, 'barber')
+      return withStanding(call.data, book(call, 'barber'))
     },
   ],
-  ['PATCH /staff/appointments/:id', updateAppointment],
-  ['POST /staff/appointments/:id/move', moveAppointment],
+  ['PATCH /staff/appointments/:id', (call) => withStanding(call.data, updateAppointment(call))],
+  ['POST /staff/appointments/:id/move', (call) => withStanding(call.data, moveAppointment(call))],
   ['GET /staff/customers', (call) => staff(call) && findCustomers(call)],
 
   ['GET /staff/breaks', (call) => staff(call) && selected(call.data.breaks, call.query)],

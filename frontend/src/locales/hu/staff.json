@@ -179,6 +179,13 @@
       "shortenApply": "Alkalmaz",
       "label": "Műveletek a {{time}}-i foglaláshoz"
     },
+    "noShows": {
+      "count": "Ez a vendég eddig {{count}} alkalommal nem jött el.",
+      "blocked": "Le van tiltva, online nem tud foglalni.",
+      "block": "Vendég tiltása",
+      "hint": "Ha letiltod, a telefonszámával és az e-mail címével nem lehet többé online foglalni.",
+      "note": "Nem jött el ({{count}} alkalom)"
+    },
     "view": {
       "label": "Nézet",
       "day": "Nap",

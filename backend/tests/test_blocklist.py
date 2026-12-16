@@ -1,8 +1,9 @@
 """Blocked phone numbers and email addresses: admin management and the booking check."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from bson import ObjectId
 
 from app.models.blocklist import BlockedContactCreate
 from app.services import blocklist
@@ -125,3 +126,38 @@ async def test_staff_may_still_book_a_blocked_customer_by_hand(staff: Staff):
     )
 
     assert response.status_code == 201
+
+
+async def test_staff_see_the_no_shows_and_the_block_of_a_customer(staff: Staff):
+    api = "/api/staff/appointments"
+
+    async def book(time: str, **over: object) -> str:
+        made = await staff.client.post(api, json=payload(time=time, **over), headers=staff.h("amy"))
+        assert made.status_code == 201
+        return made.json()["id"]
+
+    async def standings() -> list[tuple[int, bool]]:
+        day = payload()["date"]
+        rows = await staff.client.get(api, params={"from": day, "to": day}, headers=staff.h("amy"))
+        return [(row["no_shows"], row["blocked"]) for row in rows.json()]
+
+    missed = await book("10:00")
+    await book("11:00", customer_email=None)  # the same phone number
+    await book("12:00", customer_phone="0799 999 998")  # the same email address
+    await book("13:00", customer_phone="0799 999 999", customer_email=None)  # somebody else
+    assert await standings() == [(0, False)] * 4
+
+    await staff.db.appointments.update_one(
+        {"_id": ObjectId(missed)}, {"$set": {"start": NOW - timedelta(minutes=30)}}
+    )
+    marked = await staff.client.patch(
+        f"{api}/{missed}", json={"status": "no_show"}, headers=staff.h("amy")
+    )
+    # Known at once, so blocking can be offered after the first time.
+    assert (marked.json()["no_shows"], marked.json()["blocked"]) == (1, False)
+    assert await standings() == [(1, False), (1, False), (0, False)]
+
+    await blocklist.block(
+        staff.db, BlockedContactCreate(kind="phone", value="0700 000 101"), NOW, "root"
+    )
+    assert await standings() == [(1, True), (1, False), (0, False)]

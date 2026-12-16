@@ -246,9 +246,11 @@ class AppointmentBarber(AppointmentPublic):
     source: Source
     created_at: datetime
     moved_at: datetime | None = None  # set when staff moved the appointment
+    no_shows: int = Field(description="Missed appointments of this customer, this one included")
+    blocked: bool = Field(description="This customer may not book online")
 
     @classmethod
-    def from_doc(cls, doc: dict[str, Any]) -> Self:
+    def from_doc(cls, doc: dict[str, Any], *, no_shows: int = 0, blocked: bool = False) -> Self:
         public = AppointmentPublic.from_doc(doc).model_dump()
         return cls(
             **public,
@@ -259,6 +261,8 @@ class AppointmentBarber(AppointmentPublic):
             source=doc["source"],
             created_at=doc["created_at"],
             moved_at=doc.get("moved_at"),
+            no_shows=no_shows,
+            blocked=blocked,
         )
 
 

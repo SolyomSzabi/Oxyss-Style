@@ -1915,6 +1915,16 @@
               }
             ],
             "title": "Moved At"
+          },
+          "no_shows": {
+            "type": "integer",
+            "title": "No Shows",
+            "description": "Missed appointments of this customer, this one included"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked",
+            "description": "This customer may not book online"
           }
         },
         "type": "object",
@@ -1937,7 +1947,9 @@
           "customer_email",
           "note",
           "source",
-          "created_at"
+          "created_at",
+          "no_shows",
+          "blocked"
         ],
         "title": "AppointmentBarber",
         "description": "Authenticated barber view: adds the customer's contact details."

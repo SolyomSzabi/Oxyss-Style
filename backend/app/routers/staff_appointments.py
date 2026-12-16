@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, Query, Request
 from pymongo.asynchronous.database import AsyncDatabase
@@ -25,6 +25,7 @@ from app.services.availability import OfferNotFoundError
 from app.services.clock import utcnow
 from app.services.notifications import send_booking_change, send_booking_confirmation
 from app.services.schedule import day_bounds, shop_today
+from app.services.standing import standings
 
 router = APIRouter(prefix="/staff", tags=["staff"], dependencies=[Depends(current_account)])
 
@@ -45,6 +46,13 @@ def _near_or_422(*days: date) -> None:
             check_near_date(day)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+async def _for_staff(db: AsyncDatabase, docs: list[dict[str, Any]]) -> list[AppointmentBarber]:
+    return [
+        AppointmentBarber.from_doc(doc, no_shows=standing.no_shows, blocked=standing.blocked)
+        for doc, standing in zip(docs, await standings(db, docs), strict=True)
+    ]
 
 
 async def _complete_past_days(request: Request, db: AsyncDatabase) -> None:
@@ -76,7 +84,7 @@ async def list_appointments(
     await _complete_past_days(request, db)
     start, end = day_bounds(first)[0], day_bounds(last)[1]
     docs = await appointments.list_appointments(db, barber_id, start, end, status)
-    return [AppointmentBarber.from_doc(doc) for doc in docs]
+    return await _for_staff(db, docs)
 
 
 @router.patch("/appointments/{appointment_id}", response_model=AppointmentBarber)
@@ -96,7 +104,7 @@ async def update_appointment(
         raise HTTPException(status_code=403, detail="Not your appointment") from exc
     except appointments.InvalidTransitionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return AppointmentBarber.from_doc(doc)
+    return (await _for_staff(db, [doc]))[0]
 
 
 def _account_key(request: Request) -> str:
@@ -143,7 +151,7 @@ async def create_appointment(
 
     settings: Settings = request.app.state.settings
     background.add_task(send_booking_confirmation, mailer, doc, settings, db)  # no-op without email
-    return AppointmentBarber.from_doc(doc)
+    return (await _for_staff(db, [doc]))[0]
 
 
 @router.post("/appointments/{appointment_id}/move", response_model=AppointmentBarber)
@@ -184,4 +192,4 @@ async def move_appointment(
 
     settings: Settings = request.app.state.settings
     background.add_task(send_booking_change, mailer, doc, settings, db)  # no-op without email
-    return AppointmentBarber.from_doc(doc)
+    return (await _for_staff(db, [doc]))[0]

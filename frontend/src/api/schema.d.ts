@@ -632,6 +632,16 @@ export interface components {
             created_at: string;
             /** Moved At */
             moved_at?: string | null;
+            /**
+             * No Shows
+             * @description Missed appointments of this customer, this one included
+             */
+            no_shows: number;
+            /**
+             * Blocked
+             * @description This customer may not book online
+             */
+            blocked: boolean;
         };
         /**
          * AppointmentCreate

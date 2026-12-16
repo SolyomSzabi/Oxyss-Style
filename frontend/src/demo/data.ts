@@ -115,9 +115,12 @@ function picker(seed: number) {
   return { below, from: <T>(list: T[]) => list[below(list.length)] as T }
 }
 
-function statusOf(past: boolean, roll: number): Appointment['status'] {
+// Only these two ever miss an appointment, or nearly everybody would seem unreliable.
+const UNRELIABLE = ['Vlad Test', 'Réka Minta']
+
+function statusOf(past: boolean, roll: number, customer: string): Appointment['status'] {
   if (roll === 0) return 'cancelled'
-  if (past) return roll === 1 ? 'no_show' : 'completed'
+  if (past) return roll < 5 && UNRELIABLE.includes(customer) ? 'no_show' : 'completed'
   return roll === 2 ? 'pending' : 'confirmed'
 }
 
@@ -176,13 +179,15 @@ export function makeDemoData(now = new Date()): DemoData {
           duration_minutes: service.duration_minutes,
           price: service.base_price,
           after_hours: false,
-          status: statusOf(`${date} ${toTime(end)}` <= `${today} ${time}`, pick.below(14)),
+          status: statusOf(`${date} ${toTime(end)}` <= `${today} ${time}`, pick.below(14), customer.name),
           customer_name: customer.name,
           customer_phone: customer.phone,
           customer_email: customer.email,
           note: null,
           source: pick.below(3) === 0 ? 'barber' : 'online',
           created_at: CREATED,
+          no_shows: 0, // both are worked out when asked for
+          blocked: false,
         })
         // The days after the next few fill up more slowly, as in life.
         start = end + 15 * pick.below(offset < 4 ? 5 : 12)

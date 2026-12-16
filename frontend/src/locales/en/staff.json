@@ -179,6 +179,13 @@
       "shortenApply": "Apply",
       "label": "Actions for the {{time}} appointment"
     },
+    "noShows": {
+      "count": "No-shows of this customer so far: {{count}}.",
+      "blocked": "Blocked, cannot book online.",
+      "block": "Block customer",
+      "hint": "If you block them, their phone number and email address no longer work for online booking.",
+      "note": "No-show ({{count}} in total)"
+    },
     "view": {
       "label": "View",
       "day": "Day",

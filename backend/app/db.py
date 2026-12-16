@@ -57,6 +57,10 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
     await db.appointments.create_index(
         [("barber_id", ASCENDING), ("start", ASCENDING)], name="appointments_by_barber"
     )
+    # Counting a customer's no-shows for every booking staff look at (services/standing.py).
+    await db.appointments.create_index(
+        "status", partialFilterExpression={"status": "no_show"}, name="no_shows"
+    )
     # Booking locks are released explicitly; the TTL only cleans up crashed holders.
     await db.booking_locks.create_index("expires_at", expireAfterSeconds=0, name="locks_ttl")
     await db.barber_accounts.create_index("username", unique=True, name="uniq_username")

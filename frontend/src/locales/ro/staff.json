@@ -179,6 +179,13 @@
       "shortenApply": "Aplică",
       "label": "Acțiuni pentru programarea de la {{time}}"
     },
+    "noShows": {
+      "count": "Neprezentări ale acestui client până acum: {{count}}.",
+      "blocked": "Este blocat, nu poate programa online.",
+      "block": "Blochează clientul",
+      "hint": "Dacă îl blochezi, cu numărul lui de telefon și adresa lui de e-mail nu se va mai putea programa online.",
+      "note": "Neprezentări: {{count}}"
+    },
     "view": {
       "label": "Mod de afișare",
       "day": "Zi",

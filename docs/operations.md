@@ -38,6 +38,10 @@ Confirmed bookings of earlier days become "completed" when staff first open the 
 day (`complete_past_days`); staff can still change a completed one to a no-show. Bookings completed
 this way carry `auto_completed_at` in the database.
 
+Staff see how often a customer did not come, counted by phone number or email address over the
+bookings whose contact details have not been purged yet. From the first time on, admins are offered
+to block the customer's phone number and email address.
+
 ## Google reviews
 
 The home page shows the salon's Google reviews once `GOOGLE_API_KEY` and `GOOGLE_PLACE_ID` are

@@ -8,9 +8,11 @@ import { allowedActions, shorterDurations } from '../../../lib/appointmentRules.
 import { shopNowTime, shopToday } from '../../../lib/dates.ts'
 import { useAuth } from '../../../lib/staffAuth.tsx'
 import { errorKey } from '../../../lib/staffErrors.js'
+import NoShowNotice from './NoShowNotice.tsx'
 
 /**
- * Status buttons and "shorten" for one appointment. Nothing happens optimistically:
+ * Status buttons and "shorten" for one appointment, under a warning when the customer has
+ * missed one before. Nothing happens optimistically:
  * the buttons are disabled while the request runs and the PATCH answer replaces the item.
  * `onChanged(updated)` gets the new appointment; `onStale()` asks the list to reload.
  */
@@ -22,7 +24,8 @@ export default function AppointmentActions({ appointment, onChanged, onStale }) 
   const [duration, setDuration] = useState('')
 
   const actions = allowedActions(appointment, account, { date: shopToday(), time: shopNowTime() })
-  if (actions.length === 0) return null
+  const warning = <NoShowNotice appointment={appointment} onBlocked={onStale} />
+  if (actions.length === 0) return warning
 
   async function send(body) {
     setBusy(true)
@@ -45,6 +48,7 @@ export default function AppointmentActions({ appointment, onChanged, onStale }) 
 
   return (
     <div role="group" aria-label={t('appointments.actions.label', { time: appointment.time })} className="mt-3 space-y-3">
+      {warning}
       <div className="flex flex-wrap gap-2">
         {actions.includes('confirm') && (
           <button type="button" disabled={busy} className={primaryButton} onClick={() => send({ status: 'confirmed' })}>

@@ -4,23 +4,24 @@ import { Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { appointment, BARBERS, SERVICES } from '../../../test/appointmentFixtures.js'
-import { barberAccount, jsonResponse, renderStaff, signedIn, stubFetch } from '../../../test/staffTestUtils.jsx'
+import { adminAccount, barberAccount, jsonResponse, renderStaff, signedIn, stubFetch } from '../../../test/staffTestUtils.jsx'
 import Appointments from './Appointments.jsx'
 
 // The shop-local "now" for these tests: 2026-12-02 10:00 in Bucharest (UTC+2).
 const NOW = new Date('2026-12-02T08:00:00Z')
 
-function mount(items, patch = (url, options) => jsonResponse(200, { ...items[0], ...JSON.parse(options.body) })) {
-  signedIn(barberAccount)
+function mount(items, patch = (url, options) => jsonResponse(200, { ...items[0], ...JSON.parse(options.body) }), account = barberAccount) {
+  signedIn(account)
   const state = { items }
   const fetchMock = stubFetch({
-    'GET /auth/me': [200, barberAccount],
+    'GET /auth/me': [200, account],
     'GET /barbers': [200, BARBERS],
     'GET /services': [200, SERVICES],
     'GET /staff/breaks': [200, []],
     'GET /staff/blocks': [200, []],
     'GET /staff/appointments?': () => [200, state.items],
     'PATCH /staff/appointments/': patch,
+    'POST /staff/blocked-contacts': () => jsonResponse(201, {}),
   })
   renderStaff(
     <Routes>
@@ -127,5 +128,39 @@ describe('AppointmentActions', () => {
       const lists = fetchMock.mock.calls.filter((c) => String(c[0]).includes('/staff/appointments?'))
       expect(lists.length).toBeGreaterThanOrEqual(2)
     })
+  })
+
+  it('offers admins to block the customer right after the first no-show', async () => {
+    const user = userEvent.setup()
+    const item = appointment({ time: '09:30', end_time: '10:00', no_shows: 0, blocked: false })
+    const { fetchMock, state } = mount(
+      [item],
+      () => jsonResponse(200, { ...item, status: 'no_show', no_shows: 1 }),
+      adminAccount,
+    )
+    await openSheet(user)
+    expect(screen.queryByRole('button', { name: 'Block customer' })).toBeNull()
+    await user.click(await screen.findByRole('button', { name: 'No-show' }))
+    await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Block customer' }))
+    state.items = [{ ...item, status: 'no_show', no_shows: 1, blocked: true }]
+    await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }))
+
+    expect(await screen.findByText('Blocked, cannot book online.')).toBeInTheDocument()
+    const posts = fetchMock.mock.calls.filter((c) => c[1]?.method === 'POST').map((c) => JSON.parse(c[1].body))
+    expect(posts.map(({ kind, value }) => [kind, value])).toEqual([
+      ['phone', '+40700000102'],
+      ['email', 'ana@example.com'],
+    ])
+    expect(screen.queryByRole('button', { name: 'Block customer' })).toBeNull()
+  })
+
+  it('warns every barber about earlier no-shows, but only admins can block', async () => {
+    const user = userEvent.setup()
+    mount([appointment({ time: '15:00', end_time: '15:30', no_shows: 1, blocked: false })])
+    await openSheet(user)
+    expect(await screen.findByText('No-shows of this customer so far: 1.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Block customer' })).toBeNull()
   })
 })
