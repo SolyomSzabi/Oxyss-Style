@@ -46,6 +46,7 @@ const BUSY = ['pending', 'confirmed', 'completed', 'no_show']
 const NEXT_STATUS: Partial<Record<Appointment['status'], Appointment['status'][]>> = {
   pending: ['confirmed', 'cancelled'],
   confirmed: ['completed', 'no_show', 'cancelled'],
+  completed: ['no_show'],
 }
 const SLOT_STEP = 15
 
@@ -227,7 +228,7 @@ function updateAppointment(call: Call): Appointment {
     a.status = status
   }
   if (minutes && minutes !== a.duration_minutes) {
-    if (minutes > a.duration_minutes || !NEXT_STATUS[a.status]) throw new Refused(409, 'Can only be shortened')
+    if (minutes > a.duration_minutes || !['pending', 'confirmed'].includes(a.status)) throw new Refused(409, 'Can only be shortened')
     a.duration_minutes = minutes
     a.end_time = toTime(toMinutes(a.time) + minutes)
   }

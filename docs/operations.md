@@ -32,6 +32,12 @@ fly machine update <purge-id> -a oxyss-api --image registry.fly.io/oxyss-api:<ta
 The retention period (`CUSTOMER_DATA_RETENTION_DAYS`, default 365, minimum 30) must match the
 salon's privacy policy.
 
+## Past bookings
+
+Confirmed bookings of earlier days become "completed" when staff first open the calendar on a new
+day (`complete_past_days`); staff can still change a completed one to a no-show. Bookings completed
+this way carry `auto_completed_at` in the database.
+
 ## Google reviews
 
 The home page shows the salon's Google reviews once `GOOGLE_API_KEY` and `GOOGLE_PLACE_ID` are

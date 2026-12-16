@@ -20,6 +20,8 @@ export function allowedActions(appointment, account, nowLocal) {
   const actions = []
   if (appointment.status === 'pending') actions.push('confirm')
   if (appointment.status === 'confirmed' && started) actions.push('complete', 'no_show')
+  // The backend completes past days by itself; who did not come can still be noted.
+  if (appointment.status === 'completed') actions.push('no_show')
   if (OPEN.includes(appointment.status)) {
     if (shorterDurations(appointment).length > 0) actions.push('shorten')
     actions.push('cancel')

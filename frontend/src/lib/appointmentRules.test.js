@@ -27,8 +27,12 @@ describe('allowedActions', () => {
     expect(allowedActions(appt(), mine, later)).toContain('no_show')
   })
 
-  it('finished appointments have no actions', () => {
-    for (const status of ['completed', 'cancelled', 'no_show']) {
+  it('completed: only a no-show can still be noted', () => {
+    expect(allowedActions(appt({ status: 'completed' }), mine, later)).toEqual(['no_show'])
+  })
+
+  it('cancelled appointments and no-shows have no actions', () => {
+    for (const status of ['cancelled', 'no_show']) {
       expect(allowedActions(appt({ status }), mine, later)).toEqual([])
     }
   })

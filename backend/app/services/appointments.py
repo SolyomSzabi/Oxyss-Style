@@ -20,13 +20,14 @@ from app.models.appointments import (
 )
 from app.services import availability, barbers, catalog
 from app.services.locks import BookingBusyError, barber_day_lock
-from app.services.schedule import SHOP_TZ, local
+from app.services.schedule import SHOP_TZ, day_bounds, local, shop_today
 
 __all__ = [
     "BookingBusyError",
     "DurationTooLongError",
     "MoveLimitError",
     "NotAllowedError",
+    "complete_past_days",
     "create_booking",
     "list_appointments",
     "move_appointment",
@@ -39,7 +40,8 @@ ONLINE_BOOKING_STATUS = Status.CONFIRMED  # Status.PENDING would require barber 
 _TRANSITIONS: dict[Status, set[Status]] = {
     Status.PENDING: {Status.CONFIRMED, Status.CANCELLED},
     Status.CONFIRMED: {Status.COMPLETED, Status.NO_SHOW, Status.CANCELLED},
-    Status.COMPLETED: set(),
+    # Bookings are completed by themselves overnight, so a no-show can be noted afterwards.
+    Status.COMPLETED: {Status.NO_SHOW},
     Status.NO_SHOW: set(),
     Status.CANCELLED: set(),
 }
@@ -153,6 +155,23 @@ async def list_appointments(
     if status is not None:
         query["status"] = status.value
     return await db.appointments.find(query).sort("start").to_list(length=None)
+
+
+async def complete_past_days(db: AsyncDatabase, now: datetime) -> int:
+    """Mark the confirmed bookings of earlier shop days as completed; today's stay as they
+    are until the day is over. `auto_completed_at` tells them from those staff marked."""
+    today, _ = day_bounds(shop_today(now))
+    result = await db.appointments.update_many(
+        {"status": Status.CONFIRMED.value, "start": {"$lt": today}},
+        {
+            "$set": {
+                "status": Status.COMPLETED.value,
+                "auto_completed_at": now,
+                "updated_at": now,
+            }
+        },
+    )
+    return result.modified_count
 
 
 async def update_appointment(

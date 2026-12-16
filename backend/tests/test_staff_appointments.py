@@ -272,3 +272,37 @@ async def test_manual_booking_is_limited_per_account(staff: Staff):
     other = await staff.client.post(API, json=body(barber_id="bob"), headers=staff.h("bob"))
     assert other.status_code == 201
     assert (await staff.client.get(API, params=params(), headers=staff.h("amy"))).status_code == 200
+
+
+# --- past days complete themselves --------------------------------------------------
+
+
+async def test_opening_the_calendar_completes_earlier_days_only(
+    staff: Staff, monkeypatch: pytest.MonkeyPatch
+):
+    monday = await online(staff, "amy", "10:00")
+    missed = await online(staff, "amy", "11:00")
+    pending = await online(staff, "amy", "12:00")
+    for id_, status in ((missed, "no_show"), (pending, "pending")):
+        await staff.db.appointments.update_one({"_id": ObjectId(id_)}, {"$set": {"status": status}})
+
+    async def statuses(now) -> dict[str, str]:
+        monkeypatch.setattr("app.routers.staff_appointments.utcnow", lambda: now)
+        rows = await staff.client.get(API, params=params(), headers=staff.h("amy"))
+        return {row["id"]: row["status"] for row in rows.json()}
+
+    # Late the same evening nothing changes: staff may still mark who did not come.
+    untouched = {monday: "confirmed", missed: "no_show", pending: "pending"}
+    assert await statuses(local(MONDAY, time(23, 59))) == untouched
+
+    # After midnight, shop time, only the confirmed one is completed.
+    tuesday = local(date(2026, 12, 8), time(0, 1))
+    assert await statuses(tuesday) == {**untouched, monday: "completed"}
+    doc = await staff.db.appointments.find_one({"_id": ObjectId(monday)})
+    assert doc["auto_completed_at"] == tuesday
+
+    # Somebody remembers the next day that the customer never came.
+    fixed = await staff.client.patch(
+        f"{API}/{monday}", json={"status": "no_show"}, headers=staff.h("amy")
+    )
+    assert fixed.status_code == 200 and fixed.json()["status"] == "no_show"

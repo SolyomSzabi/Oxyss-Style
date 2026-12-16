@@ -24,7 +24,7 @@ from app.services import appointments, customer_search
 from app.services.availability import OfferNotFoundError
 from app.services.clock import utcnow
 from app.services.notifications import send_booking_change, send_booking_confirmation
-from app.services.schedule import day_bounds
+from app.services.schedule import day_bounds, shop_today
 
 router = APIRouter(prefix="/staff", tags=["staff"], dependencies=[Depends(current_account)])
 
@@ -47,8 +47,19 @@ def _near_or_422(*days: date) -> None:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+async def _complete_past_days(request: Request, db: AsyncDatabase) -> None:
+    """Once per shop day and process, when staff first open the calendar: the machine sleeps
+    at night, so there is no moment at which a timer in it could be trusted to fire."""
+    now = utcnow()
+    today = shop_today(now)
+    if getattr(request.app.state, "past_days_completed_on", None) != today:
+        await appointments.complete_past_days(db, now)
+        request.app.state.past_days_completed_on = today
+
+
 @router.get("/appointments", response_model=list[AppointmentBarber])
 async def list_appointments(
+    request: Request,
     db: Db,
     first: Annotated[date, Query(alias="from")],
     last: Annotated[date, Query(alias="to")],
@@ -62,6 +73,7 @@ async def list_appointments(
             status_code=422, detail=f"'to' must not be before 'from', at most {MAX_RANGE_DAYS} days"
         )
     _near_or_422(first, last)
+    await _complete_past_days(request, db)
     start, end = day_bounds(first)[0], day_bounds(last)[1]
     docs = await appointments.list_appointments(db, barber_id, start, end, status)
     return [AppointmentBarber.from_doc(doc) for doc in docs]
