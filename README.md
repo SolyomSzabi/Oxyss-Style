@@ -43,7 +43,10 @@ and the salon's Google reviews on the home page.
 
 **For the stylists:**
 
-- A day and week calendar, coloured by men, women and children, with past and current bookings marked.
+- A day and week calendar, coloured by men, women and children, with past and current bookings marked
+  and breaks in red.
+- Bookings taken by phone or at the desk, for oneself or for a colleague. Changing or cancelling a
+  booking stays with the stylist it belongs to and the admins.
 - The day at a glance: bookings, free time and expected takings.
 - Bookings of earlier days complete themselves. A customer who did not come can be marked, and a
   mistake taken back. Other bookings of that customer then open with a warning.
