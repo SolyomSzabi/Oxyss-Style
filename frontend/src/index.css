@@ -212,7 +212,7 @@
     --logo-x: 1.25rem;
     --logo-w: min(72vw, 26rem);
     --pivot-x: calc(var(--logo-x) + var(--logo-w) * 0.603);
-    --pivot-y: clamp(13rem, 33svh, 19rem);
+    --pivot-y: clamp(10.5rem, 27svh, 17rem);
     --logo-y: calc(var(--pivot-y) - var(--logo-w) * 0.172);
     /* Phone: the cut runs square to the scissors. */
     --cut-left: calc(var(--pivot-y) + var(--pivot-x) * var(--lean));
@@ -313,7 +313,7 @@
       --logo-x: calc(max(0px, (100vw - 88rem) / 2) + 2rem);
       /* Smaller than the photo deserves less: most of the photo stays in view. */
       --logo-w: min(30vw, 28rem, var(--hero-h) * 0.5);
-      --pivot-y: calc(var(--hero-h) * 0.09 + var(--logo-w) * 0.172);
+      --pivot-y: calc(var(--hero-h) * 0.06 + var(--logo-w) * 0.172);
       /* Desktop: the cut runs along the scissors. */
       --cut-top: calc(var(--pivot-x) - var(--pivot-y) * var(--lean));
       --cut-bottom: calc(var(--pivot-x) + (var(--hero-h) - var(--pivot-y)) * var(--lean));
