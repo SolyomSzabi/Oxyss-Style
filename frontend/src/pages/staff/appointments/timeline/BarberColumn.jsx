@@ -26,7 +26,7 @@ function Zone({ zone, rangeStart }) {
   }
   if (zone.kind === 'break') {
     return (
-      <div className={`${common} border-y border-ink/30 text-ink/80`} style={{ ...style, ...hatch('rgb(31 27 23 / 0.2)') }}>
+      <div className={`${common} border-y-2 border-alert bg-alert/15 text-alert`} style={{ ...style, ...hatch('rgb(163 38 31 / 0.3)') }}>
         <span className="bg-paper/90 px-0.5 font-semibold">{zone.title}</span>{' '}
         <span className="bg-paper/90 px-0.5">
           {toTime(zone.start)}–{toTime(zone.end)}
