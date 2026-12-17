@@ -18,9 +18,12 @@ export default function Toast({ tone = 'info', children, duration = 4000 }) {
   if (!visible || !children) return null
   return (
     <div className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-3">
-      <Notice tone={tone} className="pointer-events-auto w-full max-w-md shadow-lg">
-        {children}
-      </Notice>
+      {/* The tones are see-through; without a solid ground the menu shows through the text. */}
+      <div className="pointer-events-auto w-full max-w-md bg-paper-2 shadow-lg">
+        <Notice tone={tone}>
+          {children}
+        </Notice>
+      </div>
     </div>
   )
 }
