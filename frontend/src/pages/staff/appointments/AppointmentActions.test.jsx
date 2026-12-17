@@ -156,6 +156,20 @@ describe('AppointmentActions', () => {
     expect(screen.queryByRole('button', { name: 'Block customer' })).toBeNull()
   })
 
+  it('takes a mistaken no-show back, and still says when the customer is blocked', async () => {
+    const user = userEvent.setup()
+    const item = appointment({ time: '09:30', end_time: '10:00', status: 'no_show', no_shows: 1, blocked: true })
+    const { fetchMock } = mount([item], () => jsonResponse(200, { ...item, status: 'completed', no_shows: 0 }))
+    await openSheet(user)
+    await user.click(await screen.findByRole('button', { name: 'They did come' }))
+    await user.click(screen.getByRole('button', { name: 'Tap again to confirm' }))
+
+    await waitFor(() => expect(screen.queryByText(/No-shows of this customer/)).toBeNull())
+    expect(JSON.parse(patches(fetchMock)[0][1].body)).toEqual({ status: 'completed' })
+    expect(screen.getByText('Blocked, cannot book online.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'No-show' })).toBeInTheDocument()
+  })
+
   it('warns every barber about earlier no-shows, but only admins can block', async () => {
     const user = userEvent.setup()
     mount([appointment({ time: '15:00', end_time: '15:30', no_shows: 1, blocked: false })])

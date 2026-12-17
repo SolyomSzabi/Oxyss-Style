@@ -164,6 +164,13 @@ async def test_staff_see_the_no_shows_and_the_block_of_a_customer(staff: Staff):
     )
     assert await standings() == [(1, True), (1, False), (0, False)]
 
+    # Taking a mistaken no-show back clears the count, but a block stays until it is lifted.
+    undone = await staff.client.patch(
+        f"{api}/{missed}", json={"status": "completed"}, headers=staff.h("amy")
+    )
+    assert (undone.json()["no_shows"], undone.json()["blocked"]) == (0, True)
+    assert await standings() == [(0, True), (0, False), (0, False)]
+
 
 async def test_blocks_end_by_themselves_after_a_year(staff: Staff):
     indexes = await staff.db.blocked_contacts.index_information()

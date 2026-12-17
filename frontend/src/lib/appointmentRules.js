@@ -10,7 +10,7 @@ const MIN_DURATION = 15
 /**
  * The actions to offer, in display order. `account` is the signed-in account
  * ({ barber_id, is_admin }); `nowLocal` is the shop-local { date: 'YYYY-MM-DD', time: 'HH:MM' }.
- * Possible values: 'confirm', 'complete', 'no_show', 'cancel', 'shorten'.
+ * Possible values: 'confirm', 'complete', 'no_show', 'came', 'cancel', 'shorten'.
  */
 export function allowedActions(appointment, account, nowLocal) {
   if (!account) return []
@@ -22,6 +22,8 @@ export function allowedActions(appointment, account, nowLocal) {
   if (appointment.status === 'confirmed' && started) actions.push('complete', 'no_show')
   // The backend completes past days by itself; who did not come can still be noted.
   if (appointment.status === 'completed') actions.push('no_show')
+  // Marked by mistake: back to completed.
+  if (appointment.status === 'no_show') actions.push('came')
   if (OPEN.includes(appointment.status)) {
     if (shorterDurations(appointment).length > 0) actions.push('shorten')
     actions.push('cancel')

@@ -31,10 +31,13 @@ describe('allowedActions', () => {
     expect(allowedActions(appt({ status: 'completed' }), mine, later)).toEqual(['no_show'])
   })
 
-  it('cancelled appointments and no-shows have no actions', () => {
-    for (const status of ['cancelled', 'no_show']) {
-      expect(allowedActions(appt({ status }), mine, later)).toEqual([])
-    }
+  it('no-show: can only be taken back', () => {
+    expect(allowedActions(appt({ status: 'no_show' }), mine, later)).toEqual(['came'])
+    expect(allowedActions(appt({ status: 'no_show', barber_id: 'bob' }), mine, later)).toEqual([])
+  })
+
+  it('cancelled appointments have no actions', () => {
+    expect(allowedActions(appt({ status: 'cancelled' }), mine, later)).toEqual([])
   })
 
   it('nothing for a colleague, everything for an admin', () => {

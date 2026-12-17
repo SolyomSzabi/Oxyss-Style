@@ -12,6 +12,7 @@ import { errorKey } from '../../../lib/staffErrors.js'
 /**
  * Says how often the customer of this booking did not come, from the first time on. Admins
  * can block them right here: the phone number and the email address go on the list together.
+ * A block is shown even without a no-show, as it stays when a mistaken one is taken back.
  */
 export default function NoShowNotice({ appointment: a, onBlocked }: { appointment: Appointment; onBlocked: () => void }) {
   const { t } = useTranslation('staff')
@@ -19,7 +20,7 @@ export default function NoShowNotice({ appointment: a, onBlocked }: { appointmen
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
 
-  if (!a.no_shows) return null
+  if (!a.no_shows && !a.blocked) return null
 
   async function block() {
     setBusy(true)
@@ -46,9 +47,11 @@ export default function NoShowNotice({ appointment: a, onBlocked }: { appointmen
 
   return (
     <div className="mt-3 space-y-2 border-l-4 border-alert bg-alert/10 px-4 py-3 text-[0.95rem]">
-      <p role="status" className="font-semibold">
-        {t('appointments.noShows.count', { count: a.no_shows })}
-      </p>
+      {a.no_shows > 0 && (
+        <p role="status" className="font-semibold">
+          {t('appointments.noShows.count', { count: a.no_shows })}
+        </p>
+      )}
       {a.blocked && <p>{t('appointments.noShows.blocked')}</p>}
       {!a.blocked && account?.is_admin && (
         <>

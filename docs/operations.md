@@ -35,7 +35,7 @@ salon's privacy policy.
 ## Past bookings
 
 Confirmed bookings of earlier days become "completed" when staff first open the calendar on a new
-day (`complete_past_days`); staff can still change a completed one to a no-show. Bookings completed
+day (`complete_past_days`); staff can still change a completed one to a no-show, and a mistaken no-show back to completed. Bookings completed
 this way carry `auto_completed_at` in the database.
 
 Staff see how often a customer did not come, counted by phone number or email address over the

@@ -42,7 +42,8 @@ _TRANSITIONS: dict[Status, set[Status]] = {
     Status.CONFIRMED: {Status.COMPLETED, Status.NO_SHOW, Status.CANCELLED},
     # Bookings are completed by themselves overnight, so a no-show can be noted afterwards.
     Status.COMPLETED: {Status.NO_SHOW},
-    Status.NO_SHOW: set(),
+    # Marked by mistake: staff can take it back.
+    Status.NO_SHOW: {Status.COMPLETED},
     Status.CANCELLED: set(),
 }
 

@@ -494,7 +494,7 @@ async def test_pending_transitions(mongo_db: AsyncDatabase):
     assert ok["status"] == "confirmed"
 
 
-async def test_no_show_only_after_start_from_confirmed_and_terminal(mongo_db: AsyncDatabase):
+async def test_no_show_only_after_start_and_can_only_be_taken_back(mongo_db: AsyncDatabase):
     await seed(mongo_db)
     doc = await make(mongo_db)
     id_ = str(doc["_id"])
@@ -502,19 +502,22 @@ async def test_no_show_only_after_start_from_confirmed_and_terminal(mongo_db: As
 
     with pytest.raises(svc.InvalidTransitionError):  # not started yet
         await svc.update_appointment(mongo_db, id_, no_show, NOW, acting_barber_id=None)
-    done = await svc.update_appointment(
-        mongo_db, id_, no_show, local(MONDAY, time(11)), acting_barber_id=None
-    )
+    after = local(MONDAY, time(11))
+    done = await svc.update_appointment(mongo_db, id_, no_show, after, acting_barber_id=None)
     assert done["status"] == "no_show"
-    for target in ("confirmed", "pending", "completed", "cancelled"):
+    for target in ("confirmed", "pending", "cancelled"):
         with pytest.raises(svc.InvalidTransitionError):
             await svc.update_appointment(
-                mongo_db, id_, AppointmentUpdate(status=target), NOW, acting_barber_id=None
+                mongo_db, id_, AppointmentUpdate(status=target), after, acting_barber_id=None
             )
     with pytest.raises(svc.InvalidTransitionError):  # a finished appointment is not shortened
         await svc.update_appointment(
             mongo_db, id_, AppointmentUpdate(duration_minutes=15), NOW, acting_barber_id=None
         )
+    undone = await svc.update_appointment(  # marked by mistake
+        mongo_db, id_, AppointmentUpdate(status="completed"), after, acting_barber_id=None
+    )
+    assert undone["status"] == "completed"
 
 
 async def test_pending_cannot_become_no_show(mongo_db: AsyncDatabase):

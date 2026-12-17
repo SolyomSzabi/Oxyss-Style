@@ -47,6 +47,7 @@ const NEXT_STATUS: Partial<Record<Appointment['status'], Appointment['status'][]
   pending: ['confirmed', 'cancelled'],
   confirmed: ['completed', 'no_show', 'cancelled'],
   completed: ['no_show'],
+  no_show: ['completed'],
 }
 const SLOT_STEP = 15
 

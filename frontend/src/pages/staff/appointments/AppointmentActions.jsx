@@ -65,6 +65,11 @@ export default function AppointmentActions({ appointment, onChanged, onStale }) 
             {t('appointments.actions.no_show')}
           </ConfirmButton>
         )}
+        {actions.includes('came') && (
+          <ConfirmButton disabled={busy} className={secondaryButton} onConfirm={() => send({ status: 'completed' })}>
+            {t('appointments.actions.came')}
+          </ConfirmButton>
+        )}
         {actions.includes('cancel') && (
           <ConfirmButton disabled={busy} className={secondaryButton} onConfirm={() => send({ status: 'cancelled' })}>
             {t('appointments.actions.cancel')}
