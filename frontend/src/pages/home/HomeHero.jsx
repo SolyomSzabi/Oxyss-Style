@@ -40,16 +40,16 @@ export default function HomeHero() {
       <div className="hero-half hero-half--rest">
         <Logo label={null} className="hero-logo" />
       </div>
+      {/* "Welcome to Oxyss Style": the logo drawn above is the middle word. */}
+      <h1 className="hero-title">
+        <span className="hero-welcome cut-in cut-in--now">{t('home.hero.welcome')}</span>{' '}
+        <span className="sr-only">Oxyss</span>{' '}
+        <span className="hero-style cut-in cut-in--now">Style</span>
+      </h1>
 
       <div className="relative site-container pb-10 lg:pb-0">
         <div className="hero-text lg:max-w-[30rem]">
-          {/* English in every language, as on the old site: the owner's greeting. */}
-          <h1 lang="en" className="text-4xl xl:text-5xl">
-            <span className="cut-in cut-in--now block">
-              {t('home.hero.welcome')} <span className="block text-oak">Oxyss Style</span>
-            </span>
-          </h1>
-          <p className="mt-3 text-xl font-semibold">{t('home.hero.title')}</p>
+          <p className="text-xl font-semibold">{t('home.hero.title')}</p>
           <p className="mt-2 max-w-[40ch] text-ink-2 lg:text-lg">{t('home.hero.subtitle')}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link to="/booking" className="btn-primary min-h-14 w-full px-8 text-lg sm:w-auto">

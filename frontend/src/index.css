@@ -227,7 +227,7 @@
     --shift-y: calc(3rem * var(--lean));
     position: relative;
     overflow: hidden;
-    padding-top: calc(var(--logo-y) + var(--logo-w) * 0.43 + 2rem);
+    padding-top: calc(var(--logo-y) + var(--logo-w) * 0.58 + 1.25rem);
   }
 
   .hero-logo {
@@ -236,6 +236,37 @@
     top: var(--logo-y);
     width: var(--logo-w);
     animation: hero-join 1000ms 750ms cubic-bezier(0.7, 0, 0.15, 1) backwards;
+  }
+
+  /* One line of words with the logo in it: the greeting on top of the logo, "Style" below,
+     in the space left of the scissors' handle. Sized by the logo, so they stay together. */
+  .hero-title {
+    position: absolute;
+    left: var(--logo-x);
+    top: var(--logo-y);
+    line-height: 1;
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.7);
+  }
+
+  .hero-welcome,
+  .hero-style {
+    position: absolute;
+    left: 0;
+    white-space: nowrap;
+  }
+
+  .hero-welcome {
+    bottom: 0;
+    font-size: calc(var(--logo-w) * 0.1);
+  }
+
+  .hero-style {
+    --i: 10;
+    top: calc(var(--logo-w) * 0.375);
+    /* Room for the tail of the y, which the uncovering would cut off. */
+    padding-bottom: 0.15em;
+    font-size: calc(var(--logo-w) * 0.17);
+    color: var(--color-oak);
   }
 
   .hero-half--rest .hero-logo {
@@ -313,7 +344,7 @@
       --logo-x: calc(max(0px, (100vw - 88rem) / 2) + 2rem);
       /* Smaller than the photo deserves less: most of the photo stays in view. */
       --logo-w: min(30vw, 28rem, var(--hero-h) * 0.5);
-      --pivot-y: calc(var(--hero-h) * 0.06 + var(--logo-w) * 0.172);
+      --pivot-y: calc(var(--hero-h) * 0.05 + var(--logo-w) * 0.12 + var(--logo-w) * 0.172);
       /* Desktop: the cut runs along the scissors. */
       --cut-top: calc(var(--pivot-x) - var(--pivot-y) * var(--lean));
       --cut-bottom: calc(var(--pivot-x) + (var(--hero-h) - var(--pivot-y)) * var(--lean));
