@@ -168,13 +168,13 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
 
   const say = (tone, key) => setMessage({ tone, key, id: Date.now() })
 
-  // A day off is for the own barber; an admin may do it for any active barber.
-  const canTapHeader = (barber) => !barber.inactive && (account.is_admin || barber.id === account.barber_id)
+  // Breaks and days off are for the own barber; an admin may add them for anyone.
+  const managesTime = (barber) => account.is_admin || barber.id === account.barber_id
+  const canTapHeader = (barber) => !barber.inactive && managesTime(barber)
 
-  /** A tap on an empty place: offer to add a booking or a break (own column; admins any). */
+  /** A tap on an empty place: offer to add a booking, and in the own column (admins: in any) a break. */
   function tapEmpty(barber, rawMinute) {
     if (dragging || barber.inactive) return
-    if (!account.is_admin && barber.id !== account.barber_id) return
     const minute = Math.floor(rawMinute / QUARTER) * QUARTER
     const text = `${date} ${toTime(minute)}`
     if (text <= `${nowLocal.date} ${nowLocal.time}`) return // in the past
@@ -313,6 +313,7 @@ export default function DayTimeline({ date, barbers, barberFilter, showCancelled
       {slot && (
         <SlotSheet
           slot={slot}
+          canAddBreak={managesTime(slot.barber)}
           date={date}
           range={view.range}
           breaks={breaks.data ?? []}

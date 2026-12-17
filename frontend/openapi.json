@@ -610,7 +610,7 @@
           "staff"
         ],
         "summary": "Create Appointment",
-        "description": "Manual booking (phone or walk-in). Barbers book for themselves, admins for anyone.",
+        "description": "Manual booking (phone or walk-in). Every barber may book for any colleague, as whoever\nis at the desk answers the phone; `created_by` keeps who it was.",
         "operationId": "create_appointment_api_staff_appointments_post",
         "security": [
           {

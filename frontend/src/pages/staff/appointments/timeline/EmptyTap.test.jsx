@@ -64,10 +64,12 @@ describe('tapping an empty place', () => {
     expect(await screen.findByRole('dialog', { name: '09:00, Demo' })).toBeInTheDocument()
   })
 
-  it('is not offered in a colleague\'s column to a barber, but to an admin', async () => {
+  it('offers a barber a booking in a colleague\'s column, but not a break', async () => {
     mount()
     await tap('demo-2', '14:30')
-    expect(screen.queryByRole('dialog')).toBeNull()
+    const sheet = await screen.findByRole('dialog', { name: '14:30, Boss' })
+    expect(within(sheet).getByRole('button', { name: 'Add a booking here' })).toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: 'Add a break here' })).toBeNull()
   })
 
   it('lets an admin use any active column', async () => {

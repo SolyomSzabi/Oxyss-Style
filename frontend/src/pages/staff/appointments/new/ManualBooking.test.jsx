@@ -126,15 +126,23 @@ describe('ManualBooking', () => {
     expect(slotCalls.at(-1)).toContain('service_id=cut&service_id=color')
   })
 
-  it('has a fixed barber for barbers and a picker for admins', async () => {
-    mount(barberAccount)
-    await screen.findByRole('checkbox', { name: /Haircut/ })
-    expect(screen.queryByRole('combobox', { name: 'Stylist' })).toBeNull()
+  it('starts with the signed-in barber and lets them book for a colleague', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mount(barberAccount)
+    const picker = await screen.findByRole('combobox', { name: 'Stylist' })
+    expect(picker).toHaveValue('demo-1')
+    await screen.findByRole('option', { name: 'Boss' })
+    await user.selectOptions(picker, 'demo-2')
+    await fillAndPick(user)
+    await user.click(screen.getByRole('button', { name: 'Add appointment' }))
+
+    await screen.findByText('day view')
+    expect(JSON.parse(posts(fetchMock)[0][1].body).barber_id).toBe('demo-2')
   })
 
-  it('lets admins pick the barber', async () => {
-    mount(adminAccount)
-    expect(await screen.findByRole('combobox', { name: 'Stylist' })).toBeInTheDocument()
+  it('starts with the colleague whose column was tapped', async () => {
+    mount(barberAccount, undefined, '/staff/appointments/new?barber=demo-2&date=2026-12-03&time=10:30')
+    expect(await screen.findByRole('combobox', { name: 'Stylist' })).toHaveValue('demo-2')
   })
 
   it('asks for the email language only once an email is typed', async () => {
@@ -208,16 +216,16 @@ describe('ManualBooking', () => {
       expect(screen.queryByText('That time is not free, pick another.')).toBeNull()
     })
 
-    it('preselects the barber for an admin only', async () => {
+    it('preselects the barber for an admin', async () => {
       const admin = mount(adminAccount, undefined, '/staff/appointments/new?barber=demo-2&date=2026-12-03&time=10:00')
       expect(await screen.findByLabelText('Stylist')).toHaveValue('demo-2')
       await waitFor(() => expect(admin.mock.calls.some((c) => String(c[0]).includes('/barbers/demo-2/services'))).toBe(true))
     })
 
-    it('ignores another barber for a barber, and invalid values', async () => {
-      const fetchMock = mount(barberAccount, undefined, '/staff/appointments/new?barber=demo-2&date=nonsense&time=25:99')
+    it('ignores invalid values', async () => {
+      mount(barberAccount, undefined, '/staff/appointments/new?barber=No+One&date=nonsense&time=25:99')
       await screen.findByRole('checkbox', { name: /Haircut/ })
-      expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/barbers/demo-2/'))).toBe(false)
+      expect(screen.getByLabelText('Stylist')).toHaveValue('demo-1')
       expect(screen.queryByText('That time is not free, pick another.')).toBeNull()
     })
   })

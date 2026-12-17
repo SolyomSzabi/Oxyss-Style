@@ -62,6 +62,14 @@ describe('the demo server', () => {
     expect(dayOf(ALEX)).toMatchObject([{ barber_id: 'kata', time: '11:00' }])
   })
 
+  it('lets a stylist book for a colleague, but not for a customer who is not signed in', () => {
+    const post = (account: Account | null) =>
+      answer(data, account, '/staff/appointments', { method: 'POST', body: { ...booking('10:00'), barber_id: 'kata' } }).status
+    expect(post(null)).toBe(401)
+    expect(post(ALEX)).toBe(200)
+    expect(dayOf(ALEX)).toMatchObject([{ barber_id: 'kata', time: '10:00' }])
+  })
+
   it('keeps the staff side for those signed in, and the admin side for the owner', () => {
     expect(answer(data, null, '/staff/blocks', {}).status).toBe(401)
     expect(answer(data, ALEX, '/staff/services', {}).status).toBe(403)

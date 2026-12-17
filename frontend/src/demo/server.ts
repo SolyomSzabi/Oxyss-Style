@@ -449,7 +449,7 @@ const ROUTES: Route[] = [
   [
     'POST /staff/appointments',
     (call) => {
-      mustManage(call, (call.body as StaffBookingRequest).barber_id)
+      staff(call)
       return withStanding(call.data, book(call, 'barber'))
     },
   ],

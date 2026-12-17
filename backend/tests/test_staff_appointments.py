@@ -180,15 +180,12 @@ async def test_barber_books_for_self(staff: Staff):
     assert staff.mailer.sent == []  # no email address, no confirmation
 
 
-async def test_barber_cannot_book_for_a_colleague_but_admin_can(staff: Staff):
-    denied = await staff.client.post(API, json=body(barber_id="bob"), headers=staff.h("amy"))
-    assert denied.status_code == 403
-    assert await staff.db.appointments.count_documents({}) == 0
-
-    allowed = await staff.client.post(API, json=body(barber_id="bob"), headers=staff.h("root"))
-    assert allowed.status_code == 201
+@pytest.mark.parametrize("who", ["amy", "root"])
+async def test_every_barber_can_book_for_a_colleague(staff: Staff, who: str):
+    booked = await staff.client.post(API, json=body(barber_id="bob"), headers=staff.h(who))
+    assert booked.status_code == 201
     doc = await staff.db.appointments.find_one({})
-    assert doc["created_by"] == staff.accounts["root"].id and doc["barber_id"] == "bob"
+    assert doc["created_by"] == staff.accounts[who].id and doc["barber_id"] == "bob"
 
 
 async def test_manual_booking_with_email_sends_the_same_confirmation(staff: Staff):

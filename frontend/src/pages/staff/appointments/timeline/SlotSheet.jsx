@@ -10,9 +10,9 @@ import BreakHere from './BreakHere.jsx'
 /**
  * What to do with an empty place somebody tapped: add a booking (opens the manual booking
  * page with the barber, day and time filled in) or add a break (a small form right here).
- * `slot` is { barber, minute }.
+ * `slot` is { barber, minute }; `canAddBreak` is false in a colleague's column.
  */
-export default function SlotSheet({ slot, date, range, breaks, appointments, onBreakAdded, onClose }) {
+export default function SlotSheet({ slot, canAddBreak, date, range, breaks, appointments, onBreakAdded, onClose }) {
   const { t } = useTranslation('staff')
   const navigate = useNavigate()
   const here = useLocation()
@@ -32,7 +32,7 @@ export default function SlotSheet({ slot, date, range, breaks, appointments, onB
         <button type="button" className={primaryButton} onClick={addBooking}>
           {t('appointments.timeline.slot.addBooking')}
         </button>
-        {adding ? null : (
+        {canAddBreak && !adding && (
           <button type="button" className={secondaryButton} aria-expanded="false" onClick={() => setAdding(true)}>
             {t('appointments.timeline.slot.addBreak')}
           </button>

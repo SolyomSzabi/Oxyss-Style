@@ -135,9 +135,8 @@ async def create_appointment(
     db: Db,
     mailer: MailerDep,
 ) -> AppointmentBarber:
-    """Manual booking (phone or walk-in). Barbers book for themselves, admins for anyone."""
-    if not account.can_manage(data.barber_id):
-        raise HTTPException(status_code=403, detail="You can only book for yourself")
+    """Manual booking (phone or walk-in). Every barber may book for any colleague, as whoever
+    is at the desk answers the phone; `created_by` keeps who it was."""
     try:
         doc = await appointments.create_booking(
             db, data, utcnow(), source=Source.BARBER, created_by=account.id

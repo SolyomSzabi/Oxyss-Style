@@ -265,7 +265,8 @@ export interface paths {
         put?: never;
         /**
          * Create Appointment
-         * @description Manual booking (phone or walk-in). Barbers book for themselves, admins for anyone.
+         * @description Manual booking (phone or walk-in). Every barber may book for any colleague, as whoever
+         *     is at the desk answers the phone; `created_by` keeps who it was.
          */
         post: operations["create_appointment_api_staff_appointments_post"];
         delete?: never;

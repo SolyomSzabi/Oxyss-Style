@@ -47,12 +47,11 @@ function shorterThan(minutes) {
 }
 
 /**
- * A booking taken by phone or at the desk. Barbers book for themselves, admins pick the
- * barber. The first free slot is picked like online; there are no backdated bookings.
+ * A booking taken by phone or at the desk, for oneself or for a colleague. The first free slot is picked like online; there are no backdated bookings.
  */
 export default function ManualBooking() {
   const { t, i18n } = useTranslation('staff')
-  const { account, isAdmin, request } = useAuth()
+  const { account, request } = useAuth()
   const navigate = useNavigate()
   const back = backTarget(useLocation().state)
   const lang = i18n.resolvedLanguage
@@ -60,8 +59,7 @@ export default function ManualBooking() {
 
   const [searchParams] = useSearchParams()
   const [prefill] = useState(() => readPrefill(searchParams))
-  // Barbers always book for themselves; only an admin may start from another barber's column.
-  const [barberId, setBarberId] = useState(isAdmin && prefill.barber ? prefill.barber : account.barber_id)
+  const [barberId, setBarberId] = useState(prefill.barber ?? account.barber_id)
   const [serviceIds, setServiceIds] = useState([]) // booked together, in one slot
   const [date, setDate] = useState(prefill.date)
   const [slot, setSlot] = useState(null) // { time, price }, chosen by hand
@@ -79,7 +77,7 @@ export default function ManualBooking() {
   const totalMinutes = bundleTotals(chosenServices).duration
 
   // The tapped time is chosen for the user when it is free on the tapped day.
-  const wanted = prefill.time && date === prefill.date && barberId === (isAdmin ? prefill.barber : account.barber_id)
+  const wanted = prefill.time && date === prefill.date && barberId === (prefill.barber ?? account.barber_id)
   const wantedSlots = useApi(
     wanted && picked ? `/barbers/${encodeURIComponent(barberId)}/slots?${serviceQuery(ids)}&date=${date}` : null,
   )
@@ -168,31 +166,21 @@ export default function ManualBooking() {
       <form onSubmit={submit} method="post" className="space-y-8">
         <div className="space-y-5">
           <div>
-            {isAdmin ? (
-              <label htmlFor="manual-barber" className="font-semibold">
-                {t('manual.barber')}
-              </label>
-            ) : (
-              <span className="font-semibold">{t('manual.barber')}</span>
-            )}
-            {isAdmin ? (
-              <select
-                id="manual-barber"
-                value={barberId}
-                onChange={(event) => pickBarber(event.target.value)}
-                className={inputClass}
-              >
-                {(barbers.data ?? [{ id: account.barber_id, name: account.barber_name ?? account.username }]).map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <p className="mt-1 min-h-11 py-2 text-lg">
-                {account.barber_name ?? account.username}
-              </p>
-            )}
+            <label htmlFor="manual-barber" className="font-semibold">
+              {t('manual.barber')}
+            </label>
+            <select
+              id="manual-barber"
+              value={barberId}
+              onChange={(event) => pickBarber(event.target.value)}
+              className={inputClass}
+            >
+              {(barbers.data ?? [{ id: account.barber_id, name: account.barber_name ?? account.username }]).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <ServicePicker services={services} selected={serviceIds} onChange={pickServices} />
