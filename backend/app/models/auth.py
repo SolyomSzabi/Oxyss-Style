@@ -5,17 +5,19 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from app.models.common import Slug
 
-# bcrypt only looks at the first 72 bytes (and bcrypt 5 raises above that). The only
-# password rule is technical: not empty and not longer than that.
+# bcrypt only looks at the first 72 bytes (and bcrypt 5 raises above that).
 MAX_PASSWORD_BYTES = 72
+# Length is the only rule: behind every password are the contact details of all customers.
+# Checked when a password is set, so accounts from before the rule can still sign in.
+MIN_PASSWORD_LENGTH = 12
 
 USERNAME_PATTERN = r"^[a-z0-9._-]{3,32}$"
 
 
 def check_password(password: str) -> str:
-    """Raises ValueError unless the password can be hashed as it is."""
-    if not password:
-        raise ValueError("password must not be empty")
+    """Raises ValueError unless this may be set as a new password."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(f"password must be at least {MIN_PASSWORD_LENGTH} characters")
     if len(password.encode()) > MAX_PASSWORD_BYTES:
         raise ValueError(f"password must be at most {MAX_PASSWORD_BYTES} bytes (UTF-8)")
     return password

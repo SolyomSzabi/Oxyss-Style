@@ -14,6 +14,8 @@ kill_timeout = "5s"
 [env]
   DB_NAME = "oxyss"
   BEHIND_FLY_PROXY = "true"
+  # Below Gmail's 500 a day, so the salon can still write its own emails.
+  EMAIL_DAILY_LIMIT = "300"
   SHOP_PHONE = "+40 741 161 016"
 
 [http_service]

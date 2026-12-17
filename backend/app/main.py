@@ -11,6 +11,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.config import Settings, get_settings
 from app.db import create_client, ensure_indexes
+from app.hardening import SECURITY_HEADERS, BodyLimit
 from app.observability import REQUEST_ID_HEADER, configure_logging, install_request_logging
 from app.ratelimit import limiter
 from app.routers import (
@@ -82,14 +83,19 @@ def create_app(
     install_request_logging(app)
 
     @app.middleware("http")
-    async def no_store_for_private_paths(request: Request, call_next):
-        """Staff and auth responses hold personal data or tokens: never cache them, whatever
+    async def add_headers(request: Request, call_next):
+        """Security headers on everything, except the CSP on the docs pages, which load scripts.
+        Staff and auth responses hold personal data or tokens: never cache them, whatever
         the status (403, 404, 409, 204, 429 included)."""
         response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            if not (docs and name == "Content-Security-Policy"):
+                response.headers[name] = value
         if request.url.path.startswith(("/api/staff", "/api/auth")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    app.add_middleware(BodyLimit)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

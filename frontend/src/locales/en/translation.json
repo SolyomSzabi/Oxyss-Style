@@ -220,7 +220,7 @@
       "phone": "That phone number doesn’t look right. Example: 0741 161 016.",
       "email": "That email address doesn’t look right.",
       "note": "The note is too long (300 characters at most).",
-      "tooMany": "Too many attempts in a short time. Wait a minute and try again.",
+      "tooMany": "Too many attempts in a short time. Try again later or call us.",
       "generic": "The booking could not be sent. Try again or call us.",
       "blocked": "Online booking is not available with these contact details. Please call us."
     },

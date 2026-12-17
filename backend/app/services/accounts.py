@@ -33,7 +33,7 @@ class UnknownBarberError(Exception):
 
 
 class InvalidPasswordError(ValueError):
-    """The password is empty or longer than bcrypt can use."""
+    """The password is too short, or longer than bcrypt can use."""
 
 
 @functools.cache

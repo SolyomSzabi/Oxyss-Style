@@ -20,7 +20,7 @@ ServiceIds = Annotated[
     list[Slug],
     Query(alias="service_id", min_length=1, max_length=MAX_SERVICES_PER_BOOKING),
 ]
-Month = Annotated[str, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="YYYY-MM")]
+Month = Annotated[str, Query(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$", description="YYYY-MM")]
 
 
 def _check_distinct(service_ids: list[str]) -> None:

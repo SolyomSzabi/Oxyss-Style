@@ -58,7 +58,7 @@ async def test_create_reads_the_password_from_stdin(run_cli, mongo_db, capsys):
 
 
 async def test_create_admin(run_cli, mongo_db):
-    code = await create(run_cli, "boss", "bob", "pw\n", admin=True)
+    code = await create(run_cli, "boss", "bob", f"{PASSWORD}\n", admin=True)
     assert code == 0
     assert (await mongo_db.barber_accounts.find_one({"username": "boss"}))["is_admin"] is True
 
@@ -75,7 +75,7 @@ async def test_create_asks_twice_with_getpass_and_refuses_a_mismatch(
     assert "do not match" in capsys.readouterr().err
     assert await mongo_db.barber_accounts.count_documents({}) == 0
 
-    answers = iter(["same one", "same one"])
+    answers = iter(["the same one", "the same one"])
     assert await run_cli("accounts", "create", "amy", "--barber", "amy") == 0
     assert await mongo_db.barber_accounts.count_documents({}) == 1
 
@@ -104,9 +104,9 @@ def test_the_parser_has_no_password_option():
 
 async def test_duplicate_username_exits_1(run_cli, mongo_db, capsys):
     args = ("accounts", "create", "amy", "--barber", "amy", "--password-stdin")
-    assert await run_cli(*args, stdin="pw\n") == 0
+    assert await run_cli(*args, stdin=f"{PASSWORD}\n") == 0
 
-    code = await create(run_cli, "amy", "bob", "pw\n")
+    code = await create(run_cli, "amy", "bob", f"{PASSWORD}\n")
 
     assert code == 1
     assert "already exists" in capsys.readouterr().err
@@ -114,13 +114,13 @@ async def test_duplicate_username_exits_1(run_cli, mongo_db, capsys):
 
 
 async def test_second_account_for_a_barber_is_refused(run_cli, capsys):
-    assert await create(run_cli, "amy", "amy", "pw\n") == 0
-    code = await create(run_cli, "amy2", "amy", "pw\n")
+    assert await create(run_cli, "amy", "amy", f"{PASSWORD}\n") == 0
+    code = await create(run_cli, "amy2", "amy", f"{PASSWORD}\n")
     assert code == 1 and "already exists" in capsys.readouterr().err
 
 
 async def test_account_for_an_unknown_barber_is_refused(run_cli, mongo_db, capsys):
-    code = await create(run_cli, "ghost", "nobody", "pw\n")
+    code = await create(run_cli, "ghost", "nobody", f"{PASSWORD}\n")
 
     assert code == 1 and "nobody" in capsys.readouterr().err
     assert await mongo_db.barber_accounts.count_documents({}) == 0
@@ -128,8 +128,8 @@ async def test_account_for_an_unknown_barber_is_refused(run_cli, mongo_db, capsy
 
 @pytest.mark.parametrize(
     "stdin",
-    ["\n", "", "x" * 73 + "\n", "é" * 37 + "\n"],
-    ids=["empty", "eof", "73-bytes", "74-bytes"],
+    ["\n", "", "x" * 11 + "\n", "x" * 73 + "\n", "é" * 37 + "\n"],
+    ids=["empty", "eof", "too-short", "73-bytes", "74-bytes"],
 )
 async def test_unusable_passwords_are_refused(run_cli, mongo_db, capsys, stdin):
     code = await create(run_cli, "amy", "amy", stdin)
@@ -140,32 +140,36 @@ async def test_unusable_passwords_are_refused(run_cli, mongo_db, capsys, stdin):
 
 
 async def test_bad_username_is_refused(run_cli, capsys):
-    code = await create(run_cli, "no good!", "amy", "pw\n")
+    code = await create(run_cli, "no good!", "amy", f"{PASSWORD}\n")
     assert code == 1 and "username" in capsys.readouterr().err
 
 
 async def test_reset_password_bumps_token_version(run_cli, mongo_db):
-    await create(run_cli, "amy", "amy", "old pw\n")
+    await create(run_cli, "amy", "amy", "the old password\n")
     before = await mongo_db.barber_accounts.find_one({"username": "amy"})
 
-    code = await run_cli("accounts", "reset-password", "AMY", "--password-stdin", stdin="new pw\n")
+    code = await run_cli(
+        "accounts", "reset-password", "AMY", "--password-stdin", stdin="the new password\n"
+    )
 
     assert code == 0
     after = await mongo_db.barber_accounts.find_one({"username": "amy"})
     assert after["token_version"] == before["token_version"] + 1
     assert after["password_changed_at"] >= before["password_changed_at"]
-    assert not await accounts.verify_password("old pw", after["password_hash"])
-    assert await accounts.verify_password("new pw", after["password_hash"])
+    assert not await accounts.verify_password("the old password", after["password_hash"])
+    assert await accounts.verify_password("the new password", after["password_hash"])
 
 
 async def test_reset_for_an_unknown_user_exits_1(run_cli, capsys):
-    code = await run_cli("accounts", "reset-password", "nobody", "--password-stdin", stdin="pw\n")
+    code = await run_cli(
+        "accounts", "reset-password", "nobody", "--password-stdin", stdin=f"{PASSWORD}\n"
+    )
     assert code == 1 and "nobody" in capsys.readouterr().err
 
 
 async def test_deactivate_activate_and_list(run_cli, mongo_db, capsys):
-    await create(run_cli, "amy", "amy", "pw\n")
-    await create(run_cli, "bob", "bob", "pw\n", admin=True)
+    await create(run_cli, "amy", "amy", f"{PASSWORD}\n")
+    await create(run_cli, "bob", "bob", f"{PASSWORD}\n", admin=True)
 
     assert await run_cli("accounts", "deactivate", "amy") == 0
     doc = await mongo_db.barber_accounts.find_one({"username": "amy"})
@@ -195,6 +199,6 @@ async def test_the_typed_password_is_never_printed(run_cli, capsys):
 
 
 async def test_validation_errors_do_not_echo_input(run_cli, capsys):
-    assert await create(run_cli, "bad name!!", "amy", "pw\n") == 1
+    assert await create(run_cli, "bad name!!", "amy", f"{PASSWORD}\n") == 1
     err = capsys.readouterr().err
     assert "username" in err and "bad name!!" not in err

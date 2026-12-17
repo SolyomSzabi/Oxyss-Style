@@ -220,7 +220,7 @@
       "phone": "A telefonszám nem tűnik helyesnek. Példa: 0741 161 016.",
       "email": "Az email cím nem tűnik helyesnek.",
       "note": "A megjegyzés túl hosszú (legfeljebb 300 karakter).",
-      "tooMany": "Túl sok próbálkozás rövid idő alatt. Várj egy percet, és próbáld újra.",
+      "tooMany": "Túl sok próbálkozás rövid idő alatt. Próbáld újra később, vagy hívj minket.",
       "generic": "A foglalást nem sikerült elküldeni. Próbáld újra, vagy hívj minket.",
       "blocked": "Ezzel az elérhetőséggel online nem lehet időpontot foglalni. Kérlek, hívj minket telefonon."
     },

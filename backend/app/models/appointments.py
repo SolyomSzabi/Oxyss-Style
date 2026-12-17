@@ -20,7 +20,7 @@ MIN_DURATION = 15
 DURATION_STEP = 5
 
 _PHONE_NOISE = re.compile(r"[ \-.()]")
-_PHONE = re.compile(r"^\+?\d{9,15}$")
+_PHONE = re.compile(r"^\+?[0-9]{9,15}$")
 # Cc: control, Cf: format (bidi overrides, zero-width), Zl/Zp: line/paragraph separators.
 _HIDDEN_CATEGORIES = {"Cc", "Cf", "Zl", "Zp"}
 # Bookings are for the near future; this also keeps date arithmetic far from overflow.
@@ -61,7 +61,7 @@ def normalize_phone(value: str) -> str:
     phone = _PHONE_NOISE.sub("", value)
     if phone.startswith("00"):
         phone = "+" + phone[2:]
-    elif re.fullmatch(r"07\d{8}", phone):
+    elif re.fullmatch(r"07[0-9]{8}", phone):
         phone = "+40" + phone[1:]
     if not _PHONE.fullmatch(phone):
         raise ValueError("invalid phone number")
@@ -85,7 +85,7 @@ class _BookingFields(StrictModel):
     # Booked together, done one after the other by the same barber, in this order.
     service_ids: Annotated[list[Slug], Field(min_length=1, max_length=MAX_SERVICES_PER_BOOKING)]
     date: date
-    time: Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+    time: Annotated[str, StringConstraints(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")]
     customer_name: Annotated[str, StringConstraints(min_length=2, max_length=80)]
     customer_phone: Annotated[str, StringConstraints(max_length=40)]
     note: Annotated[str, StringConstraints(max_length=300)] | None = None
@@ -166,7 +166,7 @@ class Position(StrictModel):
     barber_id: Slug
     date: date
     # Staff plan on a 5-minute grid.
-    time: Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5][05]$")]
+    time: Annotated[str, StringConstraints(pattern=r"^([01][0-9]|2[0-3]):[0-5][05]$")]
 
     @field_validator("date")
     @classmethod

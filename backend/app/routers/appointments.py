@@ -15,8 +15,9 @@ from app.services.notifications import Mailer, send_booking_confirmation
 router = APIRouter(tags=["appointments"])
 
 # Generous on purpose: one booking per service, families book several, and mobile
-# carriers put many customers behind one IP. Still far too low to fill the calendar.
-BOOKING_RATE_LIMIT = "10/minute;50/hour"
+# carriers put many customers behind one IP. The daily cap keeps one address from filling
+# the calendar: at this rate the bookable weeks would take it over a month.
+BOOKING_RATE_LIMIT = "10/minute;40/day"
 
 
 def get_mailer(request: Request) -> Mailer:

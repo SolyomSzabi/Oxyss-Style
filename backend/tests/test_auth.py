@@ -385,7 +385,9 @@ async def test_create_account_rules(staff: Staff):
     await barber_service.create_barber(staff.db, BarberCreate(id="zed", name="Zed"))
 
     def data(**over):
-        return AccountCreate(**{"username": "zed", "barber_id": "zed", "password": "pw", **over})
+        return AccountCreate(
+            **{"username": "zed", "barber_id": "zed", "password": PASSWORD, **over}
+        )
 
     doc = await accounts.create_account(staff.db, data(username="Zed"))
     assert doc["username"] == "zed" and doc["password_hash"].startswith("$2b$12$")
@@ -410,6 +412,7 @@ async def test_create_account_rules(staff: Staff):
         {"username": "UPPER!"},
         {"barber_id": "X"},
         {"password": ""},
+        {"password": "x" * 11},
         {"password": "x" * 73},
         {"password": "é" * 37},  # 74 bytes
         {"is_admin": "maybe"},
@@ -418,11 +421,11 @@ async def test_create_account_rules(staff: Staff):
 )
 def test_account_create_validation(bad: dict):
     with pytest.raises(ValidationError):
-        AccountCreate(**{"username": "zed", "barber_id": "zed", "password": "pw", **bad})
+        AccountCreate(**{"username": "zed", "barber_id": "zed", "password": PASSWORD, **bad})
 
 
-def test_password_has_no_rules_except_technical_ones():
-    for pw in ("a", "1", "   ", "password", "x" * 72, "é" * 36):
+def test_length_is_the_only_password_rule():
+    for pw in ("x" * 12, "é" * 12, "x" * 72, "é" * 36):
         AccountCreate(username="zed", barber_id="zed", password=pw)
 
 
