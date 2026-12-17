@@ -9,7 +9,7 @@ English, without a phone call. The stylists run their day from a calendar where 
 moved by dragging it, on a computer or a phone. It is a new version, written from scratch, of
 the salon's earlier site.
 
-![The home page: the logo cut in half along its scissors, with the salon behind it](docs/images/home.jpg)
+![The home page: the logo over a photo of the salon, with the address and opening hours](docs/images/home.jpg)
 
 | The staff calendar | Booking on a phone |
 | --- | --- |
@@ -23,7 +23,8 @@ flowchart LR
   staff([Stylist]) --> site
   site["React site<br/>Vercel"] -->|JSON over HTTPS| api["FastAPI<br/>Fly.io, Amsterdam"]
   api --> db[("MongoDB<br/>Atlas, EU")]
-  api -.->|confirmation emails,<br/>once switched on| mail[Gmail SMTP]
+  api -->|booking emails| mail[Gmail SMTP]
+  google["Google Places"] -->|reviews, kept 6 hours| api
   build["Build on Vercel"] -->|reads services and prices| api
   build -->|finished HTML in 3 languages| site
   purge["Daily job"] -->|erases old contact details| db
@@ -34,6 +35,20 @@ flowchart LR
 | Frontend | React 19, Vite, Tailwind CSS 4, React Router, i18next. TypeScript for the API calls, the booking page and the demo; the rest is still JavaScript. |
 | Backend | Python 3.13, FastAPI, Pydantic 2, the async PyMongo driver |
 | Tests | pytest against a real MongoDB, Vitest, Playwright for the whole application together |
+
+## What it does
+
+**For customers:** booking with one or more services, a confirmation email with a calendar event,
+and the salon's Google reviews on the home page.
+
+**For the stylists:**
+
+- A day and week calendar, coloured by men, women and children, with past and current bookings marked.
+- The day at a glance: bookings, free time and expected takings.
+- Bookings of earlier days complete themselves. A customer who did not come can be marked, and a
+  mistake taken back. Other bookings of that customer then open with a warning.
+- Admins edit stylists, services, prices and closed days, and can block a phone number or email
+  address from booking online.
 
 ## The hard parts
 
@@ -57,7 +72,7 @@ people moving the same one get a conflict instead of overwriting each other.
 erases them from old appointments, and a customer can ask for it at any time: their
 [appointments are anonymized](backend/app/services/customer_data.py), upcoming ones are cancelled,
 and the emails about them can be removed from the salon's mailbox as well. Prices and times stay,
-so the statistics survive.
+so the statistics survive. A block on a phone number or email address ends by itself after a year.
 
 **Readable without JavaScript.** Search engines and AI assistants often do not run scripts. The
 build asks the live API for the services and writes
@@ -79,7 +94,8 @@ API.
   updating the site, and CI fails.
 - Failed requests are logged as JSON with an id that the visitor also receives. An hourly check
   asks the live API, its database and the site whether they still work.
-- No secrets or default accounts in the code. Sign-in is rate limited and tokens are short-lived.
+- No secrets or default accounts in the code. Sign-in and booking are rate limited, tokens are
+  short-lived, and oversized requests are refused.
 
 ## Run it
 

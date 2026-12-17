@@ -35,13 +35,22 @@ salon's privacy policy.
 ## Past bookings
 
 Confirmed bookings of earlier days become "completed" when staff first open the calendar on a new
-day (`complete_past_days`); staff can still change a completed one to a no-show, and a mistaken no-show back to completed. Bookings completed
-this way carry `auto_completed_at` in the database.
+day (`complete_past_days`); staff can still change a completed one to a no-show, and a
+mistaken no-show back to completed. Bookings completed this way carry `auto_completed_at` in the
+database.
 
 Staff see how often a customer did not come, counted by phone number or email address over the
 bookings whose contact details have not been purged yet. From the first time on, admins are offered
 to block the customer's phone number and email address. A block ends by itself after 12 months
-(`BLOCK_LIFETIME`), which must match the privacy policy.
+(`BLOCK_LIFETIME`), which must match the privacy policy. Taking a no-show back does
+not lift the block; an admin does that in the staff panel.
+
+## Emails
+
+Booking emails go out through Gmail once `EMAIL_USERNAME`, `EMAIL_PASSWORD` (an app password) and
+`EMAIL_FROM` are set. At most `EMAIL_DAILY_LIMIT` are sent a day (300, in `backend/fly.toml`), of
+which `EMAIL_STAFF_RESERVE` are kept for changes made by staff. Past the limit the email is skipped
+and the booking still succeeds.
 
 ## Google reviews
 
@@ -52,7 +61,7 @@ set. Without them the section is simply not shown.
    Places API cannot be enabled on new projects, and the code no longer uses it.
 2. Create an API key and restrict it to Places API (New). It is only used by the server, so it
    needs no website restriction.
-3. Under Places API (New) → Quotas, cap the daily Place Details requests (for example at 50), and
+3. Under Places API (New) → Quotas, cap the daily Place Details requests (for example at 30), and
    set a budget alert. Reviews are billed at the Enterprise + Atmosphere rate, with 1,000 free
    requests a month.
 4. `fly secrets set GOOGLE_API_KEY=...` (and `GOOGLE_PLACE_ID`, if it is not set yet).

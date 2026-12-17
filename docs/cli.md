@@ -46,6 +46,13 @@ python -m app.cli appointments erase --phone "0741 123 456" [--email ...] [--dry
 # --include-mail also cleans the mailbox, --include-blocklist also lifts an online booking block
 ```
 
+Moving from the old site's database, once, just before the switch. It needs `LEGACY_MONGO_URL` (a
+read-only user of the old database) and only writes with `--apply`:
+
+```bash
+python -m app.cli legacy import [--apply]
+```
+
 Login accounts ask for the password instead of taking it as an option, so it does not end up in
 the shell history. A password has at least 12 characters:
 
