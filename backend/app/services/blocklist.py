@@ -3,7 +3,7 @@
 Staff can still book them by hand; only the public booking form checks this list.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from bson import ObjectId
@@ -11,7 +11,10 @@ from bson.errors import InvalidId
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
-from app.models.blocklist import BlockedContactCreate, ContactKind
+from app.models.blocklist import BlockedContactCreate, ContactKind, normalize_contact
+
+# The privacy policy names this period; MongoDB removes older entries by itself (app/db.py).
+BLOCK_LIFETIME = timedelta(days=365)
 
 
 class AlreadyBlockedError(Exception):
@@ -47,6 +50,22 @@ async def unblock(db: AsyncDatabase, blocked_id: str) -> bool:
         return False
     result = await db.blocked_contacts.delete_one({"_id": oid})
     return result.deleted_count == 1
+
+
+async def erase(
+    db: AsyncDatabase, phone: str | None, emails: set[str], *, dry_run: bool = False
+) -> int:
+    """GDPR request: remove a customer's entries. Returns how many were (or would be) removed."""
+    contacts = [{"kind": ContactKind.EMAIL.value, "value": email} for email in emails]
+    if phone:
+        contacts.append(
+            {"kind": ContactKind.PHONE.value, "value": normalize_contact(ContactKind.PHONE, phone)}
+        )
+    if not contacts:
+        return 0
+    if dry_run:
+        return await db.blocked_contacts.count_documents({"$or": contacts})
+    return (await db.blocked_contacts.delete_many({"$or": contacts})).deleted_count
 
 
 async def is_blocked(db: AsyncDatabase, phone: str, email: str | None) -> bool:

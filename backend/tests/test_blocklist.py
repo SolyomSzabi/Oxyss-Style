@@ -5,6 +5,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from bson import ObjectId
 
+from app.cli import appointments as cli
+from app.cli import build_parser
 from app.models.blocklist import BlockedContactCreate
 from app.services import blocklist
 from tests.staff_support import Staff
@@ -161,3 +163,23 @@ async def test_staff_see_the_no_shows_and_the_block_of_a_customer(staff: Staff):
         staff.db, BlockedContactCreate(kind="phone", value="0700 000 101"), NOW, "root"
     )
     assert await standings() == [(1, True), (1, False), (0, False)]
+
+
+async def test_blocks_end_by_themselves_after_a_year(staff: Staff):
+    indexes = await staff.db.blocked_contacts.index_information()
+    assert indexes["blocked_contacts_ttl"]["expireAfterSeconds"] == 365 * 24 * 60 * 60
+
+
+async def test_erasing_a_customer_lifts_the_block_only_when_asked(staff: Staff):
+    for kind, value in (("phone", "0700 000 101"), ("email", "ion@example.com")):
+        await blocklist.block(staff.db, BlockedContactCreate(kind=kind, value=value), NOW, "root")
+
+    async def erase(*extra: str) -> str:
+        args = ["appointments", "erase", "--phone", "0700-000-101", *extra]
+        return await cli.run(staff.db, build_parser().parse_args(args), staff.settings)
+
+    assert "1 kept" in await erase()
+    assert "1 would be removed" in await erase("--include-blocklist", "--dry-run")
+    assert await staff.db.blocked_contacts.count_documents({}) == 2
+    assert "1 removed" in await erase("--include-blocklist")
+    assert [b["kind"] for b in await blocklist.list_blocked(staff.db)] == ["email"]

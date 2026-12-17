@@ -105,7 +105,7 @@
     },
     "blocked": {
       "title": "Tiltott vendégek",
-      "intro": "Ezekkel a telefonszámokkal és e-mail címekkel nem lehet online foglalni. Az oldal azt írja nekik, hogy hívják fel a szalont. Ti továbbra is rögzíthettek nekik időpontot kézzel.",
+      "intro": "Ezekkel a telefonszámokkal és e-mail címekkel nem lehet online foglalni. Az oldal azt írja nekik, hogy hívják fel a szalont. Ti továbbra is rögzíthettek nekik időpontot kézzel. A tiltás 12 hónap után magától megszűnik.",
       "kind": "Mit tiltasz",
       "kinds": {
         "phone": "Telefonszám",

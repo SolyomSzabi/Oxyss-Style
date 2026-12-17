@@ -8,7 +8,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.cli.common import CliError
 from app.config import Settings
 from app.models.appointments import AppointmentUpdate, Status, service_ids_of
-from app.services import appointments, customer_data, mailbox
+from app.services import appointments, blocklist, customer_data, mailbox
 from app.services.schedule import SHOP_TZ, day_bounds, shop_today
 
 
@@ -38,6 +38,11 @@ def add_commands(group: argparse.ArgumentParser) -> None:
         help="also move sent emails to every address stored on the matched appointments to "
         "the mailbox trash (an erase by --email always cleans the mail to that address). "
         "Only after verifying that the requester owns those appointments.",
+    )
+    erase.add_argument(
+        "--include-blocklist",
+        action="store_true",
+        help="also lift the online booking block of this phone number and email address",
     )
     erase.add_argument("--dry-run", action="store_true", help="only print what would change")
 
@@ -96,6 +101,13 @@ async def _erase(
     addresses = {args.email.strip().lower()} if args.email else set()
     if args.include_mail:
         addresses |= set(result.emails)
+    keep = args.dry_run or not args.include_blocklist
+    blocks = await blocklist.erase(db, args.phone, addresses, dry_run=keep)
+    if blocks:
+        done = "would be removed" if args.dry_run else "removed"
+        head += f"\nblocklist: {blocks} " + (
+            done if args.include_blocklist else "kept (add --include-blocklist to remove)"
+        )
     if not addresses:
         return head + "\nmailbox: not cleaned (add --include-mail after verifying identity)"
     mail = mailbox.MailboxResult()

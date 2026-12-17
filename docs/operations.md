@@ -40,7 +40,8 @@ this way carry `auto_completed_at` in the database.
 
 Staff see how often a customer did not come, counted by phone number or email address over the
 bookings whose contact details have not been purged yet. From the first time on, admins are offered
-to block the customer's phone number and email address.
+to block the customer's phone number and email address. A block ends by itself after 12 months
+(`BLOCK_LIFETIME`), which must match the privacy policy.
 
 ## Google reviews
 
@@ -62,8 +63,10 @@ result is shown for up to 3 days.
 
 ## Good to know
 
-- Public booking is limited to 10 a minute and 50 an hour per address, counted in memory by each
-  machine.
+- Public booking is limited to 10 a minute and 40 a day per address, counted in memory by each
+  machine, so the count starts again when the machine has been asleep. Addresses are not stored,
+  as the privacy policy says.
+- Request bodies over 64 KB are refused (`backend/app/hardening.py`).
 - Opening hours, the after-hours window, the 15-minute grid and how far ahead customers can book
   (60 days) are in `backend/app/services/schedule.py`. `frontend/src/lib/hours.ts` and
   `frontend/src/lib/dates.ts` repeat them for display and must match.

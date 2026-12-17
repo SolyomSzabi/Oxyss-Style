@@ -43,10 +43,11 @@ python -m app.cli appointments purge [--dry-run]
 # a customer asks for their data to be deleted: anonymize all their appointments and
 # cancel upcoming ones (phone is matched in any format, email case-insensitively)
 python -m app.cli appointments erase --phone "0741 123 456" [--email ...] [--dry-run]
+# --include-mail also cleans the mailbox, --include-blocklist also lifts an online booking block
 ```
 
 Login accounts ask for the password instead of taking it as an option, so it does not end up in
-the shell history:
+the shell history. A password has at least 12 characters:
 
 ```bash
 python -m app.cli accounts create <username> --barber <id> [--admin]

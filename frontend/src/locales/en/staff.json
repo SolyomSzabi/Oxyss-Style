@@ -105,7 +105,7 @@
     },
     "blocked": {
       "title": "Blocked customers",
-      "intro": "These phone numbers and email addresses cannot book online. The site tells them to call the salon. You can still book them in by hand.",
+      "intro": "These phone numbers and email addresses cannot book online. The site tells them to call the salon. You can still book them in by hand. A block ends by itself after 12 months.",
       "kind": "Block by",
       "kinds": {
         "phone": "Phone number",

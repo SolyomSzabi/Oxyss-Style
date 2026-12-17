@@ -44,8 +44,8 @@ export default function Terms() {
       <p>
         Dacă nu poți ajunge, anunță-ne cu cel puțin 2 ore înainte, la{' '}
         <a href={SHOP.phoneHref}>{SHOP.phoneDisplay}</a> sau la{' '}
-        <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>. În caz de neprezentări repetate sau
-        anulări târzii ne rezervăm dreptul de a refuza programări online viitoare. Știm că apar
+        <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>. În caz de neprezentare, chiar și o
+        singură dată, sau de anulări târzii ne rezervăm dreptul de a refuza programări online viitoare. Știm că apar
         situații neprevăzute, așa că te rugăm să ne anunți cât mai devreme.
       </p>
 

@@ -29,6 +29,18 @@ export default function PrivacyPolicy() {
         Dacă te programezi la telefon sau la salon, stilistul poate introduce aceleași date în
         sistem; în acest caz adresa de email este opțională.
       </p>
+      <h3>Neprezentări și blocarea programărilor online</h3>
+      <p>
+        Dacă nu te prezinți la o programare, personalul poate nota acest lucru. Când vede o
+        programare de-a ta, personalul vede și numărul neprezentărilor anterioare, calculat după
+        numărul de telefon sau adresa de email.
+      </p>
+      <p>
+        În caz de neprezentare sau de abuz, administratorul salonului poate bloca programările
+        online făcute cu numărul tău de telefon sau cu adresa ta de email. În acest caz păstrăm
+        datele blocate, data blocării, numele de utilizator al administratorului și, opțional, o
+        scurtă notă privind motivul. Te poți programa în continuare la telefon.
+      </p>
       <h3>Date tehnice</h3>
       <ul>
         <li>
@@ -73,6 +85,13 @@ export default function PrivacyPolicy() {
             <td>Art. 6(1)(f), interes legitim</td>
           </tr>
           <tr>
+            <td>
+              Evidența neprezentărilor și blocarea programărilor online, pentru a evita orele
+              rezervate și nefolosite
+            </td>
+            <td>Art. 6(1)(f), interes legitim</td>
+          </tr>
+          <tr>
             <td>Afișarea hărții și a fotografiilor Google</td>
             <td>Art. 6(1)(a), consimțământ</td>
           </tr>
@@ -83,8 +102,8 @@ export default function PrivacyPolicy() {
         </tbody>
       </table>
       <p>
-        Nu folosim datele tale pentru marketing, nu le vindem și nu facem profilare sau decizii
-        automate pe baza lor.
+        Nu folosim datele tale pentru marketing și nu le vindem. Nu luăm decizii exclusiv
+        automate: blocarea este decisă întotdeauna de o persoană, nu de sistem.
       </p>
 
       <h2>4. Cât timp păstrăm datele</h2>
@@ -98,6 +117,11 @@ export default function PrivacyPolicy() {
           Emailurile de confirmare trimise clienților se șterg din căsuța de email a salonului în
           același termen (sau la cererea ta de ștergere); după mutarea în coșul de gunoi, ele mai
           rămân cel mult 30 de zile, până când coșul se golește automat.
+        </li>
+        <li>
+          Numărul de telefon și adresa de email blocate se păstrează până la ridicarea blocării, cel
+          mult <strong>12 luni de la data blocării</strong>. Neprezentările nu mai pot fi asociate cu
+          tine după ștergerea datelor din programare.
         </li>
         <li>Încercările eșuate de autentificare: maximum 15 minute.</li>
         <li>Jurnalele tehnice ale serverului: maximum 90 de zile.</li>
@@ -138,6 +162,10 @@ export default function PrivacyPolicy() {
         <li>Dreptul de opoziție: te poți opune prelucrării bazate pe interes legitim.</li>
         <li>Dreptul de a-ți retrage consimțământul pentru conținutul Google, oricând.</li>
       </ul>
+      <p>
+        Dacă programările tale online au fost blocate, ne poți cere motivul, te poți opune sau poți
+        cere ridicarea blocării. Cererea va fi analizată de o persoană din salon.
+      </p>
       <p>
         Scrie-ne la <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>; răspundem în cel mult 30 de
         zile. Ai și dreptul să depui o plângere la Autoritatea Națională de Supraveghere a

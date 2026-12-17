@@ -4,7 +4,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import OperationFailure
 
 from app.config import Settings
-from app.services import login_attempts
+from app.services import blocklist, login_attempts
 from app.services.availability import BUSY_STATUSES
 
 
@@ -98,6 +98,12 @@ async def ensure_indexes(db: AsyncDatabase) -> None:
     # One entry per phone number or email address; also serves the booking check.
     await db.blocked_contacts.create_index(
         [("kind", ASCENDING), ("value", ASCENDING)], unique=True, name="uniq_blocked_contact"
+    )
+    # The privacy policy promises that a block ends by itself.
+    await db.blocked_contacts.create_index(
+        "created_at",
+        expireAfterSeconds=int(blocklist.BLOCK_LIFETIME.total_seconds()),
+        name="blocked_contacts_ttl",
     )
 
 
