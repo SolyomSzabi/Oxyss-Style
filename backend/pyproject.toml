@@ -22,7 +22,7 @@ dev = [
     "pytest>=9.0",
     "pytest-asyncio>=1.0",
     # Exact version: a new ruff release must not turn CI red without a code change.
-    "ruff==0.17.6",
+    "ruff==0.17.8",
 ]
 
 [build-system]
